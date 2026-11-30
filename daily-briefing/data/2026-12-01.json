@@ -1,0 +1,387 @@
+{
+  "date": "2026-12-01",
+  "title": "게임·AI 데일리 브리핑",
+  "intro": "2026년 12월 1일 화요일 오전 5시 한국시간 기준. 게임 개발 사례와 PC·콘솔 소식을 먼저 살폈다. 이번 호는 잔상 렌더러와 투척 중심 턴제 전투를 깊게 보고, PoE의 지도 파밍 변경과 오늘의 주요 출시·시연 일정을 정리했다.",
+  "items": [
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "Stardust 0.6.6: 잔상을 끄는 것과 지우는 것은 다르다",
+      "published": "2026-11-29",
+      "tags": [
+        "트레일",
+        "렌더링",
+        "VFX"
+      ],
+      "short_summary": "뒤늦게 확인한 11월 29일 소식. Stardust Engine 0.6.6에 새 Trail Renderer가 들어갔다. 스크립트와 물리가 끝난 다음 월드 좌표를 기록하고, 방출을 껐다 켜도 이전 잔상과 새 잔상을 이어 그리지 않는다.",
+      "easy_explainer": "스키드 마크를 그리는 차가 멈춘 사이 순간이동했다고 생각해 보자. 출발점과 도착점을 같은 잔상의 연속 좌표로 처리하면 그 사이에 긴 선이 생긴다. 방출을 끌 때 현재 띠를 끝내면 기존 흔적은 자연히 사라지고, 이동한 곳에서는 별개의 흔적이 시작된다.",
+      "technical_context": "문서상 매 프레임 스크립트와 물리 갱신 뒤 월드 좌표를 읽고, 이전 점과 최소 거리만큼 떨어졌을 때만 추가한다. 점은 지정된 수명이 지나면 만료되며 최대 개수를 넘으면 가장 오래된 점부터 제거한다. 새 띠의 첫 점에는 이전 띠를 연결하지 않는다. 문서가 밝힌 제출 단위는 트레일당 한 번이지, 띠마다 한 번이 아니다.",
+      "why_it_matters": "좌표를 언제 읽는지와 어느 점끼리 잇는지를 따로 설계하면 한 프레임 밀린 궤적과 순간이동 연결을 분리해서 디버깅할 수 있다. 이 엔진은 위치와 폭을 기록하는 예시다. 칼끝과 칼자루 두 점으로 만드는 검격 리본에는 좌표 표현까지 그대로 옮길 필요가 없다.",
+      "developer_view": "Unity나 Godot에서 커스텀 검격 리본을 만든다면 공격 중에만 두 월드 좌표를 함께 샘플링해 보자. 공격 종료 상태에서는 기존 띠가 사라질 시간을 주고, 오브젝트 풀에서 다시 꺼내는 상황에서는 기존 흔적을 즉시 지울지 따로 정한다. 방출 끄기 → 멀리 이동 → 다시 켜기 순서에서 중간을 가로지르는 면이 없는지 확인하면 된다. 공식 문서 확인이며 엔진을 실행한 결과는 아니다.",
+      "summary": "뒤늦게 확인한 11월 29일 소식. Stardust Engine 0.6.6에 새 Trail Renderer가 들어갔다. 스크립트와 물리가 끝난 다음 월드 좌표를 기록하고, 방출을 껐다 켜도 이전 잔상과 새 잔상을 이어 그리지 않는다.",
+      "checked": "2026-12-01",
+      "source": "공식 0.6.6 릴리스",
+      "url": "https://github.com/AlessandroCH2/StardustEngine/releases/tag/0.6.6",
+      "sources": [
+        {
+          "label": "공식 0.6.6 릴리스",
+          "url": "https://github.com/AlessandroCH2/StardustEngine/releases/tag/0.6.6",
+          "accessed": "2026-12-01",
+          "published": "2026-11-29"
+        },
+        {
+          "label": "버전 고정 Trail Renderer 문서",
+          "url": "https://github.com/AlessandroCH2/StardustEngine/blob/0.6.6/docs/TRAIL_RENDERER.md",
+          "accessed": "2026-12-01",
+          "published": "2026-11-29"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "Arcane Abyss: 전술 카드를 덜어내고 무기를 던지는 재미를 살렸다",
+      "published": "2026-11-30",
+      "tags": [
+        "전투 설계",
+        "턴제",
+        "로그라이트"
+      ],
+      "short_summary": "11월 30일 한국시간 0시에 출시된 턴제 로그라이트다. 개발자는 별도 전술 카드가 무기 투척을 뒷전으로 밀어내자, 카드를 더 얹는 대신 무기 자체가 연쇄 효과를 일으키도록 바꿨다. Steam 본편과 무료 데모 모두 한국어 인터페이스를 표기한다.",
+      "easy_explainer": "칼을 한 번 던지는 일로 끝나지 않는다. 던진 무기가 판에 남고, 나중에 다른 무기로 맞히면 주변 무기까지 연쇄 효과에 참여한다. 지금 당장 적을 맞힐지, 다음 턴에 연쇄를 만들 위치에 무기를 둘지가 선택이 된다.",
+      "technical_context": "10월 개발 회고를 보면 자동으로 무기를 던지는 초기 구상은 화면에서 무슨 일이 벌어지는지 파악하기 어려웠다. 생존형 프로토타입을 거쳐 턴제로 옮기고 전술 카드를 붙였지만, 플레이의 중심이 카드 쪽으로 쏠렸다. 출시판은 투척한 무기의 위치를 이어 쓰는 공명, 무기 능력을 다른 무기에 옮기는 합성, 획득하면 유지되는 패시브 스킬 카드로 역할을 나눈다.",
+      "why_it_matters": "보조 수단을 추가할 때는 선택지 개수만 볼 것이 아니라 플레이어가 어느 행동을 더 자주 고민하게 되는지 봐야 한다. 이 사례에서는 판 위에 남긴 무기를 다음 턴에 재사용하게 하면서, 처음부터 내세운 투척 자체에 선택의 깊이를 더했다.",
+      "developer_view": "타일 합체가 곧 공격인 퍼즐 전투에도 옮겨 볼 만하다. 보조 스킬을 넣기 전후에 합체를 고르는 횟수와 다음 턴 공격을 준비한 횟수를 따로 기록하면, 보조 기능이 퍼즐을 살리는지 우회하는지 구분하기 쉽다. 실제 플레이 감상이나 성능 측정은 아니다.",
+      "summary": "11월 30일 한국시간 0시에 출시된 턴제 로그라이트다. 개발자는 별도 전술 카드가 무기 투척을 뒷전으로 밀어내자, 카드를 더 얹는 대신 무기 자체가 연쇄 효과를 일으키도록 바꿨다. Steam 본편과 무료 데모 모두 한국어 인터페이스를 표기한다.",
+      "checked": "2026-12-01",
+      "source": "공식 게임 소개와 출시 시각",
+      "url": "https://arcaneabyss.ssfworks.jp/",
+      "sources": [
+        {
+          "label": "공식 게임 소개와 출시 시각",
+          "url": "https://arcaneabyss.ssfworks.jp/",
+          "accessed": "2026-12-01",
+          "published": "2026-11-30"
+        },
+        {
+          "label": "개발자 회고: 무기가 주역이 되기까지",
+          "url": "https://arcaneabyss.ssfworks.jp/column/weapons-and-story",
+          "accessed": "2026-12-01",
+          "published": "2026-10-09"
+        },
+        {
+          "label": "Steam 본편",
+          "url": "https://store.steampowered.com/app/4966990/",
+          "accessed": "2026-12-01",
+          "published": "2026-11-30"
+        },
+        {
+          "label": "Steam 무료 데모",
+          "url": "https://store.steampowered.com/app/5336570/Arcane_Abyss_Demo/",
+          "accessed": "2026-12-01",
+          "published": "2026-10-08"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "deep",
+      "title": "PoE 1 3.30.0e: 악몽 지도에 인챈트를 붙이고 완성 사원은 일찍 연다",
+      "published": "2026-11-30",
+      "tags": [
+        "패스 오브 엑자일",
+        "지도 파밍",
+        "앗조아틀"
+      ],
+      "short_summary": "11월 30일 PC 패치다. 성스러운 시험관·용안·올플레임 같은 지도 인챈트 화폐를 이제 악몽 지도에도 쓸 수 있다. 성스러운 식물과 상호작용하면 환영 안개가 15초 멈추고, 업그레이드 가능한 방이 모두 3등급인 사원은 기습 12회 전에 열거나 아이템화할 수 있다.",
+      "easy_explainer": "악몽 지도를 이미 돌고 있다면 새 화폐를 배워야 하는 것이 아니라, 갖고 있던 지도 인챈트 화폐의 적용 대상이 늘어난 것이다. 사원도 목표 상태에 이미 도달했다면 완료까지 남은 횟수를 채우지 않아도 된다.",
+      "technical_context": "카카오게임즈는 08:27 KST 첫 적용을 공지했다. GGG 글로벌 이력에는 크래시로 08:57 KST에 일시 롤백했고 13:01 KST에 다시 배포했다고 기록되어 있다. 낮은 등급 지도 바알 그릇에서는 타락 16등급 지도가 나올 수 있었으나, 이제 현재 지도 레벨에 맞춰 떨어진다. 불안정한 균열에서는 브룬이 등장할 상황에도 추가 희귀 몬스터가 먼저 나온다.",
+      "why_it_matters": "악몽 지도에 투자할 수 있는 선택지는 늘었지만 보상이나 시간당 수익이 올라갔다고 단정할 수는 없다. 사원 쪽도 아무 방이나 하나 3등급이면 되는 것이 아니라 업그레이드 가능한 모든 방이 3등급이어야 한다.",
+      "developer_view": "지도 파밍을 비교할 때는 같은 지도와 아틀라스 구성에서 인챈트 적용 여부만 바꾸고, 지도 한 장당 투입 비용과 클리어 시간을 나눠 기록하자. 이 공지에는 정전기 타격의 직접 상향이 확인되지 않는다. 이번 호에서는 클라이언트 파밍 실측을 하지 않았다.",
+      "summary": "11월 30일 PC 패치다. 성스러운 시험관·용안·올플레임 같은 지도 인챈트 화폐를 이제 악몽 지도에도 쓸 수 있다. 성스러운 식물과 상호작용하면 환영 안개가 15초 멈추고, 업그레이드 가능한 방이 모두 3등급인 사원은 기습 12회 전에 열거나 아이템화할 수 있다.",
+      "checked": "2026-12-01",
+      "source": "카카오게임즈 3.30.0e 패치 노트",
+      "url": "https://poe.kakaogames.com/forum/view-thread/4021280",
+      "sources": [
+        {
+          "label": "카카오게임즈 3.30.0e 패치 노트",
+          "url": "https://poe.kakaogames.com/forum/view-thread/4021280",
+          "accessed": "2026-12-01",
+          "published": "2026-11-30"
+        },
+        {
+          "label": "GGG 글로벌 원문",
+          "url": "https://www.pathofexile.com/forum/view-thread/4021247/page/1",
+          "accessed": "2026-12-01",
+          "published": "2026-11-30"
+        },
+        {
+          "label": "PoEDB GGG 공지 미러와 재배포 기록",
+          "url": "https://poedb.tw/news",
+          "accessed": "2026-12-01",
+          "published": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "brief",
+      "title": "Renzora 실험판: 2D 레이어는 계층에서 정하고 그룹 안에서 Y 정렬",
+      "published": "2026-11-29",
+      "tags": [
+        "2D",
+        "타일맵",
+        "스프라이트"
+      ],
+      "short_summary": "뒤늦게 확인한 11월 29일 알파 나이틀리. Renzora는 2D 그리기 순서를 씬 계층으로 옮기고, 그룹 안에서는 Y 정렬을 사용하도록 바꿨다. Transform Z로 2D 레이어를 섞지 않는 설계이며, 같은 빌드에 경사 타일과 아래에서 통과하는 발판용 충돌도 추가됐다. 공개 나이틀리 변경 기록 기준으로, 배포용 안정판이나 실행 검증은 아니다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "뒤늦게 확인한 11월 29일 알파 나이틀리. Renzora는 2D 그리기 순서를 씬 계층으로 옮기고, 그룹 안에서는 Y 정렬을 사용하도록 바꿨다. Transform Z로 2D 레이어를 섞지 않는 설계이며, 같은 빌드에 경사 타일과 아래에서 통과하는 발판용 충돌도 추가됐다. 공개 나이틀리 변경 기록 기준으로, 배포용 안정판이나 실행 검증은 아니다.",
+      "checked": "2026-12-01",
+      "source": "Renzora 11월 29일 릴리스 노트",
+      "url": "https://github.com/renzora/engine/releases/tag/r1-alpha8-nightly-29nov26",
+      "sources": [
+        {
+          "label": "Renzora 11월 29일 릴리스 노트",
+          "url": "https://github.com/renzora/engine/releases/tag/r1-alpha8-nightly-29nov26",
+          "accessed": "2026-12-01",
+          "published": "2026-11-29"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "Hela: 혼자서는 분신, 함께는 최대 4명으로 푸는 협동 모험",
+      "published": "2026-12-01",
+      "tags": [
+        "협동",
+        "PS5",
+        "Switch 2"
+      ],
+      "short_summary": "Hela가 오늘 PC·PS5·Xbox Series X|S·Switch 2에 출시 예정이다. 한국 PS Store는 19시 KST를 표시하고 Xbox는 출시 당일 Game Pass 제공을 안내한다. 분신이 현재 동작을 이어서 밧줄을 붙잡는 것처럼 역할 하나를 맡으므로, 혼자서도 협동 퍼즐을 풀 수 있게 설계했다. Steam에는 한국어 UI·자막, 로컬 2인 및 온라인 최대 4인이 안내된다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "Hela가 오늘 PC·PS5·Xbox Series X|S·Switch 2에 출시 예정이다. 한국 PS Store는 19시 KST를 표시하고 Xbox는 출시 당일 Game Pass 제공을 안내한다. 분신이 현재 동작을 이어서 밧줄을 붙잡는 것처럼 역할 하나를 맡으므로, 혼자서도 협동 퍼즐을 풀 수 있게 설계했다. Steam에는 한국어 UI·자막, 로컬 2인 및 온라인 최대 4인이 안내된다.",
+      "checked": "2026-12-01",
+      "source": "한국 PlayStation Store 출시 시각",
+      "url": "https://store.playstation.com/ko-kr/concept/10012485",
+      "sources": [
+        {
+          "label": "한국 PlayStation Store 출시 시각",
+          "url": "https://store.playstation.com/ko-kr/concept/10012485",
+          "accessed": "2026-12-01"
+        },
+        {
+          "label": "Steam 한국어 상품 정보",
+          "url": "https://store.steampowered.com/app/3161310/?l=koreana",
+          "accessed": "2026-12-01"
+        },
+        {
+          "label": "Windup Games의 분신·협동 설명",
+          "url": "https://steamcommunity.com/app/3161310/allnews/",
+          "accessed": "2026-12-01"
+        },
+        {
+          "label": "Xbox Wire 출시 일정",
+          "url": "https://news.xbox.com/en-us/2026/11/27/next-week-on-xbox-new-games-for-november-30-to-december-4/",
+          "accessed": "2026-12-01",
+          "published": "2026-11-27"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "던 오브 워 IV: 커맨더 에디션 먼저 열리고 일반판은 12월 3일 글로벌 출시",
+      "published": "2026-12-01",
+      "tags": [
+        "워해머",
+        "RTS",
+        "Steam"
+      ],
+      "short_summary": "배급사는 Steam에서 커맨더 에디션의 3일 선행 플레이가 시작됐다고 확인했다. 일반판 글로벌 출시일은 12월 3일로 안내됐으며, 한국어 Steam 상품 기준 UI와 자막을 지원한다. 구매 전에는 무료 Painter Demo로 병력 외형을 꾸며볼 수 있지만, 전투 체험판은 아니다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "배급사는 Steam에서 커맨더 에디션의 3일 선행 플레이가 시작됐다고 확인했다. 일반판 글로벌 출시일은 12월 3일로 안내됐으며, 한국어 Steam 상품 기준 UI와 자막을 지원한다. 구매 전에는 무료 Painter Demo로 병력 외형을 꾸며볼 수 있지만, 전투 체험판은 아니다.",
+      "checked": "2026-12-01",
+      "source": "PLAION 선행 플레이 개시 공지",
+      "url": "https://presse.plaion.com/DAWN-OF-WAR-IV-THE-BATTLE-STARTS-NOW",
+      "sources": [
+        {
+          "label": "PLAION 선행 플레이 개시 공지",
+          "url": "https://presse.plaion.com/DAWN-OF-WAR-IV-THE-BATTLE-STARTS-NOW",
+          "accessed": "2026-12-01",
+          "published": "2026-11-30"
+        },
+        {
+          "label": "Steam판 언어 및 상품 정보",
+          "url": "https://store.steampowered.com/app/2272360/?l=koreana",
+          "accessed": "2026-12-01"
+        },
+        {
+          "label": "공식 Steam 소식과 무료 Painter Demo",
+          "url": "https://steamcommunity.com/app/2272360/allnews/",
+          "accessed": "2026-12-01"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "12월 PS Plus 한국 월간 게임은 드래곤볼 제노버스 2와 Hello Neighbor",
+      "published": "2026-12-01",
+      "tags": [
+        "PS Plus",
+        "PS5",
+        "PS4"
+      ],
+      "short_summary": "한국 PlayStation Plus 월간 게임은 드래곤볼 제노버스 2(PS5·PS4)와 Hello Neighbor다. 한국 공식 안내 기준 12월 1일부터 1월 4일까지 제공된다. 미국판에 포함된 토니 호크 3+4와 암네시아: 더 벙커를 한국 월간 게임으로 보면 안 된다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "한국 PlayStation Plus 월간 게임은 드래곤볼 제노버스 2(PS5·PS4)와 Hello Neighbor다. 한국 공식 안내 기준 12월 1일부터 1월 4일까지 제공된다. 미국판에 포함된 토니 호크 3+4와 암네시아: 더 벙커를 한국 월간 게임으로 보면 안 된다.",
+      "checked": "2026-12-01",
+      "source": "PlayStation 한국 12월 공식 라인업",
+      "url": "https://blog.ko.playstation.com/2026/11/26/20261126-psplus/",
+      "sources": [
+        {
+          "label": "PlayStation 한국 12월 공식 라인업",
+          "url": "https://blog.ko.playstation.com/2026/11/26/20261126-psplus/",
+          "accessed": "2026-12-01",
+          "published": "2026-11-26"
+        },
+        {
+          "label": "PlayStation 미국 12월 라인업",
+          "url": "https://blog.playstation.com/2026/11/25/playstation-plus-monthly-games-for-december-tony-hawks-pro-skater-34-dragon-ball-xenoverse-2-amnesia-the-bunker/",
+          "accessed": "2026-12-01",
+          "published": "2026-11-25"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "매지컬 프린세스 한국어 지원과 사쿠나히메 협업 추가",
+      "published": "2026-11-30",
+      "tags": [
+        "한국어",
+        "Steam",
+        "육성 게임"
+      ],
+      "short_summary": "11월 30일 업데이트로 본편의 한국어 UI와 자막이 추가됐다. 음성은 Steam 표기상 일본어다. 사쿠나히메 협업 의상 두 벌은 게임 속 2년 차부터 재단사에게 구할 수 있고, 쌀을 제한하는 왕국에 벼농사 주인공이 온 이야기는 게임 내 만화로 볼 수 있다. 무료 데모는 있지만 데모 자체의 한국어 지원은 확인하지 않았다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "11월 30일 업데이트로 본편의 한국어 UI와 자막이 추가됐다. 음성은 Steam 표기상 일본어다. 사쿠나히메 협업 의상 두 벌은 게임 속 2년 차부터 재단사에게 구할 수 있고, 쌀을 제한하는 왕국에 벼농사 주인공이 온 이야기는 게임 내 만화로 볼 수 있다. 무료 데모는 있지만 데모 자체의 한국어 지원은 확인하지 않았다.",
+      "checked": "2026-12-01",
+      "source": "Steam 한국어 업데이트 및 지원 언어",
+      "url": "https://store.steampowered.com/app/3562120/_/?l=koreana",
+      "sources": [
+        {
+          "label": "Steam 한국어 업데이트 및 지원 언어",
+          "url": "https://store.steampowered.com/app/3562120/_/?l=koreana",
+          "accessed": "2026-12-01",
+          "published": "2026-11-30"
+        },
+        {
+          "label": "개발사 사쿠나히메 협업 공지",
+          "url": "https://steamcommunity.com/games/3562120/announcements/detail/695404169725478199",
+          "accessed": "2026-12-01",
+          "published": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "인디 라이브 엑스포는 오늘 저녁, 파레이돌리아는 AGF 한국어 시연",
+      "published": "2026-11-30",
+      "tags": [
+        "쇼케이스",
+        "AGF",
+        "인디"
+      ],
+      "short_summary": "INDIE Live Expo는 오늘 저녁 7시 KST에 한국어 방송으로 100여 개 인디 게임을 소개한다. 별도로 넥슨게임즈가 11월 30일 게시한 AGF 세부 프로그램에는 12월 4~6일 킨텍스 제1전시장 A14 파레이돌리아 한국어 시연과 개발진 질의응답이 포함된다. 음성 가위바위보는 별도 현장 체험으로, 출시 게임의 기능으로 확인된 것은 아니다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "INDIE Live Expo는 오늘 저녁 7시 KST에 한국어 방송으로 100여 개 인디 게임을 소개한다. 별도로 넥슨게임즈가 11월 30일 게시한 AGF 세부 프로그램에는 12월 4~6일 킨텍스 제1전시장 A14 파레이돌리아 한국어 시연과 개발진 질의응답이 포함된다. 음성 가위바위보는 별도 현장 체험으로, 출시 게임의 기능으로 확인된 것은 아니다.",
+      "checked": "2026-12-01",
+      "source": "INDIE Live Expo 한국어 일정",
+      "url": "https://indie.live-expo.games/ko/27762/",
+      "sources": [
+        {
+          "label": "INDIE Live Expo 한국어 일정",
+          "url": "https://indie.live-expo.games/ko/27762/",
+          "accessed": "2026-12-01"
+        },
+        {
+          "label": "쇼케이스 한국어 방송",
+          "url": "https://www.youtube.com/watch?v=GCMZBJl9oxA",
+          "accessed": "2026-12-01"
+        },
+        {
+          "label": "넥슨게임즈 AGF 부스 세부 프로그램",
+          "url": "https://home.natgames.co.kr/media_event/528?page=1",
+          "accessed": "2026-12-01",
+          "published": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "에이스 컴뱃 8 시즌 2: 일부 기체 성장과 멀티 매칭 조정",
+      "published": "2026-12-01",
+      "tags": [
+        "PS5",
+        "Xbox",
+        "Steam"
+      ],
+      "short_summary": "에이스 컴뱃 8의 1.02.000 업데이트가 오늘 PS5·Xbox Series X|S·Steam에 배포 예정이다. 온라인 시즌 2는 저비용 기체 8종의 상한을 20에서 25로 올리고, 임무 시작 전 매칭과 로딩 과정도 조정한다. Steam판 메모리 사용 감소는 개발사가 공지했지만 절감량은 공개하지 않았다. 시즌 첫 이벤트 시작은 한국시간 오후 5시로 안내됐다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "에이스 컴뱃 8의 1.02.000 업데이트가 오늘 PS5·Xbox Series X|S·Steam에 배포 예정이다. 온라인 시즌 2는 저비용 기체 8종의 상한을 20에서 25로 올리고, 임무 시작 전 매칭과 로딩 과정도 조정한다. Steam판 메모리 사용 감소는 개발사가 공지했지만 절감량은 공개하지 않았다. 시즌 첫 이벤트 시작은 한국시간 오후 5시로 안내됐다.",
+      "checked": "2026-12-01",
+      "source": "반다이남코 1.02.000 패치 노트",
+      "url": "https://acecombat.jp/ace8news/?p=83",
+      "sources": [
+        {
+          "label": "반다이남코 1.02.000 패치 노트",
+          "url": "https://acecombat.jp/ace8news/?p=83",
+          "accessed": "2026-12-01",
+          "published": "2026-11-27"
+        },
+        {
+          "label": "Steam 온라인 시즌 2 이벤트 일정",
+          "url": "https://store.steampowered.com/news/app/2288340/view/684145170657053475",
+          "accessed": "2026-12-01",
+          "published": "2026-11-24"
+        }
+      ]
+    }
+  ],
+  "original_markdown": "# 2026-12-01 게임·AI 데일리 브리핑\n\n2026년 12월 1일 화요일 오전 5시 한국시간 기준. 게임 개발 사례와 PC·콘솔 소식을 먼저 살폈다. 이번 호는 잔상 렌더러와 투척 중심 턴제 전투를 깊게 보고, PoE의 지도 파밍 변경과 오늘의 주요 출시·시연 일정을 정리했다.\n\n## 1. Stardust 0.6.6: 잔상을 끄는 것과 지우는 것은 다르다\n\n게임 개발 · 2026-11-29 · 심층\n\n### 핵심 요약\n\n뒤늦게 확인한 11월 29일 소식. Stardust Engine 0.6.6에 새 Trail Renderer가 들어갔다. 스크립트와 물리가 끝난 다음 월드 좌표를 기록하고, 방출을 껐다 켜도 이전 잔상과 새 잔상을 이어 그리지 않는다.\n\n### 쉽게 이해하기\n\n스키드 마크를 그리는 차가 멈춘 사이 순간이동했다고 생각해 보자. 출발점과 도착점을 같은 잔상의 연속 좌표로 처리하면 그 사이에 긴 선이 생긴다. 방출을 끌 때 현재 띠를 끝내면 기존 흔적은 자연히 사라지고, 이동한 곳에서는 별개의 흔적이 시작된다.\n\n### 작동 원리와 배경\n\n문서상 매 프레임 스크립트와 물리 갱신 뒤 월드 좌표를 읽고, 이전 점과 최소 거리만큼 떨어졌을 때만 추가한다. 점은 지정된 수명이 지나면 만료되며 최대 개수를 넘으면 가장 오래된 점부터 제거한다. 새 띠의 첫 점에는 이전 띠를 연결하지 않는다. 문서가 밝힌 제출 단위는 트레일당 한 번이지, 띠마다 한 번이 아니다.\n\n### 왜 중요한가\n\n좌표를 언제 읽는지와 어느 점끼리 잇는지를 따로 설계하면 한 프레임 밀린 궤적과 순간이동 연결을 분리해서 디버깅할 수 있다. 이 엔진은 위치와 폭을 기록하는 예시다. 칼끝과 칼자루 두 점으로 만드는 검격 리본에는 좌표 표현까지 그대로 옮길 필요가 없다.\n\n### 개발자 관점\n\nUnity나 Godot에서 커스텀 검격 리본을 만든다면 공격 중에만 두 월드 좌표를 함께 샘플링해 보자. 공격 종료 상태에서는 기존 띠가 사라질 시간을 주고, 오브젝트 풀에서 다시 꺼내는 상황에서는 기존 흔적을 즉시 지울지 따로 정한다. 방출 끄기 → 멀리 이동 → 다시 켜기 순서에서 중간을 가로지르는 면이 없는지 확인하면 된다. 공식 문서 확인이며 엔진을 실행한 결과는 아니다.\n\n### 출처\n\n- [공식 0.6.6 릴리스](https://github.com/AlessandroCH2/StardustEngine/releases/tag/0.6.6) (2026-11-29)\n- [버전 고정 Trail Renderer 문서](https://github.com/AlessandroCH2/StardustEngine/blob/0.6.6/docs/TRAIL_RENDERER.md) (2026-11-29)\n\n## 2. Arcane Abyss: 전술 카드를 덜어내고 무기를 던지는 재미를 살렸다\n\n게임 개발 · 2026-11-30 · 심층\n\n### 핵심 요약\n\n11월 30일 한국시간 0시에 출시된 턴제 로그라이트다. 개발자는 별도 전술 카드가 무기 투척을 뒷전으로 밀어내자, 카드를 더 얹는 대신 무기 자체가 연쇄 효과를 일으키도록 바꿨다. Steam 본편과 무료 데모 모두 한국어 인터페이스를 표기한다.\n\n### 쉽게 이해하기\n\n칼을 한 번 던지는 일로 끝나지 않는다. 던진 무기가 판에 남고, 나중에 다른 무기로 맞히면 주변 무기까지 연쇄 효과에 참여한다. 지금 당장 적을 맞힐지, 다음 턴에 연쇄를 만들 위치에 무기를 둘지가 선택이 된다.\n\n### 작동 원리와 배경\n\n10월 개발 회고를 보면 자동으로 무기를 던지는 초기 구상은 화면에서 무슨 일이 벌어지는지 파악하기 어려웠다. 생존형 프로토타입을 거쳐 턴제로 옮기고 전술 카드를 붙였지만, 플레이의 중심이 카드 쪽으로 쏠렸다. 출시판은 투척한 무기의 위치를 이어 쓰는 공명, 무기 능력을 다른 무기에 옮기는 합성, 획득하면 유지되는 패시브 스킬 카드로 역할을 나눈다.\n\n### 왜 중요한가\n\n보조 수단을 추가할 때는 선택지 개수만 볼 것이 아니라 플레이어가 어느 행동을 더 자주 고민하게 되는지 봐야 한다. 이 사례에서는 판 위에 남긴 무기를 다음 턴에 재사용하게 하면서, 처음부터 내세운 투척 자체에 선택의 깊이를 더했다.\n\n### 개발자 관점\n\n타일 합체가 곧 공격인 퍼즐 전투에도 옮겨 볼 만하다. 보조 스킬을 넣기 전후에 합체를 고르는 횟수와 다음 턴 공격을 준비한 횟수를 따로 기록하면, 보조 기능이 퍼즐을 살리는지 우회하는지 구분하기 쉽다. 실제 플레이 감상이나 성능 측정은 아니다.\n\n### 출처\n\n- [공식 게임 소개와 출시 시각](https://arcaneabyss.ssfworks.jp/) (2026-11-30)\n- [개발자 회고: 무기가 주역이 되기까지](https://arcaneabyss.ssfworks.jp/column/weapons-and-story) (2026-10-09)\n- [Steam 본편](https://store.steampowered.com/app/4966990/) (2026-11-30)\n- [Steam 무료 데모](https://store.steampowered.com/app/5336570/Arcane_Abyss_Demo/) (2026-10-08)\n\n## 3. PoE 1 3.30.0e: 악몽 지도에 인챈트를 붙이고 완성 사원은 일찍 연다\n\n게임 전반 · 2026-11-30 · 심층\n\n### 핵심 요약\n\n11월 30일 PC 패치다. 성스러운 시험관·용안·올플레임 같은 지도 인챈트 화폐를 이제 악몽 지도에도 쓸 수 있다. 성스러운 식물과 상호작용하면 환영 안개가 15초 멈추고, 업그레이드 가능한 방이 모두 3등급인 사원은 기습 12회 전에 열거나 아이템화할 수 있다.\n\n### 쉽게 이해하기\n\n악몽 지도를 이미 돌고 있다면 새 화폐를 배워야 하는 것이 아니라, 갖고 있던 지도 인챈트 화폐의 적용 대상이 늘어난 것이다. 사원도 목표 상태에 이미 도달했다면 완료까지 남은 횟수를 채우지 않아도 된다.\n\n### 작동 원리와 배경\n\n카카오게임즈는 08:27 KST 첫 적용을 공지했다. GGG 글로벌 이력에는 크래시로 08:57 KST에 일시 롤백했고 13:01 KST에 다시 배포했다고 기록되어 있다. 낮은 등급 지도 바알 그릇에서는 타락 16등급 지도가 나올 수 있었으나, 이제 현재 지도 레벨에 맞춰 떨어진다. 불안정한 균열에서는 브룬이 등장할 상황에도 추가 희귀 몬스터가 먼저 나온다.\n\n### 왜 중요한가\n\n악몽 지도에 투자할 수 있는 선택지는 늘었지만 보상이나 시간당 수익이 올라갔다고 단정할 수는 없다. 사원 쪽도 아무 방이나 하나 3등급이면 되는 것이 아니라 업그레이드 가능한 모든 방이 3등급이어야 한다.\n\n### 개발자 관점\n\n지도 파밍을 비교할 때는 같은 지도와 아틀라스 구성에서 인챈트 적용 여부만 바꾸고, 지도 한 장당 투입 비용과 클리어 시간을 나눠 기록하자. 이 공지에는 정전기 타격의 직접 상향이 확인되지 않는다. 이번 호에서는 클라이언트 파밍 실측을 하지 않았다.\n\n### 출처\n\n- [카카오게임즈 3.30.0e 패치 노트](https://poe.kakaogames.com/forum/view-thread/4021280) (2026-11-30)\n- [GGG 글로벌 원문](https://www.pathofexile.com/forum/view-thread/4021247/page/1) (2026-11-30)\n- [PoEDB GGG 공지 미러와 재배포 기록](https://poedb.tw/news) (2026-11-30)\n\n## 4. Renzora 실험판: 2D 레이어는 계층에서 정하고 그룹 안에서 Y 정렬\n\n게임 개발 · 2026-11-29 · 빠른 요약\n\n뒤늦게 확인한 11월 29일 알파 나이틀리. Renzora는 2D 그리기 순서를 씬 계층으로 옮기고, 그룹 안에서는 Y 정렬을 사용하도록 바꿨다. Transform Z로 2D 레이어를 섞지 않는 설계이며, 같은 빌드에 경사 타일과 아래에서 통과하는 발판용 충돌도 추가됐다. 공개 나이틀리 변경 기록 기준으로, 배포용 안정판이나 실행 검증은 아니다.\n\n### 출처\n\n- [Renzora 11월 29일 릴리스 노트](https://github.com/renzora/engine/releases/tag/r1-alpha8-nightly-29nov26) (2026-11-29)\n\n## 5. Hela: 혼자서는 분신, 함께는 최대 4명으로 푸는 협동 모험\n\n게임 전반 · 2026-12-01 · 빠른 요약\n\nHela가 오늘 PC·PS5·Xbox Series X|S·Switch 2에 출시 예정이다. 한국 PS Store는 19시 KST를 표시하고 Xbox는 출시 당일 Game Pass 제공을 안내한다. 분신이 현재 동작을 이어서 밧줄을 붙잡는 것처럼 역할 하나를 맡으므로, 혼자서도 협동 퍼즐을 풀 수 있게 설계했다. Steam에는 한국어 UI·자막, 로컬 2인 및 온라인 최대 4인이 안내된다.\n\n### 출처\n\n- [한국 PlayStation Store 출시 시각](https://store.playstation.com/ko-kr/concept/10012485)\n- [Steam 한국어 상품 정보](https://store.steampowered.com/app/3161310/?l=koreana)\n- [Windup Games의 분신·협동 설명](https://steamcommunity.com/app/3161310/allnews/)\n- [Xbox Wire 출시 일정](https://news.xbox.com/en-us/2026/11/27/next-week-on-xbox-new-games-for-november-30-to-december-4/) (2026-11-27)\n\n## 6. 던 오브 워 IV: 커맨더 에디션 먼저 열리고 일반판은 12월 3일 글로벌 출시\n\n게임 전반 · 2026-12-01 · 빠른 요약\n\n배급사는 Steam에서 커맨더 에디션의 3일 선행 플레이가 시작됐다고 확인했다. 일반판 글로벌 출시일은 12월 3일로 안내됐으며, 한국어 Steam 상품 기준 UI와 자막을 지원한다. 구매 전에는 무료 Painter Demo로 병력 외형을 꾸며볼 수 있지만, 전투 체험판은 아니다.\n\n### 출처\n\n- [PLAION 선행 플레이 개시 공지](https://presse.plaion.com/DAWN-OF-WAR-IV-THE-BATTLE-STARTS-NOW) (2026-11-30)\n- [Steam판 언어 및 상품 정보](https://store.steampowered.com/app/2272360/?l=koreana)\n- [공식 Steam 소식과 무료 Painter Demo](https://steamcommunity.com/app/2272360/allnews/)\n\n## 7. 12월 PS Plus 한국 월간 게임은 드래곤볼 제노버스 2와 Hello Neighbor\n\n게임 전반 · 2026-12-01 · 빠른 요약\n\n한국 PlayStation Plus 월간 게임은 드래곤볼 제노버스 2(PS5·PS4)와 Hello Neighbor다. 한국 공식 안내 기준 12월 1일부터 1월 4일까지 제공된다. 미국판에 포함된 토니 호크 3+4와 암네시아: 더 벙커를 한국 월간 게임으로 보면 안 된다.\n\n### 출처\n\n- [PlayStation 한국 12월 공식 라인업](https://blog.ko.playstation.com/2026/11/26/20261126-psplus/) (2026-11-26)\n- [PlayStation 미국 12월 라인업](https://blog.playstation.com/2026/11/25/playstation-plus-monthly-games-for-december-tony-hawks-pro-skater-34-dragon-ball-xenoverse-2-amnesia-the-bunker/) (2026-11-25)\n\n## 8. 매지컬 프린세스 한국어 지원과 사쿠나히메 협업 추가\n\n게임 전반 · 2026-11-30 · 빠른 요약\n\n11월 30일 업데이트로 본편의 한국어 UI와 자막이 추가됐다. 음성은 Steam 표기상 일본어다. 사쿠나히메 협업 의상 두 벌은 게임 속 2년 차부터 재단사에게 구할 수 있고, 쌀을 제한하는 왕국에 벼농사 주인공이 온 이야기는 게임 내 만화로 볼 수 있다. 무료 데모는 있지만 데모 자체의 한국어 지원은 확인하지 않았다.\n\n### 출처\n\n- [Steam 한국어 업데이트 및 지원 언어](https://store.steampowered.com/app/3562120/_/?l=koreana) (2026-11-30)\n- [개발사 사쿠나히메 협업 공지](https://steamcommunity.com/games/3562120/announcements/detail/695404169725478199) (2026-11-30)\n\n## 9. 인디 라이브 엑스포는 오늘 저녁, 파레이돌리아는 AGF 한국어 시연\n\n게임 전반 · 2026-11-30 · 빠른 요약\n\nINDIE Live Expo는 오늘 저녁 7시 KST에 한국어 방송으로 100여 개 인디 게임을 소개한다. 별도로 넥슨게임즈가 11월 30일 게시한 AGF 세부 프로그램에는 12월 4~6일 킨텍스 제1전시장 A14 파레이돌리아 한국어 시연과 개발진 질의응답이 포함된다. 음성 가위바위보는 별도 현장 체험으로, 출시 게임의 기능으로 확인된 것은 아니다.\n\n### 출처\n\n- [INDIE Live Expo 한국어 일정](https://indie.live-expo.games/ko/27762/)\n- [쇼케이스 한국어 방송](https://www.youtube.com/watch?v=GCMZBJl9oxA)\n- [넥슨게임즈 AGF 부스 세부 프로그램](https://home.natgames.co.kr/media_event/528?page=1) (2026-11-30)\n\n## 10. 에이스 컴뱃 8 시즌 2: 일부 기체 성장과 멀티 매칭 조정\n\n게임 전반 · 2026-12-01 · 빠른 요약\n\n에이스 컴뱃 8의 1.02.000 업데이트가 오늘 PS5·Xbox Series X|S·Steam에 배포 예정이다. 온라인 시즌 2는 저비용 기체 8종의 상한을 20에서 25로 올리고, 임무 시작 전 매칭과 로딩 과정도 조정한다. Steam판 메모리 사용 감소는 개발사가 공지했지만 절감량은 공개하지 않았다. 시즌 첫 이벤트 시작은 한국시간 오후 5시로 안내됐다.\n\n### 출처\n\n- [반다이남코 1.02.000 패치 노트](https://acecombat.jp/ace8news/?p=83) (2026-11-27)\n- [Steam 온라인 시즌 2 이벤트 일정](https://store.steampowered.com/news/app/2288340/view/684145170657053475) (2026-11-24)\n"
+}
