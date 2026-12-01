@@ -1,0 +1,520 @@
+{
+  "date": "2026-12-02",
+  "title": "게임·AI 데일리 브리핑",
+  "intro": "2026년 12월 2일 수요일 오전 5시 한국시간 기준. 포즈와 타격 판정을 함께 움직이는 애니메이션 타임라인, 클릭 전에 결과를 준비하는 건축 편집기를 깊게 살폈다. 국내 출시·인디 쇼케이스·게임 업데이트를 중심으로, AI는 배포 방식과 요금이 공개된 소식만 실었다.",
+  "items": [
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "Rigby2D 0.6.2: 프레임을 끼우면 타격 이벤트도 함께 밀린다",
+      "published": "2026-11-30",
+      "tags": [
+        "2D 애니메이션",
+        "타임라인",
+        "Unity",
+        "Godot"
+      ],
+      "short_summary": "뒤늦게 확인한 소식(11월 30일 공개). Rigby2D 0.6.2는 타임라인 중간에서 프레임을 삽입·삭제할 때 포즈, 이벤트, 편집용 마커의 시간을 함께 바꾼다. 첫 키 전에는 첫 키 값을 미리 적용하지 않고 기본 포즈를 유지하도록 런타임도 수정했다.",
+      "easy_explainer": "예를 들어 8프레임에 공격 자세, Hit 이벤트, 편집 메모를 맞춰 두었다고 하자. 4프레임 뒤에 준비 동작 3프레임을 넣으면 셋 모두 11프레임으로 이동한다. 메모는 작업 파일에만 남고 Hit 이벤트는 게임에 내보낼 수 있다.",
+      "technical_context": "시간 삽입은 해당 프레임 뒤의 모든 트랙을 이동시킨다. 이벤트 정의에는 기본 데이터가 있고, 발생 지점별로 값을 덮어쓸 수 있다. 첫 키 이전의 기본 포즈 규칙은 회전뿐 아니라 슬롯 이미지, 색, 그리기 순서 등에도 적용된다. Spine 4.2 바이너리 직접 읽기는 일부만 지원하며 이벤트·슬롯·그리기 순서 키를 옮겨야 하면 문서가 안내하는 JSON 경로를 확인해야 한다.",
+      "why_it_matters": "공격을 느리게 편집할 때 시각 키만 옮기면 타격 판정이나 소리가 먼저 나갈 수 있다. 반대로 검토용 메모는 게임 이벤트가 아니므로 함께 이동하되 배포 데이터와는 분리하는 편이 좋다.",
+      "developer_view": "타임라인을 만든다면 8→11프레임 이동과 첫 키 직전의 기본 포즈를 별도로 검사하자. 재생 쪽은 0.23초에서 0.27초로 한 번에 진행했을 때 0.25초 이벤트가 한 번 나가는지 체크한다. 편집기 시간 이동과 런타임 이벤트 발송은 별개의 테스트다.",
+      "summary": "뒤늦게 확인한 소식(11월 30일 공개). Rigby2D 0.6.2는 타임라인 중간에서 프레임을 삽입·삭제할 때 포즈, 이벤트, 편집용 마커의 시간을 함께 바꾼다. 첫 키 전에는 첫 키 값을 미리 적용하지 않고 기본 포즈를 유지하도록 런타임도 수정했다.",
+      "checked": "2026-12-02",
+      "source": "Rigby2D 0.6.2 릴리스",
+      "url": "https://github.com/jaisurya-dev-art/rigby2d/releases/tag/v0.6.2",
+      "sources": [
+        {
+          "label": "Rigby2D 0.6.2 릴리스",
+          "url": "https://github.com/jaisurya-dev-art/rigby2d/releases/tag/v0.6.2",
+          "accessed": "2026-12-02",
+          "published": "2026-11-30"
+        },
+        {
+          "label": "타임라인 문서",
+          "url": "https://rigby2d.com/docs/animating.html#inserting-and-deleting-time",
+          "accessed": "2026-12-02"
+        },
+        {
+          "label": "이벤트 문서",
+          "url": "https://rigby2d.com/docs/skins-and-events.html#events",
+          "accessed": "2026-12-02"
+        },
+        {
+          "label": "파일 형식 제약",
+          "url": "https://rigby2d.com/docs/file-formats.html#binary-skel-42",
+          "accessed": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "RoomFolk: 문·창문을 클릭하기 전에 벽에 구멍을 준비한다",
+      "published": "2026-12-01",
+      "tags": [
+        "건축 편집기",
+        "배치 미리보기",
+        "최적화"
+      ],
+      "short_summary": "RoomFolk 0.1.43은 문과 창문을 복잡한 벽에 올려놓으면 확정 클릭 전에 개구부를 준비한다. 원형 창문이나 아치처럼 모양이 복잡한 경우에도 다섯 모델 상세 단계에서 유효한 배치 미리보기가 더 빨리 나타난다고 개발팀이 밝혔다.",
+      "easy_explainer": "창문을 옮겨 볼 때 잠깐 빨간색이 번쩍이면 플레이어는 배치가 불가능하다고 오해할 수 있다. 이번 패치는 짧은 빨간색 점멸도 수정했고, 벽을 그리는 중에는 커서 옆에서 길이를 바로 확인할 수 있게 했다.",
+      "technical_context": "패치 노트는 개구부 준비가 클릭 전으로 이동했다고 설명하지만, 스레딩이나 메시 갱신 방식은 밝히지 않았다. 구멍 때문에 그림·벽등·커튼 브래킷의 지지면이 사라지면 먼저 옮기도록 안내하며, 인접한 온전한 벽에 붙은 물건은 유지된다.",
+      "why_it_matters": "배치 검사 중, 배치 불가, 배치 가능을 다른 상태로 표현하면 계산 시간이 길어도 화면이 잘못된 결론을 먼저 보여주지 않는다. 사전 준비를 하더라도 실제 벽과 부착물을 변경하는 시점은 확정 이후로 분리하는 설계가 안전하다.",
+      "developer_view": "자체 건축 도구라면 창문 A를 가리킨 직후 B로 빠르게 옮기고 클릭해 보자. 늦게 돌아온 A의 결과가 B의 미리보기를 덮지 않는지, 확정 후 실제로 지지면을 잃는 장식만 옮기라고 하는지 본다. 이는 적용 가능한 테스트 제안이지 RoomFolk 내부 구현을 확인한 결과는 아니다.",
+      "summary": "RoomFolk 0.1.43은 문과 창문을 복잡한 벽에 올려놓으면 확정 클릭 전에 개구부를 준비한다. 원형 창문이나 아치처럼 모양이 복잡한 경우에도 다섯 모델 상세 단계에서 유효한 배치 미리보기가 더 빨리 나타난다고 개발팀이 밝혔다.",
+      "checked": "2026-12-02",
+      "source": "RoomFolk 개발팀 패치 노트",
+      "url": "https://steamcommunity.com/games/5314450/announcements/detail/699908403098553163",
+      "sources": [
+        {
+          "label": "RoomFolk 개발팀 패치 노트",
+          "url": "https://steamcommunity.com/games/5314450/announcements/detail/699908403098553163",
+          "accessed": "2026-12-02",
+          "published": "2026-12-01"
+        },
+        {
+          "label": "패치 노트 사본과 빌드 날짜",
+          "url": "https://steamdb.info/patchnotes/27055436/",
+          "accessed": "2026-12-02",
+          "published": "2026-12-01"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "brief",
+      "title": "Squared Straight: 음악 도입부와 반복 구간을 WAV 하나로 관리",
+      "published": "2026-11-30",
+      "tags": [
+        "Godot",
+        "오디오",
+        "WAV"
+      ],
+      "short_summary": "뒤늦게 확인한 소식(11월 30일 공개). Squared Straight 개발팀은 음악의 첫 도입과 루프를 별도 파일로 관리하는 대신 WAV 메타데이터로 반복점을 표시하도록 바꿨다. Godot의 WAV 가져오기에서 Detect From WAV는 파일에 기록된 루프를 읽으며, 이는 4.7에서 처음 추가된 기능이 아니다. 적용한다면 도입은 한 번만 나오고 루프 끝에서 지정 시작점으로 되돌아오는지 먼저 들어보면 된다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "뒤늦게 확인한 소식(11월 30일 공개). Squared Straight 개발팀은 음악의 첫 도입과 루프를 별도 파일로 관리하는 대신 WAV 메타데이터로 반복점을 표시하도록 바꿨다. Godot의 WAV 가져오기에서 Detect From WAV는 파일에 기록된 루프를 읽으며, 이는 4.7에서 처음 추가된 기능이 아니다. 적용한다면 도입은 한 번만 나오고 루프 끝에서 지정 시작점으로 되돌아오는지 먼저 들어보면 된다.",
+      "checked": "2026-12-02",
+      "source": "개발자 업데이트",
+      "url": "https://steamcommunity.com/games/4067110/announcements/detail/685271704309598722",
+      "sources": [
+        {
+          "label": "개발자 업데이트",
+          "url": "https://steamcommunity.com/games/4067110/announcements/detail/685271704309598722",
+          "accessed": "2026-12-02",
+          "published": "2026-11-30"
+        },
+        {
+          "label": "Godot 4.7 WAV 가져오기",
+          "url": "https://docs.godotengine.org/en/4.7/classes/class_resourceimporterwav.html",
+          "accessed": "2026-12-02"
+        },
+        {
+          "label": "Godot 4.2 오디오 가져오기",
+          "url": "https://docs.godotengine.org/en/4.2/tutorials/assets_pipeline/importing_audio_samples.html",
+          "accessed": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "brief",
+      "title": "The End of History: Steam 창작마당 지원과 한글 표시 수정",
+      "published": "2026-11-30",
+      "tags": [
+        "모딩",
+        "Steam",
+        "한글"
+      ],
+      "short_summary": "뒤늦게 확인한 소식(11월 30일 공개). The End of History는 모드를 창작마당에서 올리고 설치할 수 있게 했고, 한글과 키릴 문자가 올바르게 표시되도록 글꼴을 수정했다. 글꼴 수정은 한국어 번역 추가와는 별개다. 첫 모드는 별도 테스트 세이브에서 적용해 원본과 차이를 확인하는 편이 좋다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "뒤늦게 확인한 소식(11월 30일 공개). The End of History는 모드를 창작마당에서 올리고 설치할 수 있게 했고, 한글과 키릴 문자가 올바르게 표시되도록 글꼴을 수정했다. 글꼴 수정은 한국어 번역 추가와는 별개다. 첫 모드는 별도 테스트 세이브에서 적용해 원본과 차이를 확인하는 편이 좋다.",
+      "checked": "2026-12-02",
+      "source": "개발팀 패치 노트 사본",
+      "url": "https://steamdb.info/patchnotes/27002048/",
+      "sources": [
+        {
+          "label": "개발팀 패치 노트 사본",
+          "url": "https://steamdb.info/patchnotes/27002048/",
+          "accessed": "2026-12-02",
+          "published": "2026-11-30"
+        },
+        {
+          "label": "Steam 창작마당",
+          "url": "https://steamcommunity.com/app/2953520/workshop/",
+          "accessed": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "엔슈라우디드: 공유 월드를 일반 저장으로 이어받는다",
+      "published": "2026-12-01",
+      "tags": [
+        "생존 제작",
+        "사용자 제작 콘텐츠",
+        "로드맵"
+      ],
+      "short_summary": "Keen Games의 12월 1일 패치에서 제작자가 허용하면 다른 플레이어가 Shared Adventure를 일반 저장으로 이어받을 수 있다. 변경한 월드를 다시 업로드할 수 있는지는 원 제작자의 별도 선택에 달렸다. 이 기능은 배포된 패치에 들어 있고, 크리에이티브 모드·탈것·Xbox판 등은 2027년 계획이다. 첫 치장 팩 Winter Hearth와 게임플레이 중심의 향후 확장팩도 구분해 발표했다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "Keen Games의 12월 1일 패치에서 제작자가 허용하면 다른 플레이어가 Shared Adventure를 일반 저장으로 이어받을 수 있다. 변경한 월드를 다시 업로드할 수 있는지는 원 제작자의 별도 선택에 달렸다. 이 기능은 배포된 패치에 들어 있고, 크리에이티브 모드·탈것·Xbox판 등은 2027년 계획이다. 첫 치장 팩 Winter Hearth와 게임플레이 중심의 향후 확장팩도 구분해 발표했다.",
+      "checked": "2026-12-02",
+      "source": "Keen Games 패치 2",
+      "url": "https://enshrouded.com/en-us/news/changelog-for-patch-2",
+      "sources": [
+        {
+          "label": "Keen Games 패치 2",
+          "url": "https://enshrouded.com/en-us/news/changelog-for-patch-2",
+          "accessed": "2026-12-02",
+          "published": "2026-12-01"
+        },
+        {
+          "label": "Keen Games 로드맵",
+          "url": "https://enshrouded.com/en-US/news/announcing-enshroudeds-2027-roadmap-our-first-vanity-pack-and-more",
+          "accessed": "2026-12-02",
+          "published": "2026-12-01"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "일랜시아 모바일 국내 출시와 넥슨 리플레이 랩 트랙은 별개",
+      "published": "2026-12-01",
+      "tags": [
+        "넥슨",
+        "국내 게임",
+        "IP 개방"
+      ],
+      "short_summary": "게임듀오의 일랜시아 모바일은 12월 1일 오전 11시 국내 정식 서비스를 시작했다. 원작 IP를 외부 개발사에 제공한 스튜디오 트랙의 첫 출시작으로, 전투뿐 아니라 낚시·채집·요리도 담았다. 넥슨이 11월 30일 별도로 공개한 랩 트랙 베타는 붐힐마을 IP와 아트가 대상이며 국내 거주 19세 이상 창작자를 12월 23일까지 모집한다. 넥슨은 누적 매출 1억 원을 기준으로 게임 로열티 면제 구간을 안내했으며, 정확한 적용 방식은 계약을 확인해야 한다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "게임듀오의 일랜시아 모바일은 12월 1일 오전 11시 국내 정식 서비스를 시작했다. 원작 IP를 외부 개발사에 제공한 스튜디오 트랙의 첫 출시작으로, 전투뿐 아니라 낚시·채집·요리도 담았다. 넥슨이 11월 30일 별도로 공개한 랩 트랙 베타는 붐힐마을 IP와 아트가 대상이며 국내 거주 19세 이상 창작자를 12월 23일까지 모집한다. 넥슨은 누적 매출 1억 원을 기준으로 게임 로열티 면제 구간을 안내했으며, 정확한 적용 방식은 계약을 확인해야 한다.",
+      "checked": "2026-12-02",
+      "source": "게임듀오 공식 소개",
+      "url": "https://play.gameduo.net/el",
+      "sources": [
+        {
+          "label": "게임듀오 공식 소개",
+          "url": "https://play.gameduo.net/el",
+          "accessed": "2026-12-02"
+        },
+        {
+          "label": "Google Play 한국 스토어",
+          "url": "https://play.google.com/store/apps/details?gl=KR&hl=ko&id=net.gameduo.el",
+          "accessed": "2026-12-02"
+        },
+        {
+          "label": "연합뉴스 국내 출시 보도",
+          "url": "https://www.yna.co.kr/view/AKR20261201036000017",
+          "accessed": "2026-12-02",
+          "published": "2026-12-01"
+        },
+        {
+          "label": "넥슨 랩 트랙 발표 전문 사본",
+          "url": "https://pc.gameshot.net/common/con_view.php?code=GA6b0d101e1ab54",
+          "accessed": "2026-12-02",
+          "published": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "인디 라이브 엑스포: NOVECT의 KILLUMINATE는 2027년 가을 예정",
+      "published": "2026-12-01",
+      "tags": [
+        "인디 게임",
+        "비주얼 노벨",
+        "Steam"
+      ],
+      "short_summary": "12월 1일 방송에서 The House in Fata Morgana를 만든 NOVECT가 Project Code M의 정식 제목 KILLUMINATE와 2027년 가을 발매 목표를 공개했다. 현대 도쿄를 무대로 청소업체 직원의 수사와 범죄자 시점을 번갈아 다루는 미스터리이며, PS5·Switch 2·Switch·Steam으로 예고됐다. 확인한 Steam 언어표에는 영어·일본어·중국어만 있고 한국어는 없다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "12월 1일 방송에서 The House in Fata Morgana를 만든 NOVECT가 Project Code M의 정식 제목 KILLUMINATE와 2027년 가을 발매 목표를 공개했다. 현대 도쿄를 무대로 청소업체 직원의 수사와 범죄자 시점을 번갈아 다루는 미스터리이며, PS5·Switch 2·Switch·Steam으로 예고됐다. 확인한 Steam 언어표에는 영어·일본어·중국어만 있고 한국어는 없다.",
+      "checked": "2026-12-02",
+      "source": "Steam 게임 페이지와 개발사 발표",
+      "url": "https://store.steampowered.com/app/4933330",
+      "sources": [
+        {
+          "label": "Steam 게임 페이지와 개발사 발표",
+          "url": "https://store.steampowered.com/app/4933330",
+          "accessed": "2026-12-02",
+          "published": "2026-12-01"
+        },
+        {
+          "label": "애니플렉스 공식 트레일러",
+          "url": "https://www.youtube.com/watch?v=4aKo4ppeRiE",
+          "accessed": "2026-12-02",
+          "published": "2026-12-01"
+        },
+        {
+          "label": "인디 라이브 엑스포 공식 방송",
+          "url": "https://www.youtube.com/watch?v=eOXafyOzvdk",
+          "accessed": "2026-12-02",
+          "published": "2026-12-01"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "연운: 12월 25일 강남의 첫 지역 항주가 열린다",
+      "published": "2026-12-01",
+      "tags": [
+        "연운",
+        "오픈월드",
+        "PS5"
+      ],
+      "short_summary": "연운 팀은 12월 25일 강남 확장 업데이트의 첫 지역으로 운하 도시 항주를 연다고 발표했다. 배와 운하, 지붕을 오가는 탐색을 내세우며 선택에 따라 인물 관계와 이야기 결과가 달라진다고 설명한다. 첫 공개에 이어 12월 4일 오후 9시 30분 한국시간에 공식 쇼케이스가 예정돼 있다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "연운 팀은 12월 25일 강남 확장 업데이트의 첫 지역으로 운하 도시 항주를 연다고 발표했다. 배와 운하, 지붕을 오가는 탐색을 내세우며 선택에 따라 인물 관계와 이야기 결과가 달라진다고 설명한다. 첫 공개에 이어 12월 4일 오후 9시 30분 한국시간에 공식 쇼케이스가 예정돼 있다.",
+      "checked": "2026-12-02",
+      "source": "에버스톤 스튜디오 발표",
+      "url": "https://blog.playstation.com/2026/11/30/where-winds-meets-jiangnan-expansion-launches-dec-25",
+      "sources": [
+        {
+          "label": "에버스톤 스튜디오 발표",
+          "url": "https://blog.playstation.com/2026/11/30/where-winds-meets-jiangnan-expansion-launches-dec-25",
+          "accessed": "2026-12-02",
+          "published": "2026-11-30"
+        },
+        {
+          "label": "한국어 발표 보도자료",
+          "url": "https://m.kbench.com/?q=node%2F283781",
+          "accessed": "2026-12-02",
+          "published": "2026-12-01"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "헬다이버즈 2: 두 페이지짜리 700 슈퍼 크레딧 전쟁 채권",
+      "published": "2026-12-01",
+      "tags": [
+        "Helldivers 2",
+        "라이브 서비스",
+        "PS5"
+      ],
+      "short_summary": "애로헤드는 12월 8일 Helldrivers를 700 슈퍼 크레딧에 낸다고 발표했다. 일반 프리미엄 채권의 3페이지·1,000 슈퍼 크레딧과 달리 2페이지로 줄인 시험적 구성이다. 탑재 장비가 다른 정찰차를 팀 전체가 호출하게 하는 부스터가 들어가며, 같은 가격대의 채권이 정례화된 것은 아니다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "애로헤드는 12월 8일 Helldrivers를 700 슈퍼 크레딧에 낸다고 발표했다. 일반 프리미엄 채권의 3페이지·1,000 슈퍼 크레딧과 달리 2페이지로 줄인 시험적 구성이다. 탑재 장비가 다른 정찰차를 팀 전체가 호출하게 하는 부스터가 들어가며, 같은 가격대의 채권이 정례화된 것은 아니다.",
+      "checked": "2026-12-02",
+      "source": "애로헤드 공식 발표",
+      "url": "https://blog.playstation.com/2026/12/01/helldivers-2-announces-new-essential-warbond-helldrivers-out-dec-8/",
+      "sources": [
+        {
+          "label": "애로헤드 공식 발표",
+          "url": "https://blog.playstation.com/2026/12/01/helldivers-2-announces-new-essential-warbond-helldrivers-out-dec-8/",
+          "accessed": "2026-12-02",
+          "published": "2026-12-01"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "Second Stone PS5 공개: 반대편 세계의 변화가 이쪽 길을 연다",
+      "published": "2026-12-01",
+      "tags": [
+        "액션 RPG",
+        "탐험",
+        "PS5"
+      ],
+      "short_summary": "Skyward Entertainment의 액션 RPG Second Stone이 PS5로도 나온다. 좌우가 뒤집힌 어둠의 세계에서 석상 적을 없애면 원래 세계에서도 길이 열리는 등, 두 공간을 오가며 풀어야 할 퍼즐이 있다. 어둠의 세계에는 체류 제한이 있고 보스전 중 두 세계를 오가는 사례도 소개됐지만 출시일은 아직 발표하지 않았다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "Skyward Entertainment의 액션 RPG Second Stone이 PS5로도 나온다. 좌우가 뒤집힌 어둠의 세계에서 석상 적을 없애면 원래 세계에서도 길이 열리는 등, 두 공간을 오가며 풀어야 할 퍼즐이 있다. 어둠의 세계에는 체류 제한이 있고 보스전 중 두 세계를 오가는 사례도 소개됐지만 출시일은 아직 발표하지 않았다.",
+      "checked": "2026-12-02",
+      "source": "Skyward Entertainment 공식 소개",
+      "url": "https://blog.playstation.com/2026/12/01/action-rpg-second-stone-announced-for-ps5/",
+      "sources": [
+        {
+          "label": "Skyward Entertainment 공식 소개",
+          "url": "https://blog.playstation.com/2026/12/01/action-rpg-second-stone-announced-for-ps5/",
+          "accessed": "2026-12-02",
+          "published": "2026-12-01"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "RoadKill Rally 2: 한국어 추가, 레트로 픽셀 글꼴 유지",
+      "published": "2026-12-01",
+      "tags": [
+        "한국어",
+        "인디 레이싱",
+        "Steam"
+      ],
+      "short_summary": "RoadKill Rally 2의 1.0.12가 한국어·일본어·중국어 간체를 추가했다. 번역을 적용하면서도 기존 화면과 어울리는 픽셀 글꼴을 적용했다는 게 개발팀 설명이다. 실제 한글 줄바꿈이나 장치별 가독성은 별도 플레이로 확인할 부분이다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "RoadKill Rally 2의 1.0.12가 한국어·일본어·중국어 간체를 추가했다. 번역을 적용하면서도 기존 화면과 어울리는 픽셀 글꼴을 적용했다는 게 개발팀 설명이다. 실제 한글 줄바꿈이나 장치별 가독성은 별도 플레이로 확인할 부분이다.",
+      "checked": "2026-12-02",
+      "source": "개발팀 패치 노트 사본",
+      "url": "https://steamdb.info/patchnotes/27056881/",
+      "sources": [
+        {
+          "label": "개발팀 패치 노트 사본",
+          "url": "https://steamdb.info/patchnotes/27056881/",
+          "accessed": "2026-12-02",
+          "published": "2026-12-01"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "인조이: 스타를 향해 오늘 출시 예정, 아이돌 데뷔는 본편에도 추가",
+      "published": "2026-11-26",
+      "tags": [
+        "인조이",
+        "무료 DLC",
+        "KRAFTON"
+      ],
+      "short_summary": "오늘의 예정 일정. 크래프톤은 12월 2일 스타를 향해 DLC에서 새 도시 에버몬트와 공연·무대 꾸미기 등을 추가한다고 예고했다. DLC는 본편이 필요하며 얼리 액세스 기간에는 무료다. 명성·평판과 버블리, 아이돌 데뷔는 본편 업데이트에도 들어간다. 오전 5시 기준 Steam에서 출시 완료는 확인되지 않았다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "오늘의 예정 일정. 크래프톤은 12월 2일 스타를 향해 DLC에서 새 도시 에버몬트와 공연·무대 꾸미기 등을 추가한다고 예고했다. DLC는 본편이 필요하며 얼리 액세스 기간에는 무료다. 명성·평판과 버블리, 아이돌 데뷔는 본편 업데이트에도 들어간다. 오전 5시 기준 Steam에서 출시 완료는 확인되지 않았다.",
+      "checked": "2026-12-02",
+      "source": "크래프톤 공식 일정",
+      "url": "https://playinzoi.com/ko/news/11410",
+      "sources": [
+        {
+          "label": "크래프톤 공식 일정",
+          "url": "https://playinzoi.com/ko/news/11410",
+          "accessed": "2026-12-02",
+          "published": "2026-11-26"
+        },
+        {
+          "label": "Steam DLC 페이지",
+          "url": "https://store.steampowered.com/app/5566040",
+          "accessed": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "루마 아일랜드: PS5·Xbox판 오늘 출시 예정, PC와 최대 4인 협동",
+      "published": "2026-10-22",
+      "tags": [
+        "협동",
+        "크로스플레이",
+        "콘솔"
+      ],
+      "short_summary": "오늘의 예정 일정. 루마 아일랜드 PS5·Xbox Series X·S판은 해적 만 업데이트를 포함해 12월 2일 나올 예정이다. 개발사는 콘솔 출시와 함께 두 콘솔과 PC 간 최대 4인 크로스플레이를 지원한다고 밝혔다. 같은 월드에 함께 접속할 수 있다는 발표이며 플랫폼 간 저장 데이터 이전이 된다는 뜻은 아니다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "오늘의 예정 일정. 루마 아일랜드 PS5·Xbox Series X·S판은 해적 만 업데이트를 포함해 12월 2일 나올 예정이다. 개발사는 콘솔 출시와 함께 두 콘솔과 PC 간 최대 4인 크로스플레이를 지원한다고 밝혔다. 같은 월드에 함께 접속할 수 있다는 발표이며 플랫폼 간 저장 데이터 이전이 된다는 뜻은 아니다.",
+      "checked": "2026-12-02",
+      "source": "Feel Free Games 콘솔 출시 발표",
+      "url": "https://www.lumaisland.com/press-2026-10-22",
+      "sources": [
+        {
+          "label": "Feel Free Games 콘솔 출시 발표",
+          "url": "https://www.lumaisland.com/press-2026-10-22",
+          "accessed": "2026-12-02",
+          "published": "2026-10-22"
+        },
+        {
+          "label": "Xbox 공식 출시 일정",
+          "url": "https://news.xbox.com/en-us/2026/11/27/next-week-on-xbox-new-games-for-november-30-to-december-4/",
+          "accessed": "2026-12-02",
+          "published": "2026-11-27"
+        }
+      ]
+    },
+    {
+      "domain": "ai",
+      "category": "ai",
+      "depth": "brief",
+      "title": "Amazon Ergo 1.0 공개: 코딩 모델 가중치와 Bedrock 요금 공개",
+      "published": "2026-12-01",
+      "tags": [
+        "코딩 모델",
+        "AWS",
+        "비용"
+      ],
+      "short_summary": "AWS는 12월 1일 코딩 작업용 Amazon Ergo 1.0을 Bedrock에서 정식 제공하고 자체 호스팅용 가중치도 공개했다. 글로벌 교차 리전 표준 요금은 100만 토큰당 입력 1달러·출력 3달러이며 미국 지리 프로필은 각각 1.10달러·3.30달러다. 토큰당 활성 550억이 전체 가중치 규모를 뜻하진 않는다. 공개된 MXFP4 파일만 626GB이며, 별도 Turbo 모드는 제한 프리뷰다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "AWS는 12월 1일 코딩 작업용 Amazon Ergo 1.0을 Bedrock에서 정식 제공하고 자체 호스팅용 가중치도 공개했다. 글로벌 교차 리전 표준 요금은 100만 토큰당 입력 1달러·출력 3달러이며 미국 지리 프로필은 각각 1.10달러·3.30달러다. 토큰당 활성 550억이 전체 가중치 규모를 뜻하진 않는다. 공개된 MXFP4 파일만 626GB이며, 별도 Turbo 모드는 제한 프리뷰다.",
+      "checked": "2026-12-02",
+      "source": "AWS 정식 발표",
+      "url": "https://aws.amazon.com/blogs/aws/aws-builds-for-more-ambitious-agents/",
+      "sources": [
+        {
+          "label": "AWS 정식 발표",
+          "url": "https://aws.amazon.com/blogs/aws/aws-builds-for-more-ambitious-agents/",
+          "accessed": "2026-12-02",
+          "published": "2026-12-01"
+        },
+        {
+          "label": "Bedrock 모델 카드와 요금",
+          "url": "https://docs.aws.amazon.com/ja_jp/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html",
+          "accessed": "2026-12-02",
+          "published": "2026-12-01"
+        },
+        {
+          "label": "가중치 라이선스",
+          "url": "https://docs.aws.amazon.com/ja_jp/bedrock/latest/userguide/model-card-amazon-ergo-1-0-license.html",
+          "accessed": "2026-12-02",
+          "published": "2026-12-01"
+        },
+        {
+          "label": "공개 가중치와 다운로드 크기",
+          "url": "https://huggingface.co/Amazon-FMR/Ergo",
+          "accessed": "2026-12-02",
+          "published": "2026-12-01"
+        }
+      ]
+    }
+  ],
+  "original_markdown": "# 2026-12-02 게임·AI 데일리 브리핑\n\n2026년 12월 2일 수요일 오전 5시 한국시간 기준. 포즈와 타격 판정을 함께 움직이는 애니메이션 타임라인, 클릭 전에 결과를 준비하는 건축 편집기를 깊게 살폈다. 국내 출시·인디 쇼케이스·게임 업데이트를 중심으로, AI는 배포 방식과 요금이 공개된 소식만 실었다.\n\n## 1. Rigby2D 0.6.2: 프레임을 끼우면 타격 이벤트도 함께 밀린다\n\n게임 개발 · 2026-11-30 · 심층\n\n### 핵심 요약\n\n뒤늦게 확인한 소식(11월 30일 공개). Rigby2D 0.6.2는 타임라인 중간에서 프레임을 삽입·삭제할 때 포즈, 이벤트, 편집용 마커의 시간을 함께 바꾼다. 첫 키 전에는 첫 키 값을 미리 적용하지 않고 기본 포즈를 유지하도록 런타임도 수정했다.\n\n### 쉽게 이해하기\n\n예를 들어 8프레임에 공격 자세, Hit 이벤트, 편집 메모를 맞춰 두었다고 하자. 4프레임 뒤에 준비 동작 3프레임을 넣으면 셋 모두 11프레임으로 이동한다. 메모는 작업 파일에만 남고 Hit 이벤트는 게임에 내보낼 수 있다.\n\n### 작동 원리와 배경\n\n시간 삽입은 해당 프레임 뒤의 모든 트랙을 이동시킨다. 이벤트 정의에는 기본 데이터가 있고, 발생 지점별로 값을 덮어쓸 수 있다. 첫 키 이전의 기본 포즈 규칙은 회전뿐 아니라 슬롯 이미지, 색, 그리기 순서 등에도 적용된다. Spine 4.2 바이너리 직접 읽기는 일부만 지원하며 이벤트·슬롯·그리기 순서 키를 옮겨야 하면 문서가 안내하는 JSON 경로를 확인해야 한다.\n\n### 왜 중요한가\n\n공격을 느리게 편집할 때 시각 키만 옮기면 타격 판정이나 소리가 먼저 나갈 수 있다. 반대로 검토용 메모는 게임 이벤트가 아니므로 함께 이동하되 배포 데이터와는 분리하는 편이 좋다.\n\n### 개발자 관점\n\n타임라인을 만든다면 8→11프레임 이동과 첫 키 직전의 기본 포즈를 별도로 검사하자. 재생 쪽은 0.23초에서 0.27초로 한 번에 진행했을 때 0.25초 이벤트가 한 번 나가는지 체크한다. 편집기 시간 이동과 런타임 이벤트 발송은 별개의 테스트다.\n\n### 출처\n\n- [Rigby2D 0.6.2 릴리스](https://github.com/jaisurya-dev-art/rigby2d/releases/tag/v0.6.2) (2026-11-30)\n- [타임라인 문서](https://rigby2d.com/docs/animating.html#inserting-and-deleting-time)\n- [이벤트 문서](https://rigby2d.com/docs/skins-and-events.html#events)\n- [파일 형식 제약](https://rigby2d.com/docs/file-formats.html#binary-skel-42)\n\n## 2. RoomFolk: 문·창문을 클릭하기 전에 벽에 구멍을 준비한다\n\n게임 개발 · 2026-12-01 · 심층\n\n### 핵심 요약\n\nRoomFolk 0.1.43은 문과 창문을 복잡한 벽에 올려놓으면 확정 클릭 전에 개구부를 준비한다. 원형 창문이나 아치처럼 모양이 복잡한 경우에도 다섯 모델 상세 단계에서 유효한 배치 미리보기가 더 빨리 나타난다고 개발팀이 밝혔다.\n\n### 쉽게 이해하기\n\n창문을 옮겨 볼 때 잠깐 빨간색이 번쩍이면 플레이어는 배치가 불가능하다고 오해할 수 있다. 이번 패치는 짧은 빨간색 점멸도 수정했고, 벽을 그리는 중에는 커서 옆에서 길이를 바로 확인할 수 있게 했다.\n\n### 작동 원리와 배경\n\n패치 노트는 개구부 준비가 클릭 전으로 이동했다고 설명하지만, 스레딩이나 메시 갱신 방식은 밝히지 않았다. 구멍 때문에 그림·벽등·커튼 브래킷의 지지면이 사라지면 먼저 옮기도록 안내하며, 인접한 온전한 벽에 붙은 물건은 유지된다.\n\n### 왜 중요한가\n\n배치 검사 중, 배치 불가, 배치 가능을 다른 상태로 표현하면 계산 시간이 길어도 화면이 잘못된 결론을 먼저 보여주지 않는다. 사전 준비를 하더라도 실제 벽과 부착물을 변경하는 시점은 확정 이후로 분리하는 설계가 안전하다.\n\n### 개발자 관점\n\n자체 건축 도구라면 창문 A를 가리킨 직후 B로 빠르게 옮기고 클릭해 보자. 늦게 돌아온 A의 결과가 B의 미리보기를 덮지 않는지, 확정 후 실제로 지지면을 잃는 장식만 옮기라고 하는지 본다. 이는 적용 가능한 테스트 제안이지 RoomFolk 내부 구현을 확인한 결과는 아니다.\n\n### 출처\n\n- [RoomFolk 개발팀 패치 노트](https://steamcommunity.com/games/5314450/announcements/detail/699908403098553163) (2026-12-01)\n- [패치 노트 사본과 빌드 날짜](https://steamdb.info/patchnotes/27055436/) (2026-12-01)\n\n## 3. Squared Straight: 음악 도입부와 반복 구간을 WAV 하나로 관리\n\n게임 개발 · 2026-11-30 · 빠른 요약\n\n뒤늦게 확인한 소식(11월 30일 공개). Squared Straight 개발팀은 음악의 첫 도입과 루프를 별도 파일로 관리하는 대신 WAV 메타데이터로 반복점을 표시하도록 바꿨다. Godot의 WAV 가져오기에서 Detect From WAV는 파일에 기록된 루프를 읽으며, 이는 4.7에서 처음 추가된 기능이 아니다. 적용한다면 도입은 한 번만 나오고 루프 끝에서 지정 시작점으로 되돌아오는지 먼저 들어보면 된다.\n\n### 출처\n\n- [개발자 업데이트](https://steamcommunity.com/games/4067110/announcements/detail/685271704309598722) (2026-11-30)\n- [Godot 4.7 WAV 가져오기](https://docs.godotengine.org/en/4.7/classes/class_resourceimporterwav.html)\n- [Godot 4.2 오디오 가져오기](https://docs.godotengine.org/en/4.2/tutorials/assets_pipeline/importing_audio_samples.html)\n\n## 4. The End of History: Steam 창작마당 지원과 한글 표시 수정\n\n게임 개발 · 2026-11-30 · 빠른 요약\n\n뒤늦게 확인한 소식(11월 30일 공개). The End of History는 모드를 창작마당에서 올리고 설치할 수 있게 했고, 한글과 키릴 문자가 올바르게 표시되도록 글꼴을 수정했다. 글꼴 수정은 한국어 번역 추가와는 별개다. 첫 모드는 별도 테스트 세이브에서 적용해 원본과 차이를 확인하는 편이 좋다.\n\n### 출처\n\n- [개발팀 패치 노트 사본](https://steamdb.info/patchnotes/27002048/) (2026-11-30)\n- [Steam 창작마당](https://steamcommunity.com/app/2953520/workshop/)\n\n## 5. 엔슈라우디드: 공유 월드를 일반 저장으로 이어받는다\n\n게임 전반 · 2026-12-01 · 빠른 요약\n\nKeen Games의 12월 1일 패치에서 제작자가 허용하면 다른 플레이어가 Shared Adventure를 일반 저장으로 이어받을 수 있다. 변경한 월드를 다시 업로드할 수 있는지는 원 제작자의 별도 선택에 달렸다. 이 기능은 배포된 패치에 들어 있고, 크리에이티브 모드·탈것·Xbox판 등은 2027년 계획이다. 첫 치장 팩 Winter Hearth와 게임플레이 중심의 향후 확장팩도 구분해 발표했다.\n\n### 출처\n\n- [Keen Games 패치 2](https://enshrouded.com/en-us/news/changelog-for-patch-2) (2026-12-01)\n- [Keen Games 로드맵](https://enshrouded.com/en-US/news/announcing-enshroudeds-2027-roadmap-our-first-vanity-pack-and-more) (2026-12-01)\n\n## 6. 일랜시아 모바일 국내 출시와 넥슨 리플레이 랩 트랙은 별개\n\n게임 전반 · 2026-12-01 · 빠른 요약\n\n게임듀오의 일랜시아 모바일은 12월 1일 오전 11시 국내 정식 서비스를 시작했다. 원작 IP를 외부 개발사에 제공한 스튜디오 트랙의 첫 출시작으로, 전투뿐 아니라 낚시·채집·요리도 담았다. 넥슨이 11월 30일 별도로 공개한 랩 트랙 베타는 붐힐마을 IP와 아트가 대상이며 국내 거주 19세 이상 창작자를 12월 23일까지 모집한다. 넥슨은 누적 매출 1억 원을 기준으로 게임 로열티 면제 구간을 안내했으며, 정확한 적용 방식은 계약을 확인해야 한다.\n\n### 출처\n\n- [게임듀오 공식 소개](https://play.gameduo.net/el)\n- [Google Play 한국 스토어](https://play.google.com/store/apps/details?gl=KR&hl=ko&id=net.gameduo.el)\n- [연합뉴스 국내 출시 보도](https://www.yna.co.kr/view/AKR20261201036000017) (2026-12-01)\n- [넥슨 랩 트랙 발표 전문 사본](https://pc.gameshot.net/common/con_view.php?code=GA6b0d101e1ab54) (2026-11-30)\n\n## 7. 인디 라이브 엑스포: NOVECT의 KILLUMINATE는 2027년 가을 예정\n\n게임 전반 · 2026-12-01 · 빠른 요약\n\n12월 1일 방송에서 The House in Fata Morgana를 만든 NOVECT가 Project Code M의 정식 제목 KILLUMINATE와 2027년 가을 발매 목표를 공개했다. 현대 도쿄를 무대로 청소업체 직원의 수사와 범죄자 시점을 번갈아 다루는 미스터리이며, PS5·Switch 2·Switch·Steam으로 예고됐다. 확인한 Steam 언어표에는 영어·일본어·중국어만 있고 한국어는 없다.\n\n### 출처\n\n- [Steam 게임 페이지와 개발사 발표](https://store.steampowered.com/app/4933330) (2026-12-01)\n- [애니플렉스 공식 트레일러](https://www.youtube.com/watch?v=4aKo4ppeRiE) (2026-12-01)\n- [인디 라이브 엑스포 공식 방송](https://www.youtube.com/watch?v=eOXafyOzvdk) (2026-12-01)\n\n## 8. 연운: 12월 25일 강남의 첫 지역 항주가 열린다\n\n게임 전반 · 2026-12-01 · 빠른 요약\n\n연운 팀은 12월 25일 강남 확장 업데이트의 첫 지역으로 운하 도시 항주를 연다고 발표했다. 배와 운하, 지붕을 오가는 탐색을 내세우며 선택에 따라 인물 관계와 이야기 결과가 달라진다고 설명한다. 첫 공개에 이어 12월 4일 오후 9시 30분 한국시간에 공식 쇼케이스가 예정돼 있다.\n\n### 출처\n\n- [에버스톤 스튜디오 발표](https://blog.playstation.com/2026/11/30/where-winds-meets-jiangnan-expansion-launches-dec-25) (2026-11-30)\n- [한국어 발표 보도자료](https://m.kbench.com/?q=node%2F283781) (2026-12-01)\n\n## 9. 헬다이버즈 2: 두 페이지짜리 700 슈퍼 크레딧 전쟁 채권\n\n게임 전반 · 2026-12-01 · 빠른 요약\n\n애로헤드는 12월 8일 Helldrivers를 700 슈퍼 크레딧에 낸다고 발표했다. 일반 프리미엄 채권의 3페이지·1,000 슈퍼 크레딧과 달리 2페이지로 줄인 시험적 구성이다. 탑재 장비가 다른 정찰차를 팀 전체가 호출하게 하는 부스터가 들어가며, 같은 가격대의 채권이 정례화된 것은 아니다.\n\n### 출처\n\n- [애로헤드 공식 발표](https://blog.playstation.com/2026/12/01/helldivers-2-announces-new-essential-warbond-helldrivers-out-dec-8/) (2026-12-01)\n\n## 10. Second Stone PS5 공개: 반대편 세계의 변화가 이쪽 길을 연다\n\n게임 전반 · 2026-12-01 · 빠른 요약\n\nSkyward Entertainment의 액션 RPG Second Stone이 PS5로도 나온다. 좌우가 뒤집힌 어둠의 세계에서 석상 적을 없애면 원래 세계에서도 길이 열리는 등, 두 공간을 오가며 풀어야 할 퍼즐이 있다. 어둠의 세계에는 체류 제한이 있고 보스전 중 두 세계를 오가는 사례도 소개됐지만 출시일은 아직 발표하지 않았다.\n\n### 출처\n\n- [Skyward Entertainment 공식 소개](https://blog.playstation.com/2026/12/01/action-rpg-second-stone-announced-for-ps5/) (2026-12-01)\n\n## 11. RoadKill Rally 2: 한국어 추가, 레트로 픽셀 글꼴 유지\n\n게임 전반 · 2026-12-01 · 빠른 요약\n\nRoadKill Rally 2의 1.0.12가 한국어·일본어·중국어 간체를 추가했다. 번역을 적용하면서도 기존 화면과 어울리는 픽셀 글꼴을 적용했다는 게 개발팀 설명이다. 실제 한글 줄바꿈이나 장치별 가독성은 별도 플레이로 확인할 부분이다.\n\n### 출처\n\n- [개발팀 패치 노트 사본](https://steamdb.info/patchnotes/27056881/) (2026-12-01)\n\n## 12. 인조이: 스타를 향해 오늘 출시 예정, 아이돌 데뷔는 본편에도 추가\n\n게임 전반 · 2026-11-26 · 빠른 요약\n\n오늘의 예정 일정. 크래프톤은 12월 2일 스타를 향해 DLC에서 새 도시 에버몬트와 공연·무대 꾸미기 등을 추가한다고 예고했다. DLC는 본편이 필요하며 얼리 액세스 기간에는 무료다. 명성·평판과 버블리, 아이돌 데뷔는 본편 업데이트에도 들어간다. 오전 5시 기준 Steam에서 출시 완료는 확인되지 않았다.\n\n### 출처\n\n- [크래프톤 공식 일정](https://playinzoi.com/ko/news/11410) (2026-11-26)\n- [Steam DLC 페이지](https://store.steampowered.com/app/5566040)\n\n## 13. 루마 아일랜드: PS5·Xbox판 오늘 출시 예정, PC와 최대 4인 협동\n\n게임 전반 · 2026-10-22 · 빠른 요약\n\n오늘의 예정 일정. 루마 아일랜드 PS5·Xbox Series X·S판은 해적 만 업데이트를 포함해 12월 2일 나올 예정이다. 개발사는 콘솔 출시와 함께 두 콘솔과 PC 간 최대 4인 크로스플레이를 지원한다고 밝혔다. 같은 월드에 함께 접속할 수 있다는 발표이며 플랫폼 간 저장 데이터 이전이 된다는 뜻은 아니다.\n\n### 출처\n\n- [Feel Free Games 콘솔 출시 발표](https://www.lumaisland.com/press-2026-10-22) (2026-10-22)\n- [Xbox 공식 출시 일정](https://news.xbox.com/en-us/2026/11/27/next-week-on-xbox-new-games-for-november-30-to-december-4/) (2026-11-27)\n\n## 14. Amazon Ergo 1.0 공개: 코딩 모델 가중치와 Bedrock 요금 공개\n\nAI · 2026-12-01 · 빠른 요약\n\nAWS는 12월 1일 코딩 작업용 Amazon Ergo 1.0을 Bedrock에서 정식 제공하고 자체 호스팅용 가중치도 공개했다. 글로벌 교차 리전 표준 요금은 100만 토큰당 입력 1달러·출력 3달러이며 미국 지리 프로필은 각각 1.10달러·3.30달러다. 토큰당 활성 550억이 전체 가중치 규모를 뜻하진 않는다. 공개된 MXFP4 파일만 626GB이며, 별도 Turbo 모드는 제한 프리뷰다.\n\n### 출처\n\n- [AWS 정식 발표](https://aws.amazon.com/blogs/aws/aws-builds-for-more-ambitious-agents/) (2026-12-01)\n- [Bedrock 모델 카드와 요금](https://docs.aws.amazon.com/ja_jp/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html) (2026-12-01)\n- [가중치 라이선스](https://docs.aws.amazon.com/ja_jp/bedrock/latest/userguide/model-card-amazon-ergo-1-0-license.html) (2026-12-01)\n- [공개 가중치와 다운로드 크기](https://huggingface.co/Amazon-FMR/Ergo) (2026-12-01)\n"
+}
