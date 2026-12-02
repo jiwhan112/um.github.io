@@ -1,0 +1,449 @@
+{
+  "date": "2026-12-03",
+  "title": "게임·AI 데일리 브리핑",
+  "intro": "2026년 12월 3일 목요일 오전 5시 한국시간 기준. Unity에서 스팀 기능을 붙일 때 무료 바인딩과 유료 배포 도구의 차이를 짚었다. 컷신과 플레이 사이에서 소품을 넘기는 사례, 작은 인디 게임의 피드백 설계, 국내 콘솔 출시와 주요 업데이트를 함께 정리했다.",
+  "items": [
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "Unity Steam 연동: C# 바인딩은 무료, Steam용 Platform Toolkit은 Pro 이상",
+      "published": "2026-12-02",
+      "tags": [
+        "Unity",
+        "Steamworks",
+        "배포"
+      ],
+      "short_summary": "Unity가 Platform Toolkit 1.3.0을 발표하고 12월 2일 무료 범위를 명확히 했다. Steamworks C# 바인딩은 누구나 무료로 쓸 수 있지만, Steam용 Platform Toolkit 패키지는 Pro 이상이 필요하다. 새 바인딩을 쓰는 Toolkit 변경은 Unity 6.3 이상에서, Steam 빌드 프로필과 네이티브 Linux Steam 플레이어 빌드 지원은 6.7부터 적용된다.",
+      "easy_explainer": "게임에 스팀 기능을 붙이는 것과 여러 플랫폼에 같은 방식으로 빌드·배포하도록 돕는 도구를 쓰는 건 다른 일이다. C#에서 Steam API를 호출해 보는 데 유료 Toolkit을 먼저 살 필요는 없다.",
+      "technical_context": "com.unity.steamworks-api는 C# 호출을 Steamworks로 연결하는 패키지다. com.unity.platformtoolkit은 공통 API와 에디터 검증 기능을 제공하며, Steam 백엔드인 com.unity.platformtoolkit.steam은 같은 API를 Steam 기능과 연결한다. Unity는 Toolkit 사용 시 Steamworks 초기화도 계속 맡는다고 설명했다. 새 Steam 빌드 프로필은 Windows·macOS·Linux를 대상으로 한다.",
+      "why_it_matters": "바인딩 비용과 배포 작업을 줄이는 도구의 라이선스 비용을 분리해서 판단할 수 있다. 무료라는 말이 기존 프로젝트의 자동 초기화나 스팀 상점 등록·출시까지 포함한다는 뜻은 아니다.",
+      "developer_view": "새 프로젝트라면 먼저 바인딩만 붙인 작은 테스트 빌드로 초기화 성공과 실패를 분리해 보자. 여러 플랫폼에 동일한 기능을 붙여야 할 때 Toolkit을 검토하면 된다. 패키지 문서와 Unity 설명을 대조했으며 실제 프로젝트 실행은 하지 않았다.",
+      "summary": "Unity가 Platform Toolkit 1.3.0을 발표하고 12월 2일 무료 범위를 명확히 했다. Steamworks C# 바인딩은 누구나 무료로 쓸 수 있지만, Steam용 Platform Toolkit 패키지는 Pro 이상이 필요하다. 새 바인딩을 쓰는 Toolkit 변경은 Unity 6.3 이상에서, Steam 빌드 프로필과 네이티브 Linux Steam 플레이어 빌드 지원은 6.7부터 적용된다.",
+      "checked": "2026-12-03",
+      "source": "Unity 공식 발표 및 직원 답변",
+      "url": "https://discussions.unity.com/t/platform-toolkit-is-improving-steam-support/1743057",
+      "sources": [
+        {
+          "label": "Unity 공식 발표 및 직원 답변",
+          "url": "https://discussions.unity.com/t/platform-toolkit-is-improving-steam-support/1743057",
+          "accessed": "2026-12-03",
+          "published": "2026-12-01"
+        },
+        {
+          "label": "Platform Toolkit Core 변경 내역",
+          "url": "https://docs.unity3d.com/Packages/com.unity.platformtoolkit@1.3/changelog/CHANGELOG.html",
+          "accessed": "2026-12-03",
+          "published": "2026-11-25"
+        },
+        {
+          "label": "Valve Steamworks API 초기화 문서",
+          "url": "https://partner.steamgames.com/doc/sdk/api?language=english",
+          "accessed": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "Unity 개발 사례: 플레이어가 던진 소품을 컷신으로 넘기는 법",
+      "published": "2026-12-01",
+      "tags": [
+        "Unity",
+        "Timeline",
+        "VR",
+        "애니메이션"
+      ],
+      "short_summary": "뒤늦게 확인한 소식 (12월 1일 공개). Unity는 VR 작품 《에디와 나》 개발진 인터뷰에서 플레이어가 집거나 던진 소품을 연출용 오브젝트로 바꾸는 방식을 소개했다. 작품은 2025년 베니스 이머시브에서 공개됐고, 이번 소식은 신작 출시가 아니라 제작 방식 공개다.",
+      "easy_explainer": "내 손으로 옮긴 물건이 컷신 시작과 동시에 다른 곳으로 튀어나오면 조작과 연출의 경계가 드러난다. 여기서는 플레이어가 건드릴 때와 장면이 물건을 이어받을 때를 나눠 교체가 눈에 띄지 않게 했다.",
+      "technical_context": "고정된 Unity Timeline 시퀀스 사이에 별도의 상호작용 구간을 두고, 애니메이션 상태 머신·신호·트리거로 반응을 제어했다. 제작진은 상호작용 소품을 애니메이션 버전으로 바꾸는 방식을 shadow switch라고 불렀다. 위치 맞춤이나 물리 상태를 어떻게 전환했는지는 공개하지 않았다.",
+      "why_it_matters": "컷신 전체를 실시간으로 바꿀 필요도, 플레이어의 제어를 늘 막을 필요도 없다. 상호작용 가능한 구간과 연출이 제어권을 가져오는 경계를 설계하면 두 방식을 한 장면에서 쓸 수 있다.",
+      "developer_view": "적용해 본다면 타임라인을 손으로 움직일 때는 포즈만 미리 보고, 실제 재생에서 전환 프레임을 건널 때만 제어권을 한 번 넘기도록 분리한다. 프레임 10에서 14로 뛰어도 12의 이벤트가 한 번 실행되는지, 소품이 날아가던 중엔 위치·방향이 튀지 않는지 별도로 검사할 만하다. 이는 제작진 구현이 아닌 테스트 제안이다.",
+      "summary": "뒤늦게 확인한 소식 (12월 1일 공개). Unity는 VR 작품 《에디와 나》 개발진 인터뷰에서 플레이어가 집거나 던진 소품을 연출용 오브젝트로 바꾸는 방식을 소개했다. 작품은 2025년 베니스 이머시브에서 공개됐고, 이번 소식은 신작 출시가 아니라 제작 방식 공개다.",
+      "checked": "2026-12-03",
+      "source": "Unity 한국어 개발진 인터뷰",
+      "url": "https://unity.com/kr/blog/eddie-and-i-unity-vr-storytelling",
+      "sources": [
+        {
+          "label": "Unity 한국어 개발진 인터뷰",
+          "url": "https://unity.com/kr/blog/eddie-and-i-unity-vr-storytelling",
+          "accessed": "2026-12-03",
+          "published": "2026-12-01"
+        },
+        {
+          "label": "베니스 이머시브 2025 공식 프로그램",
+          "url": "https://www.labiennale.org/en/cinema/2025/venice-immersive/eddie-and-i",
+          "accessed": "2026-12-03",
+          "published": "2025"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "brief",
+      "title": "GitHub 게임잼 Game Off 투표 시작: 이전 플레이가 새 퍼즐의 일부가 되는 Shift Change",
+      "published": "2026-12-02",
+      "tags": [
+        "게임잼",
+        "퍼즐",
+        "오픈소스"
+      ],
+      "short_summary": "GitHub의 Game Off 2026이 12월 2일 오전 출품을 마감하고 투표에 들어갔다. 출품작 Shift Change는 이전 로봇이 지난 교대에 입력한 명령을 그대로 반복하되, 이동 결과는 지금 퍼즐판 상태에서 다시 계산한다. 8개 레벨을 브라우저에서 플레이할 수 있다. 상자 밀기 퍼즐을 만든다면 텍스트 맵과 함께 정답 입력열 및 클리어가 발생해야 하는 턴을 저장해 두면 규칙을 바꾼 뒤 회귀 검사를 하기 좋다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "GitHub의 Game Off 2026이 12월 2일 오전 출품을 마감하고 투표에 들어갔다. 출품작 Shift Change는 이전 로봇이 지난 교대에 입력한 명령을 그대로 반복하되, 이동 결과는 지금 퍼즐판 상태에서 다시 계산한다. 8개 레벨을 브라우저에서 플레이할 수 있다. 상자 밀기 퍼즐을 만든다면 텍스트 맵과 함께 정답 입력열 및 클리어가 발생해야 하는 턴을 저장해 두면 규칙을 바꾼 뒤 회귀 검사를 하기 좋다.",
+      "checked": "2026-12-03",
+      "source": "Game Off 출품 및 투표 일정",
+      "url": "https://itch.io/jam/game-off-2026",
+      "sources": [
+        {
+          "label": "Game Off 출품 및 투표 일정",
+          "url": "https://itch.io/jam/game-off-2026",
+          "accessed": "2026-12-03"
+        },
+        {
+          "label": "Shift Change 플레이 및 규칙",
+          "url": "https://jerrykimo.itch.io/shift-change",
+          "accessed": "2026-12-03",
+          "published": "2026-12-01"
+        },
+        {
+          "label": "Shift Change 소스 및 레벨",
+          "url": "https://github.com/jerrykimo/shift-change/tree/015d30c8c10ebfeb4afe0750cd2f5fe4ee5286e3",
+          "accessed": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "deep",
+      "title": "스텔라리스 4.6.1 정식 배포: 집중 보상 완화와 DX11 멈춤 원인 기록",
+      "published": "2026-12-01",
+      "tags": [
+        "Stellaris",
+        "DirectX 11",
+        "PC 패치"
+      ],
+      "short_summary": "뒤늦게 확인한 소식 (12월 1일 공개). 패러독스가 4.6.1(체크섬 25d2)을 Steam·GOG·Microsoft Store에 배포했다. 제국 집중 레벨 10 요구량을 1,300점에서 1,125점으로 낮췄고, DLC 없이도 모든 집중 보상을 달성할 수 있도록 한 조정이라고 설명했다.",
+      "easy_explainer": "멀티플레이에 뒤늦게 참가할 때 생기는 일부 동기화 오류와 세이브를 불러온 뒤 종속국 협정이 깨지는 문제도 고쳤다. DX11 그래픽 드라이버가 응답을 멈추면 이제 드라이버 오류가 담긴 크래시 보고서를 낸다.",
+      "technical_context": "패치는 드라이버 무응답 자체를 없앴다고 말하지 않는다. 이전처럼 나중에 종료되거나 멈춘 상태로 남기보다, 어떤 오류가 있었는지 남긴다는 점이 다르다. 패러독스의 내부 구현은 공개되지 않았다.",
+      "why_it_matters": "기본판 플레이어에겐 최고 보상까지 필요한 점수가 175점 줄었다. 개발팀 입장에선 증상이 비슷한 멈춤 신고를 그래픽 장치 오류와 그 밖의 원인으로 나눠 볼 단서가 생긴다.",
+      "developer_view": "비슷한 DX11 클라이언트를 관리한다면 Microsoft 가이드처럼 실패한 Present 또는 ResizeBuffers 호출의 반환 코드와, 장치를 해제하기 전 GetDeviceRemovedReason 결과를 함께 남길 만하다. 이는 일반적인 진단 예시이며 스텔라리스가 해당 API를 썼다는 뜻은 아니다. 4.6.2의 초과 자원 자동 판매는 아직 예고다.",
+      "summary": "뒤늦게 확인한 소식 (12월 1일 공개). 패러독스가 4.6.1(체크섬 25d2)을 Steam·GOG·Microsoft Store에 배포했다. 제국 집중 레벨 10 요구량을 1,300점에서 1,125점으로 낮췄고, DLC 없이도 모든 집중 보상을 달성할 수 있도록 한 조정이라고 설명했다.",
+      "checked": "2026-12-03",
+      "source": "패러독스 정식 패치 노트",
+      "url": "https://store.steampowered.com/oldnews/?appgroupname=Stellaris&appids=281990&feed=steam_community_announcements",
+      "sources": [
+        {
+          "label": "패러독스 정식 패치 노트",
+          "url": "https://store.steampowered.com/oldnews/?appgroupname=Stellaris&appids=281990&feed=steam_community_announcements",
+          "accessed": "2026-12-03",
+          "published": "2026-12-01"
+        },
+        {
+          "label": "Microsoft D3D 장치 손실 가이드",
+          "url": "https://learn.microsoft.com/en-us/windows/uwp/gaming/handling-device-lost-scenarios",
+          "accessed": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "2D 액션 D.O.Z.E. 출시: 자동 공격의 타격음이 피아노·기타 음으로",
+      "published": "2026-12-02",
+      "tags": [
+        "Steam",
+        "인디",
+        "전투 피드백"
+      ],
+      "short_summary": "1인 개발작 D.O.Z.E.가 12월 2일 오전 11시 한국시간에 Steam에서 출시됐다. 이동에 집중하고 공격은 자동으로 진행되며, 모은 자원으로 다음 판을 강화해 끝까지 가는 짧은 2D 액션이다. 개발진은 타격마다 피아노나 기타 음이 난다고 설명한다. Steam은 한국어 인터페이스와 자막을 표시한다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "1인 개발작 D.O.Z.E.가 12월 2일 오전 11시 한국시간에 Steam에서 출시됐다. 이동에 집중하고 공격은 자동으로 진행되며, 모은 자원으로 다음 판을 강화해 끝까지 가는 짧은 2D 액션이다. 개발진은 타격마다 피아노나 기타 음이 난다고 설명한다. Steam은 한국어 인터페이스와 자막을 표시한다.",
+      "checked": "2026-12-03",
+      "source": "D.O.Z.E. Steam 상점",
+      "url": "https://store.steampowered.com/app/5397850/",
+      "sources": [
+        {
+          "label": "D.O.Z.E. Steam 상점",
+          "url": "https://store.steampowered.com/app/5397850/",
+          "accessed": "2026-12-03",
+          "published": "2026-12-02"
+        },
+        {
+          "label": "DARELARK 출시 예고",
+          "url": "https://steamcommunity.com/ogg/5397850/announcements/detail/698781869448103293",
+          "accessed": "2026-12-03",
+          "published": "2026-11-24"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "인조이 0.12.0 적용: 세이브 플레이 일수 표시와 일부 모드 즉시 전환",
+      "published": "2026-12-02",
+      "tags": [
+        "inZOI",
+        "크래프톤",
+        "패치"
+      ],
+      "short_summary": "크래프톤이 《스타를 향해》 DLC 출시와 본편 0.12.0 배포를 확인했다. 패치 노트에서 새로 확인할 부분은 세이브에 플레이 일수가 표시되고, 그래픽·오디오 에셋이 없는 모드는 게임을 재시작하지 않고 활성화하거나 비활성화할 수 있다는 점이다. 세이브에서 모드를 켜고 끌 수 있다는 변경이 그래픽·오디오 에셋까지 포함하는 것은 아니다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "크래프톤이 《스타를 향해》 DLC 출시와 본편 0.12.0 배포를 확인했다. 패치 노트에서 새로 확인할 부분은 세이브에 플레이 일수가 표시되고, 그래픽·오디오 에셋이 없는 모드는 게임을 재시작하지 않고 활성화하거나 비활성화할 수 있다는 점이다. 세이브에서 모드를 켜고 끌 수 있다는 변경이 그래픽·오디오 에셋까지 포함하는 것은 아니다.",
+      "checked": "2026-12-03",
+      "source": "크래프톤 DLC 출시 공지",
+      "url": "https://playinzoi.com/ko/news/11477",
+      "sources": [
+        {
+          "label": "크래프톤 DLC 출시 공지",
+          "url": "https://playinzoi.com/ko/news/11477",
+          "accessed": "2026-12-03",
+          "published": "2026-12-02"
+        },
+        {
+          "label": "인조이 0.12.0 공식 패치 노트",
+          "url": "https://playinzoi.com/ko/news/11409",
+          "accessed": "2026-12-03",
+          "published": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "서브노티카 2 첫 대형 업데이트: 타르 델타와 보행형 잠수정 섀시",
+      "published": "2026-12-01",
+      "tags": [
+        "Subnautica 2",
+        "크래프톤",
+        "얼리 액세스"
+      ],
+      "short_summary": "뒤늦게 확인한 소식 (12월 1일 공개). 언노운 월즈가 얼리 액세스 첫 대형 업데이트 타르 트렉을 배포했다. 타르 델타의 새 생물군계 다섯 곳과 다음 이야기, 태드폴 잠수정에 장착하는 보행형 FROG 섀시가 추가됐다. 새 지역과 이동 방식이 함께 늘어난 업데이트이며, 정식 1.0 출시는 아니다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "뒤늦게 확인한 소식 (12월 1일 공개). 언노운 월즈가 얼리 액세스 첫 대형 업데이트 타르 트렉을 배포했다. 타르 델타의 새 생물군계 다섯 곳과 다음 이야기, 태드폴 잠수정에 장착하는 보행형 FROG 섀시가 추가됐다. 새 지역과 이동 방식이 함께 늘어난 업데이트이며, 정식 1.0 출시는 아니다.",
+      "checked": "2026-12-03",
+      "source": "언노운 월즈 타르 트렉 발표 및 패치 노트",
+      "url": "https://www.unknownworlds.com/en/news/subnautica-2-tar-trek-update",
+      "sources": [
+        {
+          "label": "언노운 월즈 타르 트렉 발표 및 패치 노트",
+          "url": "https://www.unknownworlds.com/en/news/subnautica-2-tar-trek-update",
+          "accessed": "2026-12-03",
+          "published": "2026-12-01"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "듄: 어웨이크닝 무료 확장 배포, 사막과 반대로 추위를 버티는 극지 탐험",
+      "published": "2026-12-01",
+      "tags": [
+        "Dune Awakening",
+        "무료 확장",
+        "생존"
+      ],
+      "short_summary": "뒤늦게 확인한 소식 (12월 1일 공개). 펀컴이 무료 확장 《블러드 앤 아이스》를 PC·PlayStation·Xbox에 배포했다. 북부 극지 저지대에서는 열을 피하기보다 추위를 버텨야 하며, 지상 탐험을 중심으로 새 지역·계약·장비 기술이 추가됐다. 같은 업데이트에 꾸미기 상점도 열렸지만, 확장 콘텐츠 자체는 무료다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "뒤늦게 확인한 소식 (12월 1일 공개). 펀컴이 무료 확장 《블러드 앤 아이스》를 PC·PlayStation·Xbox에 배포했다. 북부 극지 저지대에서는 열을 피하기보다 추위를 버텨야 하며, 지상 탐험을 중심으로 새 지역·계약·장비 기술이 추가됐다. 같은 업데이트에 꾸미기 상점도 열렸지만, 확장 콘텐츠 자체는 무료다.",
+      "checked": "2026-12-03",
+      "source": "펀컴 공식 배포 발표",
+      "url": "https://pr.funcom.com/Dune-Awakenings-free-Blood-and-Ice-expansion-is-out-now",
+      "sources": [
+        {
+          "label": "펀컴 공식 배포 발표",
+          "url": "https://pr.funcom.com/Dune-Awakenings-free-Blood-and-Ice-expansion-is-out-now",
+          "accessed": "2026-12-03",
+          "published": "2026-12-01"
+        },
+        {
+          "label": "블러드 앤 아이스 공식 패치 노트",
+          "url": "https://duneawakening.com/news/dune-awakening-blood-and-ice-expansion-patch-notes/",
+          "accessed": "2026-12-03",
+          "published": "2026-12-01"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "Book Nook 스팀 출시: 조립 안내를 끄면 같은 모형이 다른 난이도가 된다",
+      "published": "2026-12-02",
+      "tags": [
+        "Steam",
+        "인디",
+        "퍼즐"
+      ],
+      "short_summary": "디지털 미니어처 조립 게임 Book Nook이 Steam에 출시됐다. 부품을 붙일 위치를 가리키는 안내가 있는 방식과, 안내 없이 직접 맞추는 전문가 모드를 비교해 볼 만하다. Steam은 한국어 인터페이스·음성·자막을 표시하며 데모도 별도로 제공한다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "디지털 미니어처 조립 게임 Book Nook이 Steam에 출시됐다. 부품을 붙일 위치를 가리키는 안내가 있는 방식과, 안내 없이 직접 맞추는 전문가 모드를 비교해 볼 만하다. Steam은 한국어 인터페이스·음성·자막을 표시하며 데모도 별도로 제공한다.",
+      "checked": "2026-12-03",
+      "source": "Book Nook 한국어 Steam 상점",
+      "url": "https://store.steampowered.com/app/4414620/Book_Nook/?l=koreana",
+      "sources": [
+        {
+          "label": "Book Nook 한국어 Steam 상점",
+          "url": "https://store.steampowered.com/app/4414620/Book_Nook/?l=koreana",
+          "accessed": "2026-12-03",
+          "published": "2026-12-02"
+        },
+        {
+          "label": "Book Nook 데모",
+          "url": "https://store.steampowered.com/app/4530570/",
+          "accessed": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "제노블레이드 크로니클스 3 Switch 2판 오늘 발매, 기존판은 1만 원 업그레이드",
+      "published": "2026-12-03",
+      "tags": [
+        "Nintendo Switch 2",
+        "한국어",
+        "제노블레이드"
+      ],
+      "short_summary": "한국닌텐도는 한국어 지원 Switch 2 에디션의 국내 발매일을 12월 3일, 본편 포함 희망소비자가를 74,800원으로 안내한다. 기존 Switch판 보유자는 10,000원 업그레이드 패스를 선택할 수 있다. 한국닌텐도 안내 기준 TV 모드는 4K·60fps, 휴대 모드는 1080p·60fps에 대응하며, 성능 수치는 안내 사양이지 실측 결과가 아니다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "한국닌텐도는 한국어 지원 Switch 2 에디션의 국내 발매일을 12월 3일, 본편 포함 희망소비자가를 74,800원으로 안내한다. 기존 Switch판 보유자는 10,000원 업그레이드 패스를 선택할 수 있다. 한국닌텐도 안내 기준 TV 모드는 4K·60fps, 휴대 모드는 1080p·60fps에 대응하며, 성능 수치는 안내 사양이지 실측 결과가 아니다.",
+      "checked": "2026-12-03",
+      "source": "한국닌텐도 패키지 발매·가격 안내",
+      "url": "https://www.nintendo.com/kr/news/article/5s0JBzLnHhQl4f7rGHAor8",
+      "sources": [
+        {
+          "label": "한국닌텐도 패키지 발매·가격 안내",
+          "url": "https://www.nintendo.com/kr/news/article/5s0JBzLnHhQl4f7rGHAor8",
+          "accessed": "2026-12-03"
+        },
+        {
+          "label": "한국닌텐도 Direct 상세 소개",
+          "url": "https://www.nintendo.com/kr/news/article/6JYDmv0HypBWeBdYvRtjq2",
+          "accessed": "2026-12-03",
+          "published": "2026-09-09"
+        },
+        {
+          "label": "대원샵 업그레이드 패스 제품 안내",
+          "url": "https://dev.daewonshop.com/product/detail/138235675",
+          "accessed": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "드래곤 퀘스트 몬스터즈 4 콘솔판 발매일, 체험판 몬스터는 최대 8마리 이전",
+      "published": "2026-12-03",
+      "tags": [
+        "드래곤 퀘스트",
+        "Switch 2",
+        "PS5",
+        "체험판"
+      ],
+      "short_summary": "《드래곤 퀘스트 몬스터즈 4 메마른 나라의 비앙카와 플로라》의 국내 콘솔 발매일은 12월 3일이다. Switch·Switch 2와 PS5에서 한국어를 지원하며, 같은 플랫폼의 체험판에서 고른 몬스터는 최대 8마리까지 레벨 1로 본편에 데려갈 수 있다. PC는 Steam 페이지의 지역별 해금 표시가 콘솔과 같지 않을 수 있으니 별도로 확인하자.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "《드래곤 퀘스트 몬스터즈 4 메마른 나라의 비앙카와 플로라》의 국내 콘솔 발매일은 12월 3일이다. Switch·Switch 2와 PS5에서 한국어를 지원하며, 같은 플랫폼의 체험판에서 고른 몬스터는 최대 8마리까지 레벨 1로 본편에 데려갈 수 있다. PC는 Steam 페이지의 지역별 해금 표시가 콘솔과 같지 않을 수 있으니 별도로 확인하자.",
+      "checked": "2026-12-03",
+      "source": "한국닌텐도 콘솔판 발표",
+      "url": "https://www.nintendo.com/kr/news/article/BpPsz6k0nVIfs46P0LIej",
+      "sources": [
+        {
+          "label": "한국닌텐도 콘솔판 발표",
+          "url": "https://www.nintendo.com/kr/news/article/BpPsz6k0nVIfs46P0LIej",
+          "accessed": "2026-12-03",
+          "published": "2026-09-09"
+        },
+        {
+          "label": "PlayStation 한국 공식 제품 안내",
+          "url": "https://www.playstation.com/ko-kr/games/dragon-quest-monsters-the-withered-world/",
+          "accessed": "2026-12-03"
+        },
+        {
+          "label": "스퀘어에닉스 체험판 데이터 FAQ",
+          "url": "https://www.dragonquest.jp/monsters4/faq/en.html",
+          "accessed": "2026-12-03"
+        },
+        {
+          "label": "Steam PC판 및 체험판 안내",
+          "url": "https://store.steampowered.com/app/3681610/DRAGON_QUEST_MONSTERS_The_Withered_World/",
+          "accessed": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "domain": "ai",
+      "category": "ai",
+      "depth": "brief",
+      "title": "Unity Spark 초대 방식의 비공개 베타 시작, AI 크레딧 사용처 공개",
+      "published": "2026-12-02",
+      "tags": [
+        "Unity Spark",
+        "게임 제작",
+        "AI 크레딧"
+      ],
+      "short_summary": "Unity가 브라우저 기반 게임 제작 도구 Spark의 비공개 베타 시작을 발표했다. 일부 지역의 18세 이상 창작자가 초대로 접근하는 방식으로, 일반 공개는 아니다. 공식 문서상 AI 답변·에셋 생성은 크레딧을 쓰고 수동 편집은 쓰지 않으며, 에셋 생성은 시작한 뒤 결과를 버려도 차감된다. 데스크톱 Unity에서 수정할 수 있는 프로젝트 내보내기와 한국 접근·결제 조건은 확인하지 못했다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "Unity가 브라우저 기반 게임 제작 도구 Spark의 비공개 베타 시작을 발표했다. 일부 지역의 18세 이상 창작자가 초대로 접근하는 방식으로, 일반 공개는 아니다. 공식 문서상 AI 답변·에셋 생성은 크레딧을 쓰고 수동 편집은 쓰지 않으며, 에셋 생성은 시작한 뒤 결과를 버려도 차감된다. 데스크톱 Unity에서 수정할 수 있는 프로젝트 내보내기와 한국 접근·결제 조건은 확인하지 못했다.",
+      "checked": "2026-12-03",
+      "source": "Unity Spark 베타 공식 가이드",
+      "url": "https://unity.com/blog/how-to-use-unity-spark",
+      "sources": [
+        {
+          "label": "Unity Spark 베타 공식 가이드",
+          "url": "https://unity.com/blog/how-to-use-unity-spark",
+          "accessed": "2026-12-03",
+          "published": "2026-12-02"
+        },
+        {
+          "label": "Spark 공식 크레딧 문서",
+          "url": "https://docs.unity.com/en-us/unity-spark/intro/credits",
+          "accessed": "2026-12-03"
+        },
+        {
+          "label": "Unity 공식 비공개 베타 시작 영상",
+          "url": "https://www.youtube.com/watch?v=wMfqnQyDOcE",
+          "accessed": "2026-12-03",
+          "published": "2026-12-02"
+        }
+      ]
+    }
+  ],
+  "original_markdown": "# 2026-12-03 게임·AI 데일리 브리핑\n\n2026년 12월 3일 목요일 오전 5시 한국시간 기준. Unity에서 스팀 기능을 붙일 때 무료 바인딩과 유료 배포 도구의 차이를 짚었다. 컷신과 플레이 사이에서 소품을 넘기는 사례, 작은 인디 게임의 피드백 설계, 국내 콘솔 출시와 주요 업데이트를 함께 정리했다.\n\n## 1. Unity Steam 연동: C# 바인딩은 무료, Steam용 Platform Toolkit은 Pro 이상\n\n게임 개발 · 2026-12-02 · 심층\n\n### 핵심 요약\n\nUnity가 Platform Toolkit 1.3.0을 발표하고 12월 2일 무료 범위를 명확히 했다. Steamworks C# 바인딩은 누구나 무료로 쓸 수 있지만, Steam용 Platform Toolkit 패키지는 Pro 이상이 필요하다. 새 바인딩을 쓰는 Toolkit 변경은 Unity 6.3 이상에서, Steam 빌드 프로필과 네이티브 Linux Steam 플레이어 빌드 지원은 6.7부터 적용된다.\n\n### 쉽게 이해하기\n\n게임에 스팀 기능을 붙이는 것과 여러 플랫폼에 같은 방식으로 빌드·배포하도록 돕는 도구를 쓰는 건 다른 일이다. C#에서 Steam API를 호출해 보는 데 유료 Toolkit을 먼저 살 필요는 없다.\n\n### 작동 원리와 배경\n\ncom.unity.steamworks-api는 C# 호출을 Steamworks로 연결하는 패키지다. com.unity.platformtoolkit은 공통 API와 에디터 검증 기능을 제공하며, Steam 백엔드인 com.unity.platformtoolkit.steam은 같은 API를 Steam 기능과 연결한다. Unity는 Toolkit 사용 시 Steamworks 초기화도 계속 맡는다고 설명했다. 새 Steam 빌드 프로필은 Windows·macOS·Linux를 대상으로 한다.\n\n### 왜 중요한가\n\n바인딩 비용과 배포 작업을 줄이는 도구의 라이선스 비용을 분리해서 판단할 수 있다. 무료라는 말이 기존 프로젝트의 자동 초기화나 스팀 상점 등록·출시까지 포함한다는 뜻은 아니다.\n\n### 개발자 관점\n\n새 프로젝트라면 먼저 바인딩만 붙인 작은 테스트 빌드로 초기화 성공과 실패를 분리해 보자. 여러 플랫폼에 동일한 기능을 붙여야 할 때 Toolkit을 검토하면 된다. 패키지 문서와 Unity 설명을 대조했으며 실제 프로젝트 실행은 하지 않았다.\n\n### 출처\n\n- [Unity 공식 발표 및 직원 답변](https://discussions.unity.com/t/platform-toolkit-is-improving-steam-support/1743057) (2026-12-01)\n- [Platform Toolkit Core 변경 내역](https://docs.unity3d.com/Packages/com.unity.platformtoolkit@1.3/changelog/CHANGELOG.html) (2026-11-25)\n- [Valve Steamworks API 초기화 문서](https://partner.steamgames.com/doc/sdk/api?language=english)\n\n## 2. Unity 개발 사례: 플레이어가 던진 소품을 컷신으로 넘기는 법\n\n게임 개발 · 2026-12-01 · 심층\n\n### 핵심 요약\n\n뒤늦게 확인한 소식 (12월 1일 공개). Unity는 VR 작품 《에디와 나》 개발진 인터뷰에서 플레이어가 집거나 던진 소품을 연출용 오브젝트로 바꾸는 방식을 소개했다. 작품은 2025년 베니스 이머시브에서 공개됐고, 이번 소식은 신작 출시가 아니라 제작 방식 공개다.\n\n### 쉽게 이해하기\n\n내 손으로 옮긴 물건이 컷신 시작과 동시에 다른 곳으로 튀어나오면 조작과 연출의 경계가 드러난다. 여기서는 플레이어가 건드릴 때와 장면이 물건을 이어받을 때를 나눠 교체가 눈에 띄지 않게 했다.\n\n### 작동 원리와 배경\n\n고정된 Unity Timeline 시퀀스 사이에 별도의 상호작용 구간을 두고, 애니메이션 상태 머신·신호·트리거로 반응을 제어했다. 제작진은 상호작용 소품을 애니메이션 버전으로 바꾸는 방식을 shadow switch라고 불렀다. 위치 맞춤이나 물리 상태를 어떻게 전환했는지는 공개하지 않았다.\n\n### 왜 중요한가\n\n컷신 전체를 실시간으로 바꿀 필요도, 플레이어의 제어를 늘 막을 필요도 없다. 상호작용 가능한 구간과 연출이 제어권을 가져오는 경계를 설계하면 두 방식을 한 장면에서 쓸 수 있다.\n\n### 개발자 관점\n\n적용해 본다면 타임라인을 손으로 움직일 때는 포즈만 미리 보고, 실제 재생에서 전환 프레임을 건널 때만 제어권을 한 번 넘기도록 분리한다. 프레임 10에서 14로 뛰어도 12의 이벤트가 한 번 실행되는지, 소품이 날아가던 중엔 위치·방향이 튀지 않는지 별도로 검사할 만하다. 이는 제작진 구현이 아닌 테스트 제안이다.\n\n### 출처\n\n- [Unity 한국어 개발진 인터뷰](https://unity.com/kr/blog/eddie-and-i-unity-vr-storytelling) (2026-12-01)\n- [베니스 이머시브 2025 공식 프로그램](https://www.labiennale.org/en/cinema/2025/venice-immersive/eddie-and-i) (2025)\n\n## 3. GitHub 게임잼 Game Off 투표 시작: 이전 플레이가 새 퍼즐의 일부가 되는 Shift Change\n\n게임 개발 · 2026-12-02 · 빠른 요약\n\nGitHub의 Game Off 2026이 12월 2일 오전 출품을 마감하고 투표에 들어갔다. 출품작 Shift Change는 이전 로봇이 지난 교대에 입력한 명령을 그대로 반복하되, 이동 결과는 지금 퍼즐판 상태에서 다시 계산한다. 8개 레벨을 브라우저에서 플레이할 수 있다. 상자 밀기 퍼즐을 만든다면 텍스트 맵과 함께 정답 입력열 및 클리어가 발생해야 하는 턴을 저장해 두면 규칙을 바꾼 뒤 회귀 검사를 하기 좋다.\n\n### 출처\n\n- [Game Off 출품 및 투표 일정](https://itch.io/jam/game-off-2026)\n- [Shift Change 플레이 및 규칙](https://jerrykimo.itch.io/shift-change) (2026-12-01)\n- [Shift Change 소스 및 레벨](https://github.com/jerrykimo/shift-change/tree/015d30c8c10ebfeb4afe0750cd2f5fe4ee5286e3)\n\n## 4. 스텔라리스 4.6.1 정식 배포: 집중 보상 완화와 DX11 멈춤 원인 기록\n\n게임 전반 · 2026-12-01 · 심층\n\n### 핵심 요약\n\n뒤늦게 확인한 소식 (12월 1일 공개). 패러독스가 4.6.1(체크섬 25d2)을 Steam·GOG·Microsoft Store에 배포했다. 제국 집중 레벨 10 요구량을 1,300점에서 1,125점으로 낮췄고, DLC 없이도 모든 집중 보상을 달성할 수 있도록 한 조정이라고 설명했다.\n\n### 쉽게 이해하기\n\n멀티플레이에 뒤늦게 참가할 때 생기는 일부 동기화 오류와 세이브를 불러온 뒤 종속국 협정이 깨지는 문제도 고쳤다. DX11 그래픽 드라이버가 응답을 멈추면 이제 드라이버 오류가 담긴 크래시 보고서를 낸다.\n\n### 작동 원리와 배경\n\n패치는 드라이버 무응답 자체를 없앴다고 말하지 않는다. 이전처럼 나중에 종료되거나 멈춘 상태로 남기보다, 어떤 오류가 있었는지 남긴다는 점이 다르다. 패러독스의 내부 구현은 공개되지 않았다.\n\n### 왜 중요한가\n\n기본판 플레이어에겐 최고 보상까지 필요한 점수가 175점 줄었다. 개발팀 입장에선 증상이 비슷한 멈춤 신고를 그래픽 장치 오류와 그 밖의 원인으로 나눠 볼 단서가 생긴다.\n\n### 개발자 관점\n\n비슷한 DX11 클라이언트를 관리한다면 Microsoft 가이드처럼 실패한 Present 또는 ResizeBuffers 호출의 반환 코드와, 장치를 해제하기 전 GetDeviceRemovedReason 결과를 함께 남길 만하다. 이는 일반적인 진단 예시이며 스텔라리스가 해당 API를 썼다는 뜻은 아니다. 4.6.2의 초과 자원 자동 판매는 아직 예고다.\n\n### 출처\n\n- [패러독스 정식 패치 노트](https://store.steampowered.com/oldnews/?appgroupname=Stellaris&appids=281990&feed=steam_community_announcements) (2026-12-01)\n- [Microsoft D3D 장치 손실 가이드](https://learn.microsoft.com/en-us/windows/uwp/gaming/handling-device-lost-scenarios)\n\n## 5. 2D 액션 D.O.Z.E. 출시: 자동 공격의 타격음이 피아노·기타 음으로\n\n게임 전반 · 2026-12-02 · 빠른 요약\n\n1인 개발작 D.O.Z.E.가 12월 2일 오전 11시 한국시간에 Steam에서 출시됐다. 이동에 집중하고 공격은 자동으로 진행되며, 모은 자원으로 다음 판을 강화해 끝까지 가는 짧은 2D 액션이다. 개발진은 타격마다 피아노나 기타 음이 난다고 설명한다. Steam은 한국어 인터페이스와 자막을 표시한다.\n\n### 출처\n\n- [D.O.Z.E. Steam 상점](https://store.steampowered.com/app/5397850/) (2026-12-02)\n- [DARELARK 출시 예고](https://steamcommunity.com/ogg/5397850/announcements/detail/698781869448103293) (2026-11-24)\n\n## 6. 인조이 0.12.0 적용: 세이브 플레이 일수 표시와 일부 모드 즉시 전환\n\n게임 전반 · 2026-12-02 · 빠른 요약\n\n크래프톤이 《스타를 향해》 DLC 출시와 본편 0.12.0 배포를 확인했다. 패치 노트에서 새로 확인할 부분은 세이브에 플레이 일수가 표시되고, 그래픽·오디오 에셋이 없는 모드는 게임을 재시작하지 않고 활성화하거나 비활성화할 수 있다는 점이다. 세이브에서 모드를 켜고 끌 수 있다는 변경이 그래픽·오디오 에셋까지 포함하는 것은 아니다.\n\n### 출처\n\n- [크래프톤 DLC 출시 공지](https://playinzoi.com/ko/news/11477) (2026-12-02)\n- [인조이 0.12.0 공식 패치 노트](https://playinzoi.com/ko/news/11409) (2026-12-02)\n\n## 7. 서브노티카 2 첫 대형 업데이트: 타르 델타와 보행형 잠수정 섀시\n\n게임 전반 · 2026-12-01 · 빠른 요약\n\n뒤늦게 확인한 소식 (12월 1일 공개). 언노운 월즈가 얼리 액세스 첫 대형 업데이트 타르 트렉을 배포했다. 타르 델타의 새 생물군계 다섯 곳과 다음 이야기, 태드폴 잠수정에 장착하는 보행형 FROG 섀시가 추가됐다. 새 지역과 이동 방식이 함께 늘어난 업데이트이며, 정식 1.0 출시는 아니다.\n\n### 출처\n\n- [언노운 월즈 타르 트렉 발표 및 패치 노트](https://www.unknownworlds.com/en/news/subnautica-2-tar-trek-update) (2026-12-01)\n\n## 8. 듄: 어웨이크닝 무료 확장 배포, 사막과 반대로 추위를 버티는 극지 탐험\n\n게임 전반 · 2026-12-01 · 빠른 요약\n\n뒤늦게 확인한 소식 (12월 1일 공개). 펀컴이 무료 확장 《블러드 앤 아이스》를 PC·PlayStation·Xbox에 배포했다. 북부 극지 저지대에서는 열을 피하기보다 추위를 버텨야 하며, 지상 탐험을 중심으로 새 지역·계약·장비 기술이 추가됐다. 같은 업데이트에 꾸미기 상점도 열렸지만, 확장 콘텐츠 자체는 무료다.\n\n### 출처\n\n- [펀컴 공식 배포 발표](https://pr.funcom.com/Dune-Awakenings-free-Blood-and-Ice-expansion-is-out-now) (2026-12-01)\n- [블러드 앤 아이스 공식 패치 노트](https://duneawakening.com/news/dune-awakening-blood-and-ice-expansion-patch-notes/) (2026-12-01)\n\n## 9. Book Nook 스팀 출시: 조립 안내를 끄면 같은 모형이 다른 난이도가 된다\n\n게임 전반 · 2026-12-02 · 빠른 요약\n\n디지털 미니어처 조립 게임 Book Nook이 Steam에 출시됐다. 부품을 붙일 위치를 가리키는 안내가 있는 방식과, 안내 없이 직접 맞추는 전문가 모드를 비교해 볼 만하다. Steam은 한국어 인터페이스·음성·자막을 표시하며 데모도 별도로 제공한다.\n\n### 출처\n\n- [Book Nook 한국어 Steam 상점](https://store.steampowered.com/app/4414620/Book_Nook/?l=koreana) (2026-12-02)\n- [Book Nook 데모](https://store.steampowered.com/app/4530570/)\n\n## 10. 제노블레이드 크로니클스 3 Switch 2판 오늘 발매, 기존판은 1만 원 업그레이드\n\n게임 전반 · 2026-12-03 · 빠른 요약\n\n한국닌텐도는 한국어 지원 Switch 2 에디션의 국내 발매일을 12월 3일, 본편 포함 희망소비자가를 74,800원으로 안내한다. 기존 Switch판 보유자는 10,000원 업그레이드 패스를 선택할 수 있다. 한국닌텐도 안내 기준 TV 모드는 4K·60fps, 휴대 모드는 1080p·60fps에 대응하며, 성능 수치는 안내 사양이지 실측 결과가 아니다.\n\n### 출처\n\n- [한국닌텐도 패키지 발매·가격 안내](https://www.nintendo.com/kr/news/article/5s0JBzLnHhQl4f7rGHAor8)\n- [한국닌텐도 Direct 상세 소개](https://www.nintendo.com/kr/news/article/6JYDmv0HypBWeBdYvRtjq2) (2026-09-09)\n- [대원샵 업그레이드 패스 제품 안내](https://dev.daewonshop.com/product/detail/138235675)\n\n## 11. 드래곤 퀘스트 몬스터즈 4 콘솔판 발매일, 체험판 몬스터는 최대 8마리 이전\n\n게임 전반 · 2026-12-03 · 빠른 요약\n\n《드래곤 퀘스트 몬스터즈 4 메마른 나라의 비앙카와 플로라》의 국내 콘솔 발매일은 12월 3일이다. Switch·Switch 2와 PS5에서 한국어를 지원하며, 같은 플랫폼의 체험판에서 고른 몬스터는 최대 8마리까지 레벨 1로 본편에 데려갈 수 있다. PC는 Steam 페이지의 지역별 해금 표시가 콘솔과 같지 않을 수 있으니 별도로 확인하자.\n\n### 출처\n\n- [한국닌텐도 콘솔판 발표](https://www.nintendo.com/kr/news/article/BpPsz6k0nVIfs46P0LIej) (2026-09-09)\n- [PlayStation 한국 공식 제품 안내](https://www.playstation.com/ko-kr/games/dragon-quest-monsters-the-withered-world/)\n- [스퀘어에닉스 체험판 데이터 FAQ](https://www.dragonquest.jp/monsters4/faq/en.html)\n- [Steam PC판 및 체험판 안내](https://store.steampowered.com/app/3681610/DRAGON_QUEST_MONSTERS_The_Withered_World/)\n\n## 12. Unity Spark 초대 방식의 비공개 베타 시작, AI 크레딧 사용처 공개\n\nAI · 2026-12-02 · 빠른 요약\n\nUnity가 브라우저 기반 게임 제작 도구 Spark의 비공개 베타 시작을 발표했다. 일부 지역의 18세 이상 창작자가 초대로 접근하는 방식으로, 일반 공개는 아니다. 공식 문서상 AI 답변·에셋 생성은 크레딧을 쓰고 수동 편집은 쓰지 않으며, 에셋 생성은 시작한 뒤 결과를 버려도 차감된다. 데스크톱 Unity에서 수정할 수 있는 프로젝트 내보내기와 한국 접근·결제 조건은 확인하지 못했다.\n\n### 출처\n\n- [Unity Spark 베타 공식 가이드](https://unity.com/blog/how-to-use-unity-spark) (2026-12-02)\n- [Spark 공식 크레딧 문서](https://docs.unity.com/en-us/unity-spark/intro/credits)\n- [Unity 공식 비공개 베타 시작 영상](https://www.youtube.com/watch?v=wMfqnQyDOcE) (2026-12-02)\n"
+}
