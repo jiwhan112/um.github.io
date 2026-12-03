@@ -1,0 +1,398 @@
+{
+  "date": "2026-12-04",
+  "title": "게임·AI 데일리 브리핑",
+  "intro": "2026년 12월 4일 금요일 오전 5시 한국시간 기준. Unity 텍스처 압축을 직접 비교하는 법과 Direct3D 소프트웨어 렌더러의 배포 변화를 짚었다. 몬스터 헌터 와일즈의 Switch 2 크로스플레이, 왈츠앤잼과 인디 데모, 실시간 음성 API 소식도 함께 정리했다.",
+  "items": [
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "Unity 6.7의 신경망 텍스처 압축, Atrio에서 먼저 비교할 수 있다",
+      "published": "2026-12-03",
+      "tags": [
+        "Unity",
+        "URP",
+        "렌더링",
+        "텍스처",
+        "VRAM"
+      ],
+      "short_summary": "Unity는 12월 2일 별도 패키지 배포 지연을 알리고, 학습된 텍스처가 포함된 Atrio의 neural-rendering 브랜치로 검증하라고 안내했다. 3일에는 자체 텍스처를 학습하는 도구는 패키지와 함께 제공할 계획이라고 밝혔다. 연내 배포 목표는 확정일이 아니다.",
+      "easy_explainer": "BCn은 GPU가 블록 단위로 바로 읽을 수 있는 고정 형식이다. 신경망 텍스처 압축(NTC)은 색상·노멀·거칠기 등 같은 머티리얼의 여러 텍스처를 묶어 더 작게 저장하고, 셰이더가 화면을 그리면서 필요한 값을 복원한다. 텍스처 메모리를 아끼는 대신 GPU 계산이 늘어난다.",
+      "technical_context": "샘플은 Unity 6000.7.0b8과 URP 17.7.0의 초기 프리뷰이며 Windows DX12 또는 macOS Metal이 대상이다. URP Deferred에서 먼저 비교하는 편이 낫다. Depth+Normals 프리패스가 있는 구성에서는 복원 비용이 추가로 발생할 수 있고, 제공 셰이더의 알파 클리핑·투명 블렌딩과 Specular 워크플로는 지원 범위가 아니다.",
+      "why_it_matters": "Unity는 Atrio에서 텍스처 메모리를 약 30% 줄였다고 보고했다. 전체 VRAM이 30% 줄거나 FPS가 30% 오른다는 뜻은 아니다. 픽셀 수가 많은 장면에서는 디코딩 비용이 달라지므로, 메모리와 GPU 시간을 따로 보자.",
+      "developer_view": "Git LFS를 포함해 샘플을 받고 Atrio 씬에서 Tab으로 패널, N으로 NTC를 전환한다. 카메라·해상도·조명을 고정하고 예열 뒤 GBuffer와 GPU 전체 시간을 비교한다. 에디터에는 두 형식이 함께 있으니 텍스처 메모리는 같은 설정의 별도 플레이어 빌드에서 비교하고, 얇은 테두리와 반사 재질도 눈으로 확인하자.",
+      "summary": "Unity는 12월 2일 별도 패키지 배포 지연을 알리고, 학습된 텍스처가 포함된 Atrio의 neural-rendering 브랜치로 검증하라고 안내했다. 3일에는 자체 텍스처를 학습하는 도구는 패키지와 함께 제공할 계획이라고 밝혔다. 연내 배포 목표는 확정일이 아니다.",
+      "checked": "2026-12-04",
+      "source": "Unity 담당자 후속 답변",
+      "url": "https://discussions.unity.com/t/neural-texture-compression-in-unity-6-7/1742548/16",
+      "sources": [
+        {
+          "label": "Unity 담당자 후속 답변",
+          "url": "https://discussions.unity.com/t/neural-texture-compression-in-unity-6-7/1742548/16",
+          "accessed": "2026-12-04",
+          "published": "2026-12-03"
+        },
+        {
+          "label": "Atrio 실험 브랜치 README",
+          "url": "https://raw.githubusercontent.com/Unity-Technologies/Unity-Atrio-Demo/neural-rendering/README.md",
+          "accessed": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "Direct3D의 CPU 렌더러 WARP, 앱에 포함해 배포할 수 있다",
+      "published": "2026-12-02",
+      "tags": [
+        "DirectX",
+        "DX11",
+        "DX12",
+        "WARP",
+        "Windows"
+      ],
+      "short_summary": "Microsoft가 WARP 1.0.23부터 최종 사용자용 Windows 앱에 DLL을 동봉할 수 있게 했다. 이번에 새로 생긴 것은 CPU 렌더링이 아니라 재배포 권한이다. Windows 내장 WARP는 그대로 남는다.",
+      "easy_explainer": "WARP는 그래픽 카드 대신 CPU에서 Direct3D 11·12 렌더링을 실행한다. GPU가 없는 환경에서 그리기 결과를 확인하거나 특정 GPU에서만 나는 문제인지 좁히는 데 유용하지만, 실제 장면의 GPU 성능을 대신 측정하진 못한다.",
+      "technical_context": "Microsoft.Direct3D.WARP의 재배포 DLL은 실행 파일 옆이 아닌 별도 WARP 하위 폴더에 두고 실제 경로로 로드한다. 프로세스와 아키텍처가 같고 DLL이 Windows 내장 버전보다 새로워야 한다. 로드 실패 후 Windows 내장 WARP 재시도는 앱이 직접 처리하며 시스템 파일 교체나 PDB 재배포는 하지 않는다.",
+      "why_it_matters": "Windows 업데이트 주기와 별개로 검증한 소프트웨어 렌더러 수정을 앱과 함께 전달할 수 있다. 반면 32비트 DX11 클라이언트에 넣는다면 내장 WARP의 x86 지원과 별도로, 내려받은 NuGet의 실제 x86 DLL 포함 여부부터 확인해야 한다. 이번 브리핑에서는 그 바이너리까지 검증하지 않았다.",
+      "developer_view": "작은 오프스크린 렌더 타깃을 고정 색으로 지운 뒤 스테이징 리소스로 읽어 기대 색을 비교하는 테스트부터 권한다. 동봉 DLL이 정상일 때와 빠졌을 때를 나눠, 어떤 렌더러를 선택했는지 로그로 남기면 폴백이 실제로 작동했는지 구분하기 쉽다.",
+      "summary": "Microsoft가 WARP 1.0.23부터 최종 사용자용 Windows 앱에 DLL을 동봉할 수 있게 했다. 이번에 새로 생긴 것은 CPU 렌더링이 아니라 재배포 권한이다. Windows 내장 WARP는 그대로 남는다.",
+      "checked": "2026-12-04",
+      "source": "Microsoft DirectX 개발자 블로그",
+      "url": "https://devblogs.microsoft.com/directx/warp-is-now-redistributable-with-your-windows-applications/",
+      "sources": [
+        {
+          "label": "Microsoft DirectX 개발자 블로그",
+          "url": "https://devblogs.microsoft.com/directx/warp-is-now-redistributable-with-your-windows-applications/",
+          "accessed": "2026-12-04",
+          "published": "2026-12-02"
+        },
+        {
+          "label": "Microsoft.Direct3D.WARP NuGet",
+          "url": "https://www.nuget.org/packages/Microsoft.Direct3D.WARP/1.0.23",
+          "accessed": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "brief",
+      "title": "Agility SDK 1.621과 PIX 2612.02, HLSL 행렬 연산 디버깅 지원",
+      "published": "2026-12-02",
+      "tags": [
+        "DX12",
+        "HLSL",
+        "PIX",
+        "Shader Model"
+      ],
+      "short_summary": "Shader Model 6.10의 LinAlg Matrix가 Agility SDK 1.621 정식 버전에 포함됐다. PIX는 해당 셰이더의 중단점과 단계 실행을 지원하지만 행렬 변수의 값 확인은 후속 업데이트 몫이다. NVIDIA에서 LinAlg를 시험하려면 공식 표의 개발자 드라이버 안내를 확인해야 한다. 같은 표의 R620 이상 일반 드라이버 문구는 깊이 UAV에 대한 것으로, LinAlg 지원을 보장하지 않는다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "Shader Model 6.10의 LinAlg Matrix가 Agility SDK 1.621 정식 버전에 포함됐다. PIX는 해당 셰이더의 중단점과 단계 실행을 지원하지만 행렬 변수의 값 확인은 후속 업데이트 몫이다. NVIDIA에서 LinAlg를 시험하려면 공식 표의 개발자 드라이버 안내를 확인해야 한다. 같은 표의 R620 이상 일반 드라이버 문구는 깊이 UAV에 대한 것으로, LinAlg 지원을 보장하지 않는다.",
+      "checked": "2026-12-04",
+      "source": "Agility SDK 1.621 공식 발표",
+      "url": "https://devblogs.microsoft.com/directx/agility-sdk-1-621-retail-and-shader-model-6-10/",
+      "sources": [
+        {
+          "label": "Agility SDK 1.621 공식 발표",
+          "url": "https://devblogs.microsoft.com/directx/agility-sdk-1-621-retail-and-shader-model-6-10/",
+          "accessed": "2026-12-04",
+          "published": "2026-12-02"
+        },
+        {
+          "label": "PIX 2612.02 변경점",
+          "url": "https://devblogs.microsoft.com/pix/pix-2612-02/",
+          "accessed": "2026-12-04",
+          "published": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "brief",
+      "title": "Veyra 2.2.3, 캡처 끊김을 추적할 지표가 늘었다",
+      "published": "2026-12-02",
+      "tags": [
+        "Veyra",
+        "캡처보드",
+        "프레임 생성",
+        "DXGI"
+      ],
+      "short_summary": "뒤늦게 확인한 소식(12월 2일 공개). Veyra 2.2.3은 DXGI와 일시적인 GPU 정체에서의 복구를 손보고 캡처 입력 시각, GPU 단계 시간, 실제로 선택된 모드와 폴백 사유를 더 잘 보여준다. PS5와 GC553Pro를 비교할 땐 USB 포트 교체 후의 실제 Input 해상도·FPS를 먼저 적고, 같은 장면과 모니터 주사율에서 FG 끔과 2배만 바꿔 본다. 결과 60 Submit은 앱이 내보내는 프레임 수이지 PS5의 네이티브 60fps나 입력 지연 개선을 뜻하지 않는다. VFG 내부 해상도 조절과 RTX 5070의 3배 사례 역시 별도 모드 사례로, DLSS FG나 5070 Ti 캡처 실측이 아니다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "뒤늦게 확인한 소식(12월 2일 공개). Veyra 2.2.3은 DXGI와 일시적인 GPU 정체에서의 복구를 손보고 캡처 입력 시각, GPU 단계 시간, 실제로 선택된 모드와 폴백 사유를 더 잘 보여준다. PS5와 GC553Pro를 비교할 땐 USB 포트 교체 후의 실제 Input 해상도·FPS를 먼저 적고, 같은 장면과 모니터 주사율에서 FG 끔과 2배만 바꿔 본다. 결과 60 Submit은 앱이 내보내는 프레임 수이지 PS5의 네이티브 60fps나 입력 지연 개선을 뜻하지 않는다. VFG 내부 해상도 조절과 RTX 5070의 3배 사례 역시 별도 모드 사례로, DLSS FG나 5070 Ti 캡처 실측이 아니다.",
+      "checked": "2026-12-04",
+      "source": "Veyra 2.2.3 릴리스 노트",
+      "url": "https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.3",
+      "sources": [
+        {
+          "label": "Veyra 2.2.3 릴리스 노트",
+          "url": "https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.3",
+          "accessed": "2026-12-04",
+          "published": "2026-12-02"
+        },
+        {
+          "label": "Veyra 성능 진단 안내",
+          "url": "https://github.com/Likely7/Veyra-NRVideo/blob/v2.2.3/docs/PERF_DIAGNOSTICS.md",
+          "accessed": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "brief",
+      "title": "UEFN 44.00 예고, 섬에서 직접 만든 캐릭터로 플레이",
+      "published": "2026-12-02",
+      "tags": [
+        "Unreal",
+        "UEFN",
+        "Fortnite",
+        "캐릭터"
+      ],
+      "short_summary": "Epic은 12월 5일 예정인 Fortnite Ecosystem 44.00에서 UEFN 섬에 커스텀 플레이어 캐릭터를 넣을 수 있게 된다고 예고했다. 캐릭터의 의상에는 새 Unreal Canvas를 사용할 수 있다. 일반 Unreal Engine 프로젝트 전체에 적용된 엔진 릴리스는 아니며, 실제 게시 조건은 배포 문서 확인이 필요하다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "Epic은 12월 5일 예정인 Fortnite Ecosystem 44.00에서 UEFN 섬에 커스텀 플레이어 캐릭터를 넣을 수 있게 된다고 예고했다. 캐릭터의 의상에는 새 Unreal Canvas를 사용할 수 있다. 일반 Unreal Engine 프로젝트 전체에 적용된 엔진 릴리스는 아니며, 실제 게시 조건은 배포 문서 확인이 필요하다.",
+      "checked": "2026-12-04",
+      "source": "Epic 개발자 포럼 공지",
+      "url": "https://forums.unrealengine.com/t/fortnite-ecosystem-v44-00-coming-december-5/2876324",
+      "sources": [
+        {
+          "label": "Epic 개발자 포럼 공지",
+          "url": "https://forums.unrealengine.com/t/fortnite-ecosystem-v44-00-coming-december-5/2876324",
+          "accessed": "2026-12-04",
+          "published": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "몬스터 헌터 와일즈 1.043, Switch 2 크로스플레이를 추가",
+      "published": "2026-12-03",
+      "tags": [
+        "몬스터 헌터",
+        "Capcom",
+        "Switch 2",
+        "크로스플레이"
+      ],
+      "short_summary": "캡콤의 12월 3일 1.043 업데이트가 Switch 2를 크로스플레이에 추가했다. 한국닌텐도는 Switch 2판을 12월 4일 한국어 지원으로 발매하며, 희망소비자가격은 일반판 45,800원, 골드 91,800원이다. 무료 프롤로그 데모의 세이브는 같은 Switch 2 본편에 이어지지만, 기종 간 크로스세이브를 뜻하지 않는다. 패치는 2027년 확장팩과 별개이며 그때까지 쓸 헌터·동반자 외형 변경권을 각각 10장 지급한다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "캡콤의 12월 3일 1.043 업데이트가 Switch 2를 크로스플레이에 추가했다. 한국닌텐도는 Switch 2판을 12월 4일 한국어 지원으로 발매하며, 희망소비자가격은 일반판 45,800원, 골드 91,800원이다. 무료 프롤로그 데모의 세이브는 같은 Switch 2 본편에 이어지지만, 기종 간 크로스세이브를 뜻하지 않는다. 패치는 2027년 확장팩과 별개이며 그때까지 쓸 헌터·동반자 외형 변경권을 각각 10장 지급한다.",
+      "checked": "2026-12-04",
+      "source": "캡콤 1.043 업데이트 공지",
+      "url": "https://steamcommunity.com/app/2246340/announcements/",
+      "sources": [
+        {
+          "label": "캡콤 1.043 업데이트 공지",
+          "url": "https://steamcommunity.com/app/2246340/announcements/",
+          "accessed": "2026-12-04",
+          "published": "2026-12-03"
+        },
+        {
+          "label": "한국닌텐도 가격과 발매 일정",
+          "url": "https://www.nintendo.com/kr/news/article/BpPsz6k0nVIfs46P0LIej",
+          "accessed": "2026-12-04",
+          "published": "2026-09-09"
+        },
+        {
+          "label": "닌텐도 프롤로그 체험판 안내",
+          "url": "https://www.nintendo.com/my/news/article/1T6qe4VgO58mcoN9NAOwow",
+          "accessed": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "왈츠앤잼 출시, 한 마리의 강아지가 공과 트램펄린으로",
+      "published": "2026-12-03",
+      "tags": [
+        "플라이웨이",
+        "국내 개발",
+        "플랫포머",
+        "hololive"
+      ],
+      "short_summary": "플라이웨이의 싱글플레이 액션 플랫포머가 12월 3일 국내 기준 Steam에 출시됐고, 무료 데모와 한국어 UI·자막을 제공한다. 강아지 잼이 공이나 트램펄린으로 변하면 왈츠의 장난감과 조합해 길을 열 수 있다. 홀로라이브의 네리사 레이븐크로프트가 부른 엔딩곡 Seven Seasons는 공식 뮤직비디오로도 들을 수 있다. 개발사는 PS5와 Switch 2도 발표했지만 한국 콘솔 장터의 구매 상태와 가격은 확인하지 못했다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "플라이웨이의 싱글플레이 액션 플랫포머가 12월 3일 국내 기준 Steam에 출시됐고, 무료 데모와 한국어 UI·자막을 제공한다. 강아지 잼이 공이나 트램펄린으로 변하면 왈츠의 장난감과 조합해 길을 열 수 있다. 홀로라이브의 네리사 레이븐크로프트가 부른 엔딩곡 Seven Seasons는 공식 뮤직비디오로도 들을 수 있다. 개발사는 PS5와 Switch 2도 발표했지만 한국 콘솔 장터의 구매 상태와 가격은 확인하지 못했다.",
+      "checked": "2026-12-04",
+      "source": "Steam 본편 및 무료 데모",
+      "url": "https://store.steampowered.com/app/2686570/?l=koreana",
+      "sources": [
+        {
+          "label": "Steam 본편 및 무료 데모",
+          "url": "https://store.steampowered.com/app/2686570/?l=koreana",
+          "accessed": "2026-12-04",
+          "published": "2026-12-03"
+        },
+        {
+          "label": "플라이웨이 엔딩곡·출시 안내",
+          "url": "https://www.terminals.io/games/waltz-and-jam/news/5121",
+          "accessed": "2026-12-04",
+          "published": "2026-11-30"
+        },
+        {
+          "label": "공식 뮤직비디오",
+          "url": "https://www.youtube.com/watch?v=-m7Ae-BjVNU",
+          "accessed": "2026-12-04",
+          "published": "2026-11-30"
+        },
+        {
+          "label": "플라이웨이 아트 디렉터의 제작기",
+          "url": "https://blog.playstation.com/2026/12/02/how-one-ghost-sketch-became-waltz-and-jam-coming-to-ps5-on-december-3/",
+          "accessed": "2026-12-04",
+          "published": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "Rasterfall 무료 데모, 같이 지은 구조물을 설계도로 저장",
+      "published": "2026-12-03",
+      "tags": [
+        "Steam",
+        "인디",
+        "협동",
+        "생존"
+      ],
+      "short_summary": "한국시간 12월 3일 공개된 Rasterfall 데모는 한국어 UI와 최대 4인 온라인 협동을 지원한다. 제작진은 지은 구조물의 재료와 배치를 설계도로 내보낼 수 있다고 소개한다. 협동 건축에서 결과물을 다시 쓸 수 있게 만든 사례이며, 이번에는 배포와 상점 표기까지 확인했고 실제 내보내기나 불러오기는 실행하지 않았다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "한국시간 12월 3일 공개된 Rasterfall 데모는 한국어 UI와 최대 4인 온라인 협동을 지원한다. 제작진은 지은 구조물의 재료와 배치를 설계도로 내보낼 수 있다고 소개한다. 협동 건축에서 결과물을 다시 쓸 수 있게 만든 사례이며, 이번에는 배포와 상점 표기까지 확인했고 실제 내보내기나 불러오기는 실행하지 않았다.",
+      "checked": "2026-12-04",
+      "source": "Rasterfall 무료 데모 Steam",
+      "url": "https://store.steampowered.com/app/5504850/",
+      "sources": [
+        {
+          "label": "Rasterfall 무료 데모 Steam",
+          "url": "https://store.steampowered.com/app/5504850/",
+          "accessed": "2026-12-04"
+        },
+        {
+          "label": "제작자 데모 공개 안내",
+          "url": "https://www.teapaw.org/ootamato/status/2126138341896941667",
+          "accessed": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "State of Decay 3, 내년 3월 2일 Xbox PC 프리뷰",
+      "published": "2026-12-02",
+      "tags": [
+        "Xbox",
+        "얼리 액세스",
+        "생존"
+      ],
+      "short_summary": "Undead Labs가 2027년 3월 2일 Xbox PC Game Preview에서 얼리 액세스를 시작한다고 발표했다. 방치하면 감염 구역이 보급로를 끊는 Plague War를 중심으로, 정착지를 넓히는 선택과 보급 부담이 맞물린다. 이 날짜는 PC 프리뷰 기준이며 다른 플랫폼이나 정식판의 출시일이 아니다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "Undead Labs가 2027년 3월 2일 Xbox PC Game Preview에서 얼리 액세스를 시작한다고 발표했다. 방치하면 감염 구역이 보급로를 끊는 Plague War를 중심으로, 정착지를 넓히는 선택과 보급 부담이 맞물린다. 이 날짜는 PC 프리뷰 기준이며 다른 플랫폼이나 정식판의 출시일이 아니다.",
+      "checked": "2026-12-04",
+      "source": "Xbox Wire 개발사 발표",
+      "url": "https://news.xbox.com/en-us/2026/12/02/state-of-decay-3-xbox-pc-game-preview-march-2-2027/",
+      "sources": [
+        {
+          "label": "Xbox Wire 개발사 발표",
+          "url": "https://news.xbox.com/en-us/2026/12/02/state-of-decay-3-xbox-pc-game-preview-march-2-2027/",
+          "accessed": "2026-12-04",
+          "published": "2026-12-02"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "PS 파트너 어워드, 붉은사막·ARC Raiders가 그랜드 어워드",
+      "published": "2026-12-03",
+      "tags": [
+        "PlayStation",
+        "게임 산업",
+        "붉은사막",
+        "인왕"
+      ],
+      "short_summary": "12월 3일 공개된 일본·아시아 파트너 어워드에서 붉은사막, ARC Raiders, 바이오하자드 레퀴엠이 그랜드 어워드를 받았다. 붉은사막은 신설된 PS5 Pro 활용상도 레퀴엠과 함께 받았고, 인왕 3는 파트너 어워드 수상작에 포함됐다. 그랜드는 2025년 10월~2026년 9월의 글로벌 판매 성과를 바탕으로 한 상으로, 이용자 투표로 뽑는 플레이어스 초이스와는 다르다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "12월 3일 공개된 일본·아시아 파트너 어워드에서 붉은사막, ARC Raiders, 바이오하자드 레퀴엠이 그랜드 어워드를 받았다. 붉은사막은 신설된 PS5 Pro 활용상도 레퀴엠과 함께 받았고, 인왕 3는 파트너 어워드 수상작에 포함됐다. 그랜드는 2025년 10월~2026년 9월의 글로벌 판매 성과를 바탕으로 한 상으로, 이용자 투표로 뽑는 플레이어스 초이스와는 다르다.",
+      "checked": "2026-12-04",
+      "source": "PlayStation 공식 수상 목록과 선정 기준",
+      "url": "https://blog.playstation.com/2026/12/03/playstation-partner-awards-2026-japan-asia-winners-announced/",
+      "sources": [
+        {
+          "label": "PlayStation 공식 수상 목록과 선정 기준",
+          "url": "https://blog.playstation.com/2026/12/03/playstation-partner-awards-2026-japan-asia-winners-announced/",
+          "accessed": "2026-12-04",
+          "published": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "domain": "ai",
+      "category": "ai",
+      "depth": "brief",
+      "title": "Gemini 4 Live와 Live Translate, 실시간 음성 API로 공개",
+      "published": "2026-12-02",
+      "tags": [
+        "Google",
+        "Gemini",
+        "음성 API",
+        "번역"
+      ],
+      "short_summary": "Google이 실시간 대화용 Gemini 4 Live와 70개 이상 언어 간 음성 번역용 Live Translate를 AI Studio와 Live API에 순차 제공한다. 유료 Translate는 음성 입력과 출력을 각각 1분씩 처리할 때 공식 요금표 기준 약 0.0368달러로, 세션 시간에 고정 과금하는 방식은 아니다. 게임 내 음성 채팅 같은 용도라면 번역 품질뿐 아니라 첫 출력 지연과 중간 끼어들기를 따로 측정할 만하다. 공개 지연 수치는 Google 자체 평가다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "Google이 실시간 대화용 Gemini 4 Live와 70개 이상 언어 간 음성 번역용 Live Translate를 AI Studio와 Live API에 순차 제공한다. 유료 Translate는 음성 입력과 출력을 각각 1분씩 처리할 때 공식 요금표 기준 약 0.0368달러로, 세션 시간에 고정 과금하는 방식은 아니다. 게임 내 음성 채팅 같은 용도라면 번역 품질뿐 아니라 첫 출력 지연과 중간 끼어들기를 따로 측정할 만하다. 공개 지연 수치는 Google 자체 평가다.",
+      "checked": "2026-12-04",
+      "source": "Google 한국어 공식 발표",
+      "url": "https://blog.google/intl/ko-kr/company-news/technology/gemini-4-live-gemini-4-live-translate-kr/",
+      "sources": [
+        {
+          "label": "Google 한국어 공식 발표",
+          "url": "https://blog.google/intl/ko-kr/company-news/technology/gemini-4-live-gemini-4-live-translate-kr/",
+          "accessed": "2026-12-04",
+          "published": "2026-12-02"
+        },
+        {
+          "label": "Live API 요금표",
+          "url": "https://ai.google.dev/gemini-api/docs/pricing#gemini-4-live-translate",
+          "accessed": "2026-12-04"
+        }
+      ]
+    }
+  ],
+  "original_markdown": "# 2026-12-04 게임·AI 데일리 브리핑\n\n2026년 12월 4일 금요일 오전 5시 한국시간 기준. Unity 텍스처 압축을 직접 비교하는 법과 Direct3D 소프트웨어 렌더러의 배포 변화를 짚었다. 몬스터 헌터 와일즈의 Switch 2 크로스플레이, 왈츠앤잼과 인디 데모, 실시간 음성 API 소식도 함께 정리했다.\n\n## 1. Unity 6.7의 신경망 텍스처 압축, Atrio에서 먼저 비교할 수 있다\n\n게임 개발 · 2026-12-03 · 심층\n\n### 핵심 요약\n\nUnity는 12월 2일 별도 패키지 배포 지연을 알리고, 학습된 텍스처가 포함된 Atrio의 neural-rendering 브랜치로 검증하라고 안내했다. 3일에는 자체 텍스처를 학습하는 도구는 패키지와 함께 제공할 계획이라고 밝혔다. 연내 배포 목표는 확정일이 아니다.\n\n### 쉽게 이해하기\n\nBCn은 GPU가 블록 단위로 바로 읽을 수 있는 고정 형식이다. 신경망 텍스처 압축(NTC)은 색상·노멀·거칠기 등 같은 머티리얼의 여러 텍스처를 묶어 더 작게 저장하고, 셰이더가 화면을 그리면서 필요한 값을 복원한다. 텍스처 메모리를 아끼는 대신 GPU 계산이 늘어난다.\n\n### 작동 원리와 배경\n\n샘플은 Unity 6000.7.0b8과 URP 17.7.0의 초기 프리뷰이며 Windows DX12 또는 macOS Metal이 대상이다. URP Deferred에서 먼저 비교하는 편이 낫다. Depth+Normals 프리패스가 있는 구성에서는 복원 비용이 추가로 발생할 수 있고, 제공 셰이더의 알파 클리핑·투명 블렌딩과 Specular 워크플로는 지원 범위가 아니다.\n\n### 왜 중요한가\n\nUnity는 Atrio에서 텍스처 메모리를 약 30% 줄였다고 보고했다. 전체 VRAM이 30% 줄거나 FPS가 30% 오른다는 뜻은 아니다. 픽셀 수가 많은 장면에서는 디코딩 비용이 달라지므로, 메모리와 GPU 시간을 따로 보자.\n\n### 개발자 관점\n\nGit LFS를 포함해 샘플을 받고 Atrio 씬에서 Tab으로 패널, N으로 NTC를 전환한다. 카메라·해상도·조명을 고정하고 예열 뒤 GBuffer와 GPU 전체 시간을 비교한다. 에디터에는 두 형식이 함께 있으니 텍스처 메모리는 같은 설정의 별도 플레이어 빌드에서 비교하고, 얇은 테두리와 반사 재질도 눈으로 확인하자.\n\n### 출처\n\n- [Unity 담당자 후속 답변](https://discussions.unity.com/t/neural-texture-compression-in-unity-6-7/1742548/16) (2026-12-03)\n- [Atrio 실험 브랜치 README](https://raw.githubusercontent.com/Unity-Technologies/Unity-Atrio-Demo/neural-rendering/README.md)\n\n## 2. Direct3D의 CPU 렌더러 WARP, 앱에 포함해 배포할 수 있다\n\n게임 개발 · 2026-12-02 · 심층\n\n### 핵심 요약\n\nMicrosoft가 WARP 1.0.23부터 최종 사용자용 Windows 앱에 DLL을 동봉할 수 있게 했다. 이번에 새로 생긴 것은 CPU 렌더링이 아니라 재배포 권한이다. Windows 내장 WARP는 그대로 남는다.\n\n### 쉽게 이해하기\n\nWARP는 그래픽 카드 대신 CPU에서 Direct3D 11·12 렌더링을 실행한다. GPU가 없는 환경에서 그리기 결과를 확인하거나 특정 GPU에서만 나는 문제인지 좁히는 데 유용하지만, 실제 장면의 GPU 성능을 대신 측정하진 못한다.\n\n### 작동 원리와 배경\n\nMicrosoft.Direct3D.WARP의 재배포 DLL은 실행 파일 옆이 아닌 별도 WARP 하위 폴더에 두고 실제 경로로 로드한다. 프로세스와 아키텍처가 같고 DLL이 Windows 내장 버전보다 새로워야 한다. 로드 실패 후 Windows 내장 WARP 재시도는 앱이 직접 처리하며 시스템 파일 교체나 PDB 재배포는 하지 않는다.\n\n### 왜 중요한가\n\nWindows 업데이트 주기와 별개로 검증한 소프트웨어 렌더러 수정을 앱과 함께 전달할 수 있다. 반면 32비트 DX11 클라이언트에 넣는다면 내장 WARP의 x86 지원과 별도로, 내려받은 NuGet의 실제 x86 DLL 포함 여부부터 확인해야 한다. 이번 브리핑에서는 그 바이너리까지 검증하지 않았다.\n\n### 개발자 관점\n\n작은 오프스크린 렌더 타깃을 고정 색으로 지운 뒤 스테이징 리소스로 읽어 기대 색을 비교하는 테스트부터 권한다. 동봉 DLL이 정상일 때와 빠졌을 때를 나눠, 어떤 렌더러를 선택했는지 로그로 남기면 폴백이 실제로 작동했는지 구분하기 쉽다.\n\n### 출처\n\n- [Microsoft DirectX 개발자 블로그](https://devblogs.microsoft.com/directx/warp-is-now-redistributable-with-your-windows-applications/) (2026-12-02)\n- [Microsoft.Direct3D.WARP NuGet](https://www.nuget.org/packages/Microsoft.Direct3D.WARP/1.0.23)\n\n## 3. Agility SDK 1.621과 PIX 2612.02, HLSL 행렬 연산 디버깅 지원\n\n게임 개발 · 2026-12-02 · 빠른 요약\n\nShader Model 6.10의 LinAlg Matrix가 Agility SDK 1.621 정식 버전에 포함됐다. PIX는 해당 셰이더의 중단점과 단계 실행을 지원하지만 행렬 변수의 값 확인은 후속 업데이트 몫이다. NVIDIA에서 LinAlg를 시험하려면 공식 표의 개발자 드라이버 안내를 확인해야 한다. 같은 표의 R620 이상 일반 드라이버 문구는 깊이 UAV에 대한 것으로, LinAlg 지원을 보장하지 않는다.\n\n### 출처\n\n- [Agility SDK 1.621 공식 발표](https://devblogs.microsoft.com/directx/agility-sdk-1-621-retail-and-shader-model-6-10/) (2026-12-02)\n- [PIX 2612.02 변경점](https://devblogs.microsoft.com/pix/pix-2612-02/) (2026-12-02)\n\n## 4. Veyra 2.2.3, 캡처 끊김을 추적할 지표가 늘었다\n\n게임 개발 · 2026-12-02 · 빠른 요약\n\n뒤늦게 확인한 소식(12월 2일 공개). Veyra 2.2.3은 DXGI와 일시적인 GPU 정체에서의 복구를 손보고 캡처 입력 시각, GPU 단계 시간, 실제로 선택된 모드와 폴백 사유를 더 잘 보여준다. PS5와 GC553Pro를 비교할 땐 USB 포트 교체 후의 실제 Input 해상도·FPS를 먼저 적고, 같은 장면과 모니터 주사율에서 FG 끔과 2배만 바꿔 본다. 결과 60 Submit은 앱이 내보내는 프레임 수이지 PS5의 네이티브 60fps나 입력 지연 개선을 뜻하지 않는다. VFG 내부 해상도 조절과 RTX 5070의 3배 사례 역시 별도 모드 사례로, DLSS FG나 5070 Ti 캡처 실측이 아니다.\n\n### 출처\n\n- [Veyra 2.2.3 릴리스 노트](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.3) (2026-12-02)\n- [Veyra 성능 진단 안내](https://github.com/Likely7/Veyra-NRVideo/blob/v2.2.3/docs/PERF_DIAGNOSTICS.md)\n\n## 5. UEFN 44.00 예고, 섬에서 직접 만든 캐릭터로 플레이\n\n게임 개발 · 2026-12-02 · 빠른 요약\n\nEpic은 12월 5일 예정인 Fortnite Ecosystem 44.00에서 UEFN 섬에 커스텀 플레이어 캐릭터를 넣을 수 있게 된다고 예고했다. 캐릭터의 의상에는 새 Unreal Canvas를 사용할 수 있다. 일반 Unreal Engine 프로젝트 전체에 적용된 엔진 릴리스는 아니며, 실제 게시 조건은 배포 문서 확인이 필요하다.\n\n### 출처\n\n- [Epic 개발자 포럼 공지](https://forums.unrealengine.com/t/fortnite-ecosystem-v44-00-coming-december-5/2876324) (2026-12-02)\n\n## 6. 몬스터 헌터 와일즈 1.043, Switch 2 크로스플레이를 추가\n\n게임 전반 · 2026-12-03 · 빠른 요약\n\n캡콤의 12월 3일 1.043 업데이트가 Switch 2를 크로스플레이에 추가했다. 한국닌텐도는 Switch 2판을 12월 4일 한국어 지원으로 발매하며, 희망소비자가격은 일반판 45,800원, 골드 91,800원이다. 무료 프롤로그 데모의 세이브는 같은 Switch 2 본편에 이어지지만, 기종 간 크로스세이브를 뜻하지 않는다. 패치는 2027년 확장팩과 별개이며 그때까지 쓸 헌터·동반자 외형 변경권을 각각 10장 지급한다.\n\n### 출처\n\n- [캡콤 1.043 업데이트 공지](https://steamcommunity.com/app/2246340/announcements/) (2026-12-03)\n- [한국닌텐도 가격과 발매 일정](https://www.nintendo.com/kr/news/article/BpPsz6k0nVIfs46P0LIej) (2026-09-09)\n- [닌텐도 프롤로그 체험판 안내](https://www.nintendo.com/my/news/article/1T6qe4VgO58mcoN9NAOwow)\n\n## 7. 왈츠앤잼 출시, 한 마리의 강아지가 공과 트램펄린으로\n\n게임 전반 · 2026-12-03 · 빠른 요약\n\n플라이웨이의 싱글플레이 액션 플랫포머가 12월 3일 국내 기준 Steam에 출시됐고, 무료 데모와 한국어 UI·자막을 제공한다. 강아지 잼이 공이나 트램펄린으로 변하면 왈츠의 장난감과 조합해 길을 열 수 있다. 홀로라이브의 네리사 레이븐크로프트가 부른 엔딩곡 Seven Seasons는 공식 뮤직비디오로도 들을 수 있다. 개발사는 PS5와 Switch 2도 발표했지만 한국 콘솔 장터의 구매 상태와 가격은 확인하지 못했다.\n\n### 출처\n\n- [Steam 본편 및 무료 데모](https://store.steampowered.com/app/2686570/?l=koreana) (2026-12-03)\n- [플라이웨이 엔딩곡·출시 안내](https://www.terminals.io/games/waltz-and-jam/news/5121) (2026-11-30)\n- [공식 뮤직비디오](https://www.youtube.com/watch?v=-m7Ae-BjVNU) (2026-11-30)\n- [플라이웨이 아트 디렉터의 제작기](https://blog.playstation.com/2026/12/02/how-one-ghost-sketch-became-waltz-and-jam-coming-to-ps5-on-december-3/) (2026-12-02)\n\n## 8. Rasterfall 무료 데모, 같이 지은 구조물을 설계도로 저장\n\n게임 전반 · 2026-12-03 · 빠른 요약\n\n한국시간 12월 3일 공개된 Rasterfall 데모는 한국어 UI와 최대 4인 온라인 협동을 지원한다. 제작진은 지은 구조물의 재료와 배치를 설계도로 내보낼 수 있다고 소개한다. 협동 건축에서 결과물을 다시 쓸 수 있게 만든 사례이며, 이번에는 배포와 상점 표기까지 확인했고 실제 내보내기나 불러오기는 실행하지 않았다.\n\n### 출처\n\n- [Rasterfall 무료 데모 Steam](https://store.steampowered.com/app/5504850/)\n- [제작자 데모 공개 안내](https://www.teapaw.org/ootamato/status/2126138341896941667)\n\n## 9. State of Decay 3, 내년 3월 2일 Xbox PC 프리뷰\n\n게임 전반 · 2026-12-02 · 빠른 요약\n\nUndead Labs가 2027년 3월 2일 Xbox PC Game Preview에서 얼리 액세스를 시작한다고 발표했다. 방치하면 감염 구역이 보급로를 끊는 Plague War를 중심으로, 정착지를 넓히는 선택과 보급 부담이 맞물린다. 이 날짜는 PC 프리뷰 기준이며 다른 플랫폼이나 정식판의 출시일이 아니다.\n\n### 출처\n\n- [Xbox Wire 개발사 발표](https://news.xbox.com/en-us/2026/12/02/state-of-decay-3-xbox-pc-game-preview-march-2-2027/) (2026-12-02)\n\n## 10. PS 파트너 어워드, 붉은사막·ARC Raiders가 그랜드 어워드\n\n게임 전반 · 2026-12-03 · 빠른 요약\n\n12월 3일 공개된 일본·아시아 파트너 어워드에서 붉은사막, ARC Raiders, 바이오하자드 레퀴엠이 그랜드 어워드를 받았다. 붉은사막은 신설된 PS5 Pro 활용상도 레퀴엠과 함께 받았고, 인왕 3는 파트너 어워드 수상작에 포함됐다. 그랜드는 2025년 10월~2026년 9월의 글로벌 판매 성과를 바탕으로 한 상으로, 이용자 투표로 뽑는 플레이어스 초이스와는 다르다.\n\n### 출처\n\n- [PlayStation 공식 수상 목록과 선정 기준](https://blog.playstation.com/2026/12/03/playstation-partner-awards-2026-japan-asia-winners-announced/) (2026-12-03)\n\n## 11. Gemini 4 Live와 Live Translate, 실시간 음성 API로 공개\n\nAI · 2026-12-02 · 빠른 요약\n\nGoogle이 실시간 대화용 Gemini 4 Live와 70개 이상 언어 간 음성 번역용 Live Translate를 AI Studio와 Live API에 순차 제공한다. 유료 Translate는 음성 입력과 출력을 각각 1분씩 처리할 때 공식 요금표 기준 약 0.0368달러로, 세션 시간에 고정 과금하는 방식은 아니다. 게임 내 음성 채팅 같은 용도라면 번역 품질뿐 아니라 첫 출력 지연과 중간 끼어들기를 따로 측정할 만하다. 공개 지연 수치는 Google 자체 평가다.\n\n### 출처\n\n- [Google 한국어 공식 발표](https://blog.google/intl/ko-kr/company-news/technology/gemini-4-live-gemini-4-live-translate-kr/) (2026-12-02)\n- [Live API 요금표](https://ai.google.dev/gemini-api/docs/pricing#gemini-4-live-translate)\n"
+}
