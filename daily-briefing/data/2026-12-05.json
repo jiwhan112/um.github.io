@@ -1,0 +1,387 @@
+{
+  "date": "2026-12-05",
+  "title": "게임·AI 데일리 브리핑",
+  "intro": "2026년 12월 5일 토요일 오전 5시 한국시간 기준. 그래픽 API가 바뀔 때 에디터의 에셋 임포트와 게임의 재실행을 각각 확인해야 하는 이유를 살폈다. PoE2와 홀로라이브의 오늘 방송, Dawn of War IV 도색 편집기, 새 VTuber 도구와 국내 게임 소식을 정리했다.",
+  "items": [
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "Unity 6.6, DX11로 전환된 뒤 에셋 임포트가 실패하던 문제 수정",
+      "published": "2026-12-03",
+      "tags": [
+        "Unity",
+        "Direct3D",
+        "에셋 파이프라인",
+        "회귀 테스트"
+      ],
+      "short_summary": "Unity 6000.6.12f1은 DX12를 지원하지 않는 그래픽 장치에서 에디터가 DX11로 전환된 뒤 모든 에셋 임포트가 실패할 수 있던 UUM-146876을 수정했다. 같은 날 나온 6000.3.30f1 LTS 노트에는 이 항목이 없어 그 버전의 수정 여부는 확인되지 않았다.",
+      "easy_explainer": "에디터 창이 떴다고 렌더러 전환이 끝난 것은 아니다. 메인 프로세스가 DX11에서 열렸더라도 파일을 읽고 변환하는 임포트 작업자가 제대로 초기화되지 않으면 새 텍스처나 프리팹 작업이 막힌다.",
+      "technical_context": "공식 이슈 제목은 DX12 지원이 충분하지 않을 때의 임포트 작업자 크래시를, 릴리스 노트는 자동 DX11 전환 뒤의 임포트 실패를 가리킨다. 작업자가 메인 프로세스의 렌더러 선택을 어떻게 상속하는지는 공개된 설명으로 확인되지 않았다.",
+      "why_it_matters": "그래픽 API 자동 전환 테스트는 앱이 열리는지만 보면 통과할 수 있다. 임포트·프리뷰·첫 렌더처럼 실제로 사용하는 후속 작업 하나까지 성공해야 전환이 제대로 검증된다.",
+      "developer_view": "자동 전환이 발생하는 환경에서 요청 API와 실제 API를 로그로 남긴 뒤 텍스처와 프리팹을 각각 임포트해 결과와 작업자 오류를 확인한다. 명시적 -force-d3d11은 비교군으로 사용한다. 강제로 DX11을 실행해 성공해도 자동 전환 자체가 고쳐졌다는 증거는 아니다.",
+      "summary": "Unity 6000.6.12f1은 DX12를 지원하지 않는 그래픽 장치에서 에디터가 DX11로 전환된 뒤 모든 에셋 임포트가 실패할 수 있던 UUM-146876을 수정했다. 같은 날 나온 6000.3.30f1 LTS 노트에는 이 항목이 없어 그 버전의 수정 여부는 확인되지 않았다.",
+      "checked": "2026-12-05",
+      "source": "Unity 6000.6.12f1 변경점",
+      "url": "https://unity.com/releases/editor/whats-new/6000.6.12f1",
+      "sources": [
+        {
+          "label": "Unity 6000.6.12f1 변경점",
+          "url": "https://unity.com/releases/editor/whats-new/6000.6.12f1",
+          "accessed": "2026-12-05",
+          "published": "2026-12-03"
+        },
+        {
+          "label": "Unity 이슈 트래커 UUM-146876",
+          "url": "https://issuetracker.unity.com/api/v1.0/redirects/guid/UUM-146876",
+          "accessed": "2026-12-05"
+        },
+        {
+          "label": "Unity 에디터 명령줄 인수",
+          "url": "https://docs.unity.com/en-us/engine/6000.0/manual/unity-editor/command-line-arguments/editor",
+          "accessed": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "brief",
+      "title": "인조이 0.12.1, DX11 선택 뒤 실행이 막히면 DX12로 시작",
+      "published": "2026-12-04",
+      "tags": [
+        "inZOI",
+        "KRAFTON",
+        "DX12",
+        "실행 옵션"
+      ],
+      "short_summary": "크래프톤은 DX11을 선택한 뒤 다음 실행이 막히는 경우 Steam 속성의 실행 옵션에 -d3d12를 넣으라고 안내했다. 이는 알려진 문제의 우회법이며 DX11 재실행 문제가 해결됐다는 뜻은 아니다. 패치는 중간 이상 UI 배율에서 무대 콘셉트가 선택되지 않는 문제 등을 수정했다. 비슷한 설정을 검증한다면 렌더러 선택을 저장하고 종료·재실행한 다음 실제 API를 기록하고 에셋 하나를 그려 보자.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "크래프톤은 DX11을 선택한 뒤 다음 실행이 막히는 경우 Steam 속성의 실행 옵션에 -d3d12를 넣으라고 안내했다. 이는 알려진 문제의 우회법이며 DX11 재실행 문제가 해결됐다는 뜻은 아니다. 패치는 중간 이상 UI 배율에서 무대 콘셉트가 선택되지 않는 문제 등을 수정했다. 비슷한 설정을 검증한다면 렌더러 선택을 저장하고 종료·재실행한 다음 실제 API를 기록하고 에셋 하나를 그려 보자.",
+      "checked": "2026-12-05",
+      "source": "인조이 한국어 0.12.1 핫픽스",
+      "url": "https://playinzoi.com/ko/news/11480",
+      "sources": [
+        {
+          "label": "인조이 한국어 0.12.1 핫픽스",
+          "url": "https://playinzoi.com/ko/news/11480",
+          "accessed": "2026-12-05",
+          "published": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "brief",
+      "title": "GodotCon Tokyo, 3D IK 애니메이션과 상용 포크 사례",
+      "published": "2026-12-04",
+      "tags": [
+        "Godot",
+        "3D",
+        "IK",
+        "엔진"
+      ],
+      "short_summary": "12월 4일 GodotCon Tokyo 프로그램에는 발이나 손이 목표에 닿도록 관절을 계산하는 3D IK와 애니메이션 수학이 포함됐다. Gotcha Gotcha Games는 자사 제작 도구에 Godot를 선택하고 포크한 배경을 다뤘다. 공개 영상·슬라이드는 확인되지 않아 실제 구현이나 성능 결론은 아직 정리할 수 없다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "12월 4일 GodotCon Tokyo 프로그램에는 발이나 손이 목표에 닿도록 관절을 계산하는 3D IK와 애니메이션 수학이 포함됐다. Gotcha Gotcha Games는 자사 제작 도구에 Godot를 선택하고 포크한 배경을 다뤘다. 공개 영상·슬라이드는 확인되지 않아 실제 구현이나 성능 결론은 아직 정리할 수 없다.",
+      "checked": "2026-12-05",
+      "source": "GodotCon Tokyo 공식 프로그램",
+      "url": "https://conference.godotengine.org/JP/2026/",
+      "sources": [
+        {
+          "label": "GodotCon Tokyo 공식 프로그램",
+          "url": "https://conference.godotengine.org/JP/2026/",
+          "accessed": "2026-12-05"
+        },
+        {
+          "label": "Godot의 3D IK 소개",
+          "url": "https://godotengine.org/article/inverse-kinematics-returns-to-godot-4-6/",
+          "accessed": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "brief",
+      "title": "veadotube 정식판, 2D 아바타에 노드로 표정과 소품 연결",
+      "published": "2026-12-04",
+      "tags": [
+        "VTuber",
+        "2D",
+        "PNGTuber",
+        "OBS"
+      ],
+      "short_summary": "veadotube 정식판이 12월 5일 자정 무렵 한국시간 기준 Steam과 itch.io에 공개됐다. 스프라이트에 효과나 동작을 노드로 연결하고, 마이크·웹캠·키보드·MIDI 등의 입력으로 아바타와 소품을 제어해 OBS로 보낼 수 있다. 기존 mini 아바타도 가져올 수 있고, 기본 PNG 아바타만 필요하면 금액을 직접 정하는 mini를 계속 받을 수 있다. 국내 Steam 원화 가격이나 실제 지연은 확인하지 않았다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "veadotube 정식판이 12월 5일 자정 무렵 한국시간 기준 Steam과 itch.io에 공개됐다. 스프라이트에 효과나 동작을 노드로 연결하고, 마이크·웹캠·키보드·MIDI 등의 입력으로 아바타와 소품을 제어해 OBS로 보낼 수 있다. 기존 mini 아바타도 가져올 수 있고, 기본 PNG 아바타만 필요하면 금액을 직접 정하는 mini를 계속 받을 수 있다. 국내 Steam 원화 가격이나 실제 지연은 확인하지 않았다.",
+      "checked": "2026-12-05",
+      "source": "개발자 정식 출시 공지",
+      "url": "https://olmewe.itch.io/veadotube-mini/devlog/1829835/veadotube-the-full-version-is-available-now",
+      "sources": [
+        {
+          "label": "개발자 정식 출시 공지",
+          "url": "https://olmewe.itch.io/veadotube-mini/devlog/1829835/veadotube-the-full-version-is-available-now",
+          "accessed": "2026-12-05",
+          "published": "2026-12-04"
+        },
+        {
+          "label": "Steam 정식판 기능 목록",
+          "url": "https://store.steampowered.com/app/4544470/",
+          "accessed": "2026-12-05",
+          "published": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "Dawn of War IV 일반판 출시, 도색 중 유닛 자세 고정",
+      "published": "2026-12-04",
+      "tags": [
+        "전략",
+        "워해머",
+        "에디터",
+        "Steam"
+      ],
+      "short_summary": "뒤늦게 확인한 소식(12월 4일 오전 1시 한국시간 일반판 개방). Steam 본편은 한국어 UI·자막을 지원하고 확인한 일반판 가격은 67,700원이다. 출시 패치는 도색 중 유닛 애니메이션을 멈추는 기능을 추가했다. 무료 Painter 데모의 도색을 본편으로 이어가거나 코드로 공유할 수 있지만, 별도 데모에서도 자세 고정이나 한국어가 되는지는 확인하지 않았다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "뒤늦게 확인한 소식(12월 4일 오전 1시 한국시간 일반판 개방). Steam 본편은 한국어 UI·자막을 지원하고 확인한 일반판 가격은 67,700원이다. 출시 패치는 도색 중 유닛 애니메이션을 멈추는 기능을 추가했다. 무료 Painter 데모의 도색을 본편으로 이어가거나 코드로 공유할 수 있지만, 별도 데모에서도 자세 고정이나 한국어가 되는지는 확인하지 않았다.",
+      "checked": "2026-12-05",
+      "source": "Dawn of War IV 한국 Steam",
+      "url": "https://store.steampowered.com/app/2272360/?cc=kr&l=koreana",
+      "sources": [
+        {
+          "label": "Dawn of War IV 한국 Steam",
+          "url": "https://store.steampowered.com/app/2272360/?cc=kr&l=koreana",
+          "accessed": "2026-12-05"
+        },
+        {
+          "label": "Deep Silver 출시 시각",
+          "url": "https://www.deepsilver.com/games/dawn-of-war-iv/news/global-release-times",
+          "accessed": "2026-12-05",
+          "published": "2026-11-24"
+        },
+        {
+          "label": "본편 첫날 패치",
+          "url": "https://www.deepsilver.com/games/dawn-of-war-iv/news/day-1-patch",
+          "accessed": "2026-12-05"
+        },
+        {
+          "label": "Painter 데모와 소개 영상",
+          "url": "https://www.deepsilver.com/games/dawn-of-war-iv/news/painter-demo-available-now",
+          "accessed": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "PoE2 오늘 저녁 빌드 대전, 1.0 패치 노트는 12월 7일 PST 목표",
+      "published": "2026-12-03",
+      "tags": [
+        "PoE2",
+        "빌드",
+        "카카오게임즈",
+        "패치"
+      ],
+      "short_summary": "카카오게임즈가 12월 5일 오후 8시 한국시간에 Claude·ChatGPT·Gemini가 설계한 빌드를 비교한다. 적용 버전과 장비 예산은 공개되지 않아 1.0 빌드 순위로 볼 수는 없다. GGG의 1.0 패치 노트 목표는 12월 7일 PST(한국시간 7일 오후 5시~8일 오후 4시 59분)이며 12월 12일 한국 출시와 별개다. 1.0에서는 플레이 중 패드와 키보드·마우스를 바꾸거나 일시정지 상태에서 능력치와 버프를 확인할 수 있지만, 혈법사 최종 수치는 아직 공개되지 않았다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "카카오게임즈가 12월 5일 오후 8시 한국시간에 Claude·ChatGPT·Gemini가 설계한 빌드를 비교한다. 적용 버전과 장비 예산은 공개되지 않아 1.0 빌드 순위로 볼 수는 없다. GGG의 1.0 패치 노트 목표는 12월 7일 PST(한국시간 7일 오후 5시~8일 오후 4시 59분)이며 12월 12일 한국 출시와 별개다. 1.0에서는 플레이 중 패드와 키보드·마우스를 바꾸거나 일시정지 상태에서 능력치와 버프를 확인할 수 있지만, 혈법사 최종 수치는 아직 공개되지 않았다.",
+      "checked": "2026-12-05",
+      "source": "카카오게임즈 빌드 대전 공지",
+      "url": "https://poe.kakaogames.com/forum/view-thread/4022156",
+      "sources": [
+        {
+          "label": "카카오게임즈 빌드 대전 공지",
+          "url": "https://poe.kakaogames.com/forum/view-thread/4022156",
+          "accessed": "2026-12-05",
+          "published": "2026-12-03"
+        },
+        {
+          "label": "공식 유튜브 생방송 탭",
+          "url": "https://www.youtube.com/@pathofexileKR/streams",
+          "accessed": "2026-12-05"
+        },
+        {
+          "label": "공식 치지직 채널",
+          "url": "https://chzzk.naver.com/07e9cfeafad2901be80bbc7bc42c7e52",
+          "accessed": "2026-12-05"
+        },
+        {
+          "label": "GGG 패치 노트 공개 목표",
+          "url": "https://www.reddit.com/r/PathOfExile2/comments/1yc3hh1/patch_notes_arriving_soon_7_december_pst/",
+          "accessed": "2026-12-05",
+          "published": "2026-12-03"
+        },
+        {
+          "label": "GGG 입력 전환과 일시정지 소개",
+          "url": "https://www.pathofexile.com/forum/view-thread/4022238",
+          "accessed": "2026-12-05",
+          "published": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "홀로라이브 드림즈 AGF 방송, 토·일 오후 2시",
+      "published": "2026-12-04",
+      "tags": [
+        "AGF",
+        "hololive",
+        "라이브",
+        "미니게임"
+      ],
+      "short_summary": "12월 5일 오후 2시에는 시로가네 노엘과 라플라스 다크니스가 세 팀이 각 세 명씩 겨루는 스플래시 볼을 보여준다. 6일 같은 시간에는 오토노세 카나데와 토도로키 하지메가 출연한다. 현장 방문이나 게임 설치 없이 공식 유튜브에서 볼 수 있고, 한국어 자막은 확인되지 않았다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "12월 5일 오후 2시에는 시로가네 노엘과 라플라스 다크니스가 세 팀이 각 세 명씩 겨루는 스플래시 볼을 보여준다. 6일 같은 시간에는 오토노세 카나데와 토도로키 하지메가 출연한다. 현장 방문이나 게임 설치 없이 공식 유튜브에서 볼 수 있고, 한국어 자막은 확인되지 않았다.",
+      "checked": "2026-12-05",
+      "source": "COVER 공식 출연 공지",
+      "url": "https://hololive.hololivepro.com/news/20261127-01-425/",
+      "sources": [
+        {
+          "label": "COVER 공식 출연 공지",
+          "url": "https://hololive.hololivepro.com/news/20261127-01-425/",
+          "accessed": "2026-12-05"
+        },
+        {
+          "label": "12월 5일 공식 방송",
+          "url": "https://www.youtube.com/watch?v=GilO1c1tVmM",
+          "accessed": "2026-12-05"
+        },
+        {
+          "label": "12월 6일 공식 방송",
+          "url": "https://www.youtube.com/watch?v=nFc3o2kbGpM",
+          "accessed": "2026-12-05"
+        },
+        {
+          "label": "홀로라이브 드림즈 공식 방송 목록",
+          "url": "https://www.youtube.com/@hololivedreams/streams",
+          "accessed": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "신더시티 12월 비공개 알파, 한국은 저녁 7시~새벽 1시",
+      "published": "2026-12-04",
+      "tags": [
+        "신더시티",
+        "엔씨",
+        "알파",
+        "Steam"
+      ],
+      "short_summary": "신더시티의 한국 기준 비공개 알파 편성은 12월 4·5·6일 매일 오후 7시부터 다음 날 오전 1시까지다. 공개 데모가 아니며 선정된 참가자만 Steam 테스트 권한 또는 발급 키로 접속한다. 개발사는 이전 테스트 의견을 반영해 오픈월드를 크게 넓히고 4인 던전을 추가했다고 밝혔다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "신더시티의 한국 기준 비공개 알파 편성은 12월 4·5·6일 매일 오후 7시부터 다음 날 오전 1시까지다. 공개 데모가 아니며 선정된 참가자만 Steam 테스트 권한 또는 발급 키로 접속한다. 개발사는 이전 테스트 의견을 반영해 오픈월드를 크게 넓히고 4인 던전을 추가했다고 밝혔다.",
+      "checked": "2026-12-05",
+      "source": "신더시티 공식 Steam 알파 공지",
+      "url": "https://steamcommunity.com/app/4651830/allnews",
+      "sources": [
+        {
+          "label": "신더시티 공식 Steam 알파 공지",
+          "url": "https://steamcommunity.com/app/4651830/allnews",
+          "accessed": "2026-12-05"
+        },
+        {
+          "label": "NC 알파 변경 발표",
+          "url": "https://www.gamespress.com/en-US/BIGFIRE-GAMES-CINDER-CITY-BRINGS-FEEDBACK-DRIVEN-IMPROVEMENTS-AND-NEW-",
+          "accessed": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "레이맨 레전드 리톨드 출시, 최대 4인 로컬 협동",
+      "published": "2026-12-03",
+      "tags": [
+        "Ubisoft",
+        "플랫포머",
+        "로컬 협동",
+        "Steam"
+      ],
+      "short_summary": "Steam에서 레이맨 레전드 리톨드 본편 판매가 시작됐다. 재구성한 본편 캠페인을 같은 화면에서 최대 네 명이 함께 플레이할 수 있고, 경쟁 미니게임 쿵풋에는 규칙 커스터마이즈가 추가됐다. 한국어로 보이는 것은 상점 설명이며 Steam 본편은 한국어 미지원으로 표기된다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "Steam에서 레이맨 레전드 리톨드 본편 판매가 시작됐다. 재구성한 본편 캠페인을 같은 화면에서 최대 네 명이 함께 플레이할 수 있고, 경쟁 미니게임 쿵풋에는 규칙 커스터마이즈가 추가됐다. 한국어로 보이는 것은 상점 설명이며 Steam 본편은 한국어 미지원으로 표기된다.",
+      "checked": "2026-12-05",
+      "source": "Ubisoft의 한국어 Steam 상품 설명",
+      "url": "https://store.steampowered.com/app/4084710/Rayman_Legends_Retold/?l=koreana",
+      "sources": [
+        {
+          "label": "Ubisoft의 한국어 Steam 상품 설명",
+          "url": "https://store.steampowered.com/app/4084710/Rayman_Legends_Retold/?l=koreana",
+          "accessed": "2026-12-05",
+          "published": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "DIFFERENCE HOUSE 1.1, 한국어와 첫 실행 언어 표시 수정",
+      "published": "2026-12-04",
+      "tags": [
+        "인디",
+        "현지화",
+        "Steam"
+      ],
+      "short_summary": "Makoda는 51개의 차이를 찾는 퍼즐 DIFFERENCE HOUSE의 1.1에서 설정 한국어를 추가하고, 첫 실행에서 언어를 골라도 스킬 표시가 따라오지 않던 문제를 수정했다. 기존 세이브는 이어지며 이전에 클리어한 세이브는 다음 실행 때 추가 업적이 반영된다고 안내했다. 상점 표와 패치 노트의 시점이 달라 게임 내 한글은 직접 실행해 검증하지 않았다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "Makoda는 51개의 차이를 찾는 퍼즐 DIFFERENCE HOUSE의 1.1에서 설정 한국어를 추가하고, 첫 실행에서 언어를 골라도 스킬 표시가 따라오지 않던 문제를 수정했다. 기존 세이브는 이어지며 이전에 클리어한 세이브는 다음 실행 때 추가 업적이 반영된다고 안내했다. 상점 표와 패치 노트의 시점이 달라 게임 내 한글은 직접 실행해 검증하지 않았다.",
+      "checked": "2026-12-05",
+      "source": "Makoda 1.1 노트 보관본",
+      "url": "https://steamdb.info/patchnotes/27139445/",
+      "sources": [
+        {
+          "label": "Makoda 1.1 노트 보관본",
+          "url": "https://steamdb.info/patchnotes/27139445/",
+          "accessed": "2026-12-05",
+          "published": "2026-12-04"
+        },
+        {
+          "label": "DIFFERENCE HOUSE Steam",
+          "url": "https://store.steampowered.com/app/5410740/",
+          "accessed": "2026-12-05"
+        }
+      ]
+    }
+  ],
+  "original_markdown": "# 2026-12-05 게임·AI 데일리 브리핑\n\n2026년 12월 5일 토요일 오전 5시 한국시간 기준. 그래픽 API가 바뀔 때 에디터의 에셋 임포트와 게임의 재실행을 각각 확인해야 하는 이유를 살폈다. PoE2와 홀로라이브의 오늘 방송, Dawn of War IV 도색 편집기, 새 VTuber 도구와 국내 게임 소식을 정리했다.\n\n## 1. Unity 6.6, DX11로 전환된 뒤 에셋 임포트가 실패하던 문제 수정\n\n게임 개발 · 2026-12-03 · 심층\n\n### 핵심 요약\n\nUnity 6000.6.12f1은 DX12를 지원하지 않는 그래픽 장치에서 에디터가 DX11로 전환된 뒤 모든 에셋 임포트가 실패할 수 있던 UUM-146876을 수정했다. 같은 날 나온 6000.3.30f1 LTS 노트에는 이 항목이 없어 그 버전의 수정 여부는 확인되지 않았다.\n\n### 쉽게 이해하기\n\n에디터 창이 떴다고 렌더러 전환이 끝난 것은 아니다. 메인 프로세스가 DX11에서 열렸더라도 파일을 읽고 변환하는 임포트 작업자가 제대로 초기화되지 않으면 새 텍스처나 프리팹 작업이 막힌다.\n\n### 작동 원리와 배경\n\n공식 이슈 제목은 DX12 지원이 충분하지 않을 때의 임포트 작업자 크래시를, 릴리스 노트는 자동 DX11 전환 뒤의 임포트 실패를 가리킨다. 작업자가 메인 프로세스의 렌더러 선택을 어떻게 상속하는지는 공개된 설명으로 확인되지 않았다.\n\n### 왜 중요한가\n\n그래픽 API 자동 전환 테스트는 앱이 열리는지만 보면 통과할 수 있다. 임포트·프리뷰·첫 렌더처럼 실제로 사용하는 후속 작업 하나까지 성공해야 전환이 제대로 검증된다.\n\n### 개발자 관점\n\n자동 전환이 발생하는 환경에서 요청 API와 실제 API를 로그로 남긴 뒤 텍스처와 프리팹을 각각 임포트해 결과와 작업자 오류를 확인한다. 명시적 -force-d3d11은 비교군으로 사용한다. 강제로 DX11을 실행해 성공해도 자동 전환 자체가 고쳐졌다는 증거는 아니다.\n\n### 출처\n\n- [Unity 6000.6.12f1 변경점](https://unity.com/releases/editor/whats-new/6000.6.12f1) (2026-12-03)\n- [Unity 이슈 트래커 UUM-146876](https://issuetracker.unity.com/api/v1.0/redirects/guid/UUM-146876)\n- [Unity 에디터 명령줄 인수](https://docs.unity.com/en-us/engine/6000.0/manual/unity-editor/command-line-arguments/editor)\n\n## 2. 인조이 0.12.1, DX11 선택 뒤 실행이 막히면 DX12로 시작\n\n게임 개발 · 2026-12-04 · 빠른 요약\n\n크래프톤은 DX11을 선택한 뒤 다음 실행이 막히는 경우 Steam 속성의 실행 옵션에 -d3d12를 넣으라고 안내했다. 이는 알려진 문제의 우회법이며 DX11 재실행 문제가 해결됐다는 뜻은 아니다. 패치는 중간 이상 UI 배율에서 무대 콘셉트가 선택되지 않는 문제 등을 수정했다. 비슷한 설정을 검증한다면 렌더러 선택을 저장하고 종료·재실행한 다음 실제 API를 기록하고 에셋 하나를 그려 보자.\n\n### 출처\n\n- [인조이 한국어 0.12.1 핫픽스](https://playinzoi.com/ko/news/11480) (2026-12-04)\n\n## 3. GodotCon Tokyo, 3D IK 애니메이션과 상용 포크 사례\n\n게임 개발 · 2026-12-04 · 빠른 요약\n\n12월 4일 GodotCon Tokyo 프로그램에는 발이나 손이 목표에 닿도록 관절을 계산하는 3D IK와 애니메이션 수학이 포함됐다. Gotcha Gotcha Games는 자사 제작 도구에 Godot를 선택하고 포크한 배경을 다뤘다. 공개 영상·슬라이드는 확인되지 않아 실제 구현이나 성능 결론은 아직 정리할 수 없다.\n\n### 출처\n\n- [GodotCon Tokyo 공식 프로그램](https://conference.godotengine.org/JP/2026/)\n- [Godot의 3D IK 소개](https://godotengine.org/article/inverse-kinematics-returns-to-godot-4-6/)\n\n## 4. veadotube 정식판, 2D 아바타에 노드로 표정과 소품 연결\n\n게임 개발 · 2026-12-04 · 빠른 요약\n\nveadotube 정식판이 12월 5일 자정 무렵 한국시간 기준 Steam과 itch.io에 공개됐다. 스프라이트에 효과나 동작을 노드로 연결하고, 마이크·웹캠·키보드·MIDI 등의 입력으로 아바타와 소품을 제어해 OBS로 보낼 수 있다. 기존 mini 아바타도 가져올 수 있고, 기본 PNG 아바타만 필요하면 금액을 직접 정하는 mini를 계속 받을 수 있다. 국내 Steam 원화 가격이나 실제 지연은 확인하지 않았다.\n\n### 출처\n\n- [개발자 정식 출시 공지](https://olmewe.itch.io/veadotube-mini/devlog/1829835/veadotube-the-full-version-is-available-now) (2026-12-04)\n- [Steam 정식판 기능 목록](https://store.steampowered.com/app/4544470/) (2026-12-04)\n\n## 5. Dawn of War IV 일반판 출시, 도색 중 유닛 자세 고정\n\n게임 전반 · 2026-12-04 · 빠른 요약\n\n뒤늦게 확인한 소식(12월 4일 오전 1시 한국시간 일반판 개방). Steam 본편은 한국어 UI·자막을 지원하고 확인한 일반판 가격은 67,700원이다. 출시 패치는 도색 중 유닛 애니메이션을 멈추는 기능을 추가했다. 무료 Painter 데모의 도색을 본편으로 이어가거나 코드로 공유할 수 있지만, 별도 데모에서도 자세 고정이나 한국어가 되는지는 확인하지 않았다.\n\n### 출처\n\n- [Dawn of War IV 한국 Steam](https://store.steampowered.com/app/2272360/?cc=kr&l=koreana)\n- [Deep Silver 출시 시각](https://www.deepsilver.com/games/dawn-of-war-iv/news/global-release-times) (2026-11-24)\n- [본편 첫날 패치](https://www.deepsilver.com/games/dawn-of-war-iv/news/day-1-patch)\n- [Painter 데모와 소개 영상](https://www.deepsilver.com/games/dawn-of-war-iv/news/painter-demo-available-now)\n\n## 6. PoE2 오늘 저녁 빌드 대전, 1.0 패치 노트는 12월 7일 PST 목표\n\n게임 전반 · 2026-12-03 · 빠른 요약\n\n카카오게임즈가 12월 5일 오후 8시 한국시간에 Claude·ChatGPT·Gemini가 설계한 빌드를 비교한다. 적용 버전과 장비 예산은 공개되지 않아 1.0 빌드 순위로 볼 수는 없다. GGG의 1.0 패치 노트 목표는 12월 7일 PST(한국시간 7일 오후 5시~8일 오후 4시 59분)이며 12월 12일 한국 출시와 별개다. 1.0에서는 플레이 중 패드와 키보드·마우스를 바꾸거나 일시정지 상태에서 능력치와 버프를 확인할 수 있지만, 혈법사 최종 수치는 아직 공개되지 않았다.\n\n### 출처\n\n- [카카오게임즈 빌드 대전 공지](https://poe.kakaogames.com/forum/view-thread/4022156) (2026-12-03)\n- [공식 유튜브 생방송 탭](https://www.youtube.com/@pathofexileKR/streams)\n- [공식 치지직 채널](https://chzzk.naver.com/07e9cfeafad2901be80bbc7bc42c7e52)\n- [GGG 패치 노트 공개 목표](https://www.reddit.com/r/PathOfExile2/comments/1yc3hh1/patch_notes_arriving_soon_7_december_pst/) (2026-12-03)\n- [GGG 입력 전환과 일시정지 소개](https://www.pathofexile.com/forum/view-thread/4022238) (2026-12-03)\n\n## 7. 홀로라이브 드림즈 AGF 방송, 토·일 오후 2시\n\n게임 전반 · 2026-12-04 · 빠른 요약\n\n12월 5일 오후 2시에는 시로가네 노엘과 라플라스 다크니스가 세 팀이 각 세 명씩 겨루는 스플래시 볼을 보여준다. 6일 같은 시간에는 오토노세 카나데와 토도로키 하지메가 출연한다. 현장 방문이나 게임 설치 없이 공식 유튜브에서 볼 수 있고, 한국어 자막은 확인되지 않았다.\n\n### 출처\n\n- [COVER 공식 출연 공지](https://hololive.hololivepro.com/news/20261127-01-425/)\n- [12월 5일 공식 방송](https://www.youtube.com/watch?v=GilO1c1tVmM)\n- [12월 6일 공식 방송](https://www.youtube.com/watch?v=nFc3o2kbGpM)\n- [홀로라이브 드림즈 공식 방송 목록](https://www.youtube.com/@hololivedreams/streams)\n\n## 8. 신더시티 12월 비공개 알파, 한국은 저녁 7시~새벽 1시\n\n게임 전반 · 2026-12-04 · 빠른 요약\n\n신더시티의 한국 기준 비공개 알파 편성은 12월 4·5·6일 매일 오후 7시부터 다음 날 오전 1시까지다. 공개 데모가 아니며 선정된 참가자만 Steam 테스트 권한 또는 발급 키로 접속한다. 개발사는 이전 테스트 의견을 반영해 오픈월드를 크게 넓히고 4인 던전을 추가했다고 밝혔다.\n\n### 출처\n\n- [신더시티 공식 Steam 알파 공지](https://steamcommunity.com/app/4651830/allnews)\n- [NC 알파 변경 발표](https://www.gamespress.com/en-US/BIGFIRE-GAMES-CINDER-CITY-BRINGS-FEEDBACK-DRIVEN-IMPROVEMENTS-AND-NEW-)\n\n## 9. 레이맨 레전드 리톨드 출시, 최대 4인 로컬 협동\n\n게임 전반 · 2026-12-03 · 빠른 요약\n\nSteam에서 레이맨 레전드 리톨드 본편 판매가 시작됐다. 재구성한 본편 캠페인을 같은 화면에서 최대 네 명이 함께 플레이할 수 있고, 경쟁 미니게임 쿵풋에는 규칙 커스터마이즈가 추가됐다. 한국어로 보이는 것은 상점 설명이며 Steam 본편은 한국어 미지원으로 표기된다.\n\n### 출처\n\n- [Ubisoft의 한국어 Steam 상품 설명](https://store.steampowered.com/app/4084710/Rayman_Legends_Retold/?l=koreana) (2026-12-03)\n\n## 10. DIFFERENCE HOUSE 1.1, 한국어와 첫 실행 언어 표시 수정\n\n게임 전반 · 2026-12-04 · 빠른 요약\n\nMakoda는 51개의 차이를 찾는 퍼즐 DIFFERENCE HOUSE의 1.1에서 설정 한국어를 추가하고, 첫 실행에서 언어를 골라도 스킬 표시가 따라오지 않던 문제를 수정했다. 기존 세이브는 이어지며 이전에 클리어한 세이브는 다음 실행 때 추가 업적이 반영된다고 안내했다. 상점 표와 패치 노트의 시점이 달라 게임 내 한글은 직접 실행해 검증하지 않았다.\n\n### 출처\n\n- [Makoda 1.1 노트 보관본](https://steamdb.info/patchnotes/27139445/) (2026-12-04)\n- [DIFFERENCE HOUSE Steam](https://store.steampowered.com/app/5410740/)\n"
+}
