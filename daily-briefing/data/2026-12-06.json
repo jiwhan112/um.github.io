@@ -1,0 +1,366 @@
+{
+  "date": "2026-12-06",
+  "title": "게임·AI 데일리 브리핑",
+  "intro": "2026년 12월 6일 일요일 오전 5시 한국시간 기준. Godot의 콘솔 이식 비용 변화와 Trail3D 끊김 수정, 32비트 클라이언트를 남긴 실제 엔진 교체 사례를 살폈다. 게임 쪽은 PC까지 확인된 PoE2의 두 계정 로컬 협동, 넥슨의 스팀 테스트와 한국어 인디 데모를 정리했다. 12월 4일 발표 중 직전 호에 싣지 못한 소식도 발표일을 붙여 담았다.",
+  "items": [
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "Godot, 콘솔 이식 기술 사용료 없애는 2027년 계획 발표",
+      "published": "2026-12-04",
+      "tags": [
+        "Godot",
+        "W4 Games",
+        "콘솔 포팅",
+        "라이선스"
+      ],
+      "short_summary": "Godot Foundation이 W4 Games의 콘솔 이식 기술을 넘겨받았다. 목표는 콘솔 제조사에서 승인받은 개발자에게 이식용 미들웨어를 별도 소프트웨어 라이선스 요금 없이 제공하는 것이다. 재단은 PS5와 Xbox Series X·S를 가까운 지원 대상으로, Nintendo Switch를 진행 중인 대상으로 설명했다.",
+      "easy_explainer": "PC나 모바일에서 Godot을 무료로 쓰는 것과 콘솔 빌드를 내는 것은 다른 문제다. 이 발표로 바뀌는 것은 승인받은 개발사가 Godot과 콘솔 SDK를 연결하는 소프트웨어에 내던 사용료다. 개발 등록과 기기 접근, 프로젝트를 실제로 고치는 작업은 여전히 따로 챙겨야 한다.",
+      "technical_context": "W4가 꼽은 기부 대상은 PS5, Xbox Series X·S, Switch, Switch 2의 소스 코드·도구·인프라다. Switch 2가 기부 목록에 있다는 사실이 배포 순서나 지원 날짜를 확정해 주지는 않는다. 재단의 목표는 2027년이고, 공개 신청 절차나 플랫폼별 C# 지원표는 아직 제시되지 않았다. W4 기존 계약은 유지되며, 더 이른 접근은 별도 전문 서비스 계약 경로가 남아 있다.",
+      "why_it_matters": "예산을 잡을 때 줄어들 수 있는 항목은 미들웨어 라이선스다. 개발용 기기, 외주 포팅, 플랫폼 심사와 QA까지 무료가 된다는 뜻은 아니다. PC 우선 프로젝트라면 지금 엔진을 바꾸기보다 타깃 콘솔의 실제 지원 범위를 기다리는 편이 낫다.",
+      "developer_view": "콘솔이 출시 조건이라면 엔진 버전과 GDScript/C# 지원 여부부터 확인하자. 그다음 작은 테스트 씬을 실제 기기에서 띄워 입력·저장·절전 복귀와 렌더링을 검증하면 엔진 선정 표에 추정이 아닌 근거를 넣을 수 있다. 재단 포트의 실제 기기 테스트는 아직 확인하지 못했다.",
+      "summary": "Godot Foundation이 W4 Games의 콘솔 이식 기술을 넘겨받았다. 목표는 콘솔 제조사에서 승인받은 개발자에게 이식용 미들웨어를 별도 소프트웨어 라이선스 요금 없이 제공하는 것이다. 재단은 PS5와 Xbox Series X·S를 가까운 지원 대상으로, Nintendo Switch를 진행 중인 대상으로 설명했다.",
+      "checked": "2026-12-06",
+      "source": "Godot Foundation 공식 발표",
+      "url": "https://godotengine.org/article/godot-foundation-receives-donation-of-console-porting-technology-from-w4-games/",
+      "sources": [
+        {
+          "label": "Godot Foundation 공식 발표",
+          "url": "https://godotengine.org/article/godot-foundation-receives-donation-of-console-porting-technology-from-w4-games/",
+          "accessed": "2026-12-06",
+          "published": "2026-12-04"
+        },
+        {
+          "label": "W4 Games 전환 FAQ",
+          "url": "https://www.w4games.com/consoles",
+          "accessed": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "Godot 4.8 RC 2, Trail3D 생성 때 재질 복제 경로를 분리",
+      "published": "2026-12-04",
+      "tags": [
+        "Godot",
+        "Trail3D",
+        "셰이더",
+        "프레임 타이밍"
+      ],
+      "short_summary": "4.8 RC 2는 실행 중 Trail3D를 인스턴스화할 때 끊김으로 이어질 수 있던 편집용 재질 자동 복제 경로를 에디터에서만 실행하도록 바꿨다. RC 1의 오래된 트레일 점이 사라질 때 잘못된 인덱스를 쓰던 문제와는 별개다.",
+      "easy_explainer": "칼 휘두르기 효과가 처음 나타나는 프레임에 편집 편의를 위한 재질 복제까지 일어나면, 효과 그리기와 관계없는 준비가 같은 프레임에 몰릴 수 있다. 이번 변경은 불필요한 준비 경로를 좁힌 것이지 셰이더 컴파일을 모두 없앤 것은 아니다.",
+      "technical_context": "수정은 Trail3D의 재질 모드 변경 함수에 들어갔다. 편집 가능한 셰이더를 제공하기 위한 깊은 복제는 도구용 빌드에서, 에디터 상태이며 노드가 트리에 들어 있고 재질이 비었을 때만 수행한다. 일반 재질 확보 경로는 남는다. 관련 리포트에는 트레일을 쓰지 않는 프로젝트에서 시작 시 트레일 셰이더가 컴파일된 사례도 있다.",
+      "why_it_matters": "처음 한 번 끊기는 문제와 점이 만료된 뒤 잘못 그리는 문제는 따로 재현해야 원인을 가를 수 있다. 별도로 RC 2는 프리뷰 PackedScene 메타데이터를 철회했으니, 그 기능에 의존한 포맷 5 씬은 프로젝트 복사본에서 호환성을 먼저 확인하는 편이 안전하다.",
+      "developer_view": "비교하려면 같은 PC·렌더러·씬으로 RC 1과 RC 2의 내보낸 빌드를 준비한다. 프로젝트별 초기 캐시 조건을 맞춘 뒤 첫 생성과 두 번째 생성 전후의 프레임 시간을 따로 기록하고, 트레일이 없는 씬의 시작 로그도 별도로 비교하자. 이 비교는 제안이며, 직접 엔진이나 GPU에서 측정한 값은 아니다.",
+      "summary": "4.8 RC 2는 실행 중 Trail3D를 인스턴스화할 때 끊김으로 이어질 수 있던 편집용 재질 자동 복제 경로를 에디터에서만 실행하도록 바꿨다. RC 1의 오래된 트레일 점이 사라질 때 잘못된 인덱스를 쓰던 문제와는 별개다.",
+      "checked": "2026-12-06",
+      "source": "Godot 4.8 RC 2 릴리스 노트",
+      "url": "https://godotengine.org/article/release-candidate-godot-4-8-rc-2/",
+      "sources": [
+        {
+          "label": "Godot 4.8 RC 2 릴리스 노트",
+          "url": "https://godotengine.org/article/release-candidate-godot-4-8-rc-2/",
+          "accessed": "2026-12-06",
+          "published": "2026-12-04"
+        },
+        {
+          "label": "Trail3D 수정 코드",
+          "url": "https://github.com/godotengine/godot/pull/125206/files",
+          "accessed": "2026-12-06",
+          "published": "2026-12-03"
+        },
+        {
+          "label": "트레일 미사용 프로젝트 리포트",
+          "url": "https://github.com/godotengine/godot/issues/125454",
+          "accessed": "2026-12-06"
+        },
+        {
+          "label": "PackedScene 호환성 변경",
+          "url": "https://github.com/godotengine/godot/pull/126014",
+          "accessed": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "Raining blocks, Godot으로 옮기고 32비트 구버전은 남겼다",
+      "published": "2026-12-04",
+      "tags": [
+        "Godot",
+        ".NET",
+        "Steam",
+        "32비트",
+        "배포"
+      ],
+      "short_summary": "무료 퍼즐 게임 Raining blocks가 1.5에서 LibGDX/Java에서 Godot/.NET으로 옮겼다. 제작사는 32비트 Windows에는 예전 클라이언트를 기본으로 두고, 다른 사용자가 구버전을 고를 수 있게 별도 베타 브랜치도 남겼다.",
+      "easy_explainer": "게임을 새 엔진으로 빌드하는 일과 설치된 모든 환경에 새 파일을 보내는 일은 다르다. 이 팀은 새 빌드를 일반 배포하면서 구형 환경이나 구버전이 필요한 경우에 접근할 통로를 분리했다.",
+      "technical_context": "Steam 공개 메타데이터에서 32비트 Windows용 depot 767594와 구 LibGDX 빌드 브랜치 old1_2를 확인할 수 있다. Godot은 Windows x86용 .NET 빌드도 제공하므로 이 선택이 엔진의 x86 불가를 뜻하지 않는다. Valve는 2026년 1월 1일부터 32비트 Windows의 Steam 클라이언트 지원을 중단했지만, 64비트 Windows에서 돌아가는 x86 게임은 별개다.",
+      "why_it_matters": "엔진 전환에서 구버전을 다시 설치할 수 있다는 사실만으로 데이터 롤백까지 보장되지는 않는다. 신버전이 저장 파일을 변환한다면 구버전이 읽을 수 있는지, 아니라면 저장만 복원할 수 있는지 따로 정해야 한다. 이 게임의 저장 호환성과 롤백 성공 여부는 검증하지 않았다.",
+      "developer_view": "릴리스 점검표는 세 가지부터 시작할 수 있다. 지원되는 64비트 Windows에서 기본 설치를 한 번, 별도 분기로 기존 프로필을 읽는 구버전 실행을 한 번, 데이터 롤백을 제공할 경우 복사본으로 신버전에서 구버전으로 돌아가는 시험을 한 번 한다. 실행 파일 아키텍처와 렌더러, 실제 읽은 저장 스키마 버전을 따로 기록하면 어느 층에서 문제가 생겼는지 좁히기 쉽다.",
+      "summary": "무료 퍼즐 게임 Raining blocks가 1.5에서 LibGDX/Java에서 Godot/.NET으로 옮겼다. 제작사는 32비트 Windows에는 예전 클라이언트를 기본으로 두고, 다른 사용자가 구버전을 고를 수 있게 별도 베타 브랜치도 남겼다.",
+      "checked": "2026-12-06",
+      "source": "제작사 1.5 공지",
+      "url": "https://steamcommunity.com/games/767590/announcements/detail/684146439115244654",
+      "sources": [
+        {
+          "label": "제작사 1.5 공지",
+          "url": "https://steamcommunity.com/games/767590/announcements/detail/684146439115244654",
+          "accessed": "2026-12-06",
+          "published": "2026-12-04"
+        },
+        {
+          "label": "Steam 빌드 공지 사본",
+          "url": "https://steamdb.info/patchnotes/27123336/",
+          "accessed": "2026-12-06",
+          "published": "2026-12-04"
+        },
+        {
+          "label": "Steam 브랜치·depot 메타데이터",
+          "url": "https://steamdb.info/app/767590/depots/",
+          "accessed": "2026-12-06"
+        },
+        {
+          "label": "Valve 32비트 Windows 지원 문서",
+          "url": "https://help.steampowered.com/en/faqs/view/49A1-B944-48B8-FF00",
+          "accessed": "2026-12-06"
+        },
+        {
+          "label": "Godot Windows 빌드 목록",
+          "url": "https://godotengine.org/download/windows/",
+          "accessed": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "brief",
+      "title": "IfSunSets, Steam 창작마당 모드를 12월 10일 테스트한다",
+      "published": "2026-12-04",
+      "tags": [
+        "IfSunSets",
+        "Steam Workshop",
+        "모딩",
+        "동기화"
+      ],
+      "short_summary": "국내 생존 게임 IfSunSets는 12월 4일자 개발 노트에서 12월 10일 테스트 브랜치에 Steam 창작마당 모드 지원을 열 계획이라고 밝혔다. 같은 월드에서 모두 맞춰야 하는 멀티플레이 모드, 싱글 전용, 자기 PC에만 적용하는 클라이언트 전용의 세 유형을 구분한다. 수리 자동화와 새 건축 메뉴는 개발 중인 별개 기능이어서 12월 10일 적용이 확정된 것은 아니다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "국내 생존 게임 IfSunSets는 12월 4일자 개발 노트에서 12월 10일 테스트 브랜치에 Steam 창작마당 모드 지원을 열 계획이라고 밝혔다. 같은 월드에서 모두 맞춰야 하는 멀티플레이 모드, 싱글 전용, 자기 PC에만 적용하는 클라이언트 전용의 세 유형을 구분한다. 수리 자동화와 새 건축 메뉴는 개발 중인 별개 기능이어서 12월 10일 적용이 확정된 것은 아니다.",
+      "checked": "2026-12-06",
+      "source": "IfSunSets 공식 개발 노트",
+      "url": "https://steamcommunity.com/app/2271930/announcements/?l=english",
+      "sources": [
+        {
+          "label": "IfSunSets 공식 개발 노트",
+          "url": "https://steamcommunity.com/app/2271930/announcements/?l=english",
+          "accessed": "2026-12-06",
+          "published": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "PoE2, PC에서도 두 계정으로 한 화면 협동 가능",
+      "published": "2026-12-05",
+      "tags": [
+        "PoE2",
+        "로컬 협동",
+        "PC",
+        "정식 출시"
+      ],
+      "short_summary": "PoE2 1.0의 로컬 협동에서는 같은 화면에서 두 사람이 각자 계정으로 로그인해 자기 캐릭터로 플레이할 수 있다. 처음 공지는 콘솔 중심이었지만, GGG는 12월 5일 오전 6시 14분 한국시간에 PC도 1.0 출시 시점부터 지원한다고 답했다. 한국 정식 출시일은 12월 12일이며, 카카오 계정 연결 절차와 입력 장치 조합은 별도 확인이 필요하다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "PoE2 1.0의 로컬 협동에서는 같은 화면에서 두 사람이 각자 계정으로 로그인해 자기 캐릭터로 플레이할 수 있다. 처음 공지는 콘솔 중심이었지만, GGG는 12월 5일 오전 6시 14분 한국시간에 PC도 1.0 출시 시점부터 지원한다고 답했다. 한국 정식 출시일은 12월 12일이며, 카카오 계정 연결 절차와 입력 장치 조합은 별도 확인이 필요하다.",
+      "checked": "2026-12-06",
+      "source": "GGG 공식 PC 지원 답변",
+      "url": "https://www.pathofexile.com/forum/view-post/26915042",
+      "sources": [
+        {
+          "label": "GGG 공식 PC 지원 답변",
+          "url": "https://www.pathofexile.com/forum/view-post/26915042",
+          "accessed": "2026-12-06",
+          "published": "2026-12-05"
+        },
+        {
+          "label": "GGG 공식 로컬 협동 영상",
+          "url": "https://www.youtube.com/watch?v=izk8UgMAtaQ",
+          "accessed": "2026-12-06",
+          "published": "2026-12-04"
+        },
+        {
+          "label": "카카오게임즈 한국 1.0 안내",
+          "url": "https://poe.kakaogames.com/forum/view-thread/4022142",
+          "accessed": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "넥슨 Embers of the Uncrowned, 스팀 테스트 11일 밤까지",
+      "published": "2026-12-04",
+      "tags": [
+        "넥슨",
+        "스팀",
+        "플레이테스트",
+        "한국어"
+      ],
+      "short_summary": "넥슨의 쿼터뷰 액션 MMORPG는 12월 11일 오후 11시 59분 한국시간까지 Steam 플레이테스트를 진행한다. 스팀 상점의 플레이테스트 참여 항목에서 신청할 수 있으며 신규 원거리 클래스 밤추적자를 포함해 네 클래스를 공개했다. 한국어 UI·자막이 확인되고 테스트 안내는 영어 음성을 명시한다. 본편 상점의 여유 저장공간 45GB는 실제 테스트 다운로드 용량이 아니다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "넥슨의 쿼터뷰 액션 MMORPG는 12월 11일 오후 11시 59분 한국시간까지 Steam 플레이테스트를 진행한다. 스팀 상점의 플레이테스트 참여 항목에서 신청할 수 있으며 신규 원거리 클래스 밤추적자를 포함해 네 클래스를 공개했다. 한국어 UI·자막이 확인되고 테스트 안내는 영어 음성을 명시한다. 본편 상점의 여유 저장공간 45GB는 실제 테스트 다운로드 용량이 아니다.",
+      "checked": "2026-12-06",
+      "source": "넥슨 플레이테스트 공지",
+      "url": "https://store.steampowered.com/news/app/3767660/view/714545101887507293",
+      "sources": [
+        {
+          "label": "넥슨 플레이테스트 공지",
+          "url": "https://store.steampowered.com/news/app/3767660/view/714545101887507293",
+          "accessed": "2026-12-06",
+          "published": "2026-12-04"
+        },
+        {
+          "label": "한국어 Steam 상점과 참가 버튼",
+          "url": "https://store.steampowered.com/app/3767660/Embers_of_the_Uncrowned/?l=koreana",
+          "accessed": "2026-12-06"
+        },
+        {
+          "label": "공식 전투 미리보기",
+          "url": "https://www.youtube.com/watch?v=WvNk4rJzF4w",
+          "accessed": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "기획 시뮬레이터, 상하이풍 픽셀 도시에서 신입 기획자 체험",
+      "published": "2026-12-04",
+      "tags": [
+        "인디",
+        "Steam",
+        "한국어",
+        "게임 기획",
+        "데모"
+      ],
+      "short_summary": "무료 Windows 데모는 상하이를 모티프로 한 가상 도시에서 면접을 거쳐 신입 기획자가 되는 과정에 초점을 둔다. 한국어 UI·자막을 표시하며 스팀에 공개된 시각은 한국시간 12월 4일 오전 10시 48분이다. 400MB는 여유 저장공간 표기이고, 제작·스튜디오 운영을 포함한 후반은 2027년 1분기 예정인 본편 소개와 구분해서 보면 된다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "무료 Windows 데모는 상하이를 모티프로 한 가상 도시에서 면접을 거쳐 신입 기획자가 되는 과정에 초점을 둔다. 한국어 UI·자막을 표시하며 스팀에 공개된 시각은 한국시간 12월 4일 오전 10시 48분이다. 400MB는 여유 저장공간 표기이고, 제작·스튜디오 운영을 포함한 후반은 2027년 1분기 예정인 본편 소개와 구분해서 보면 된다.",
+      "checked": "2026-12-06",
+      "source": "Steam 무료 데모",
+      "url": "https://store.steampowered.com/app/5573280/",
+      "sources": [
+        {
+          "label": "Steam 무료 데모",
+          "url": "https://store.steampowered.com/app/5573280/",
+          "accessed": "2026-12-06",
+          "published": "2026-12-04"
+        },
+        {
+          "label": "Steam 한국어 본편 소개",
+          "url": "https://store.steampowered.com/app/2967710/?l=koreana",
+          "accessed": "2026-12-06"
+        },
+        {
+          "label": "SteamDB 공개 시각",
+          "url": "https://steamdb.info/app/5573280/info/",
+          "accessed": "2026-12-06",
+          "published": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "마블 울버린 1.003, 회피해도 콤보가 끊기지 않는다",
+      "published": "2026-12-05",
+      "tags": [
+        "PS5",
+        "인섬니악",
+        "전투 시스템",
+        "패치"
+      ],
+      "short_summary": "인섬니악의 PS5 무료 12월 업데이트는 회피 시 콤보가 처음부터 다시 시작되지 않게 바꾸고, 성공한 저스트 회피의 애니메이션을 더 분명하게 보여준다. 악몽 시련 4개를 추가했으며 영구 사망 규칙은 새 게임+에서 The Death of Wolverine 난이도를 직접 선택하는 별도 모드다. 개발사 공식 발표가 올라온 12월 4일 오후 4시 19분 UTC는 한국시간 12월 5일 오전 1시 19분이다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "인섬니악의 PS5 무료 12월 업데이트는 회피 시 콤보가 처음부터 다시 시작되지 않게 바꾸고, 성공한 저스트 회피의 애니메이션을 더 분명하게 보여준다. 악몽 시련 4개를 추가했으며 영구 사망 규칙은 새 게임+에서 The Death of Wolverine 난이도를 직접 선택하는 별도 모드다. 개발사 공식 발표가 올라온 12월 4일 오후 4시 19분 UTC는 한국시간 12월 5일 오전 1시 19분이다.",
+      "checked": "2026-12-06",
+      "source": "PlayStation.Blog 개발사 소개",
+      "url": "https://blog.playstation.com/2026/12/04/marvels-wolverine-december-update-out-today-brings-expanded-combat-options-permadeath-mode-and-more/",
+      "sources": [
+        {
+          "label": "PlayStation.Blog 개발사 소개",
+          "url": "https://blog.playstation.com/2026/12/04/marvels-wolverine-december-update-out-today-brings-expanded-combat-options-permadeath-mode-and-more/",
+          "accessed": "2026-12-06",
+          "published": "2026-12-04"
+        },
+        {
+          "label": "Insomniac 1.003.000 공식 노트",
+          "url": "https://support.insomniac.games/hc/en-us/articles/58238977473811--NEW-Update-1-003-000",
+          "accessed": "2026-12-06",
+          "published": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "domain": "ai",
+      "category": "ai",
+      "depth": "brief",
+      "title": "Microsoft Sico-GUI, 화면 기반 Android 에이전트 가중치 공개",
+      "published": "2026-12-04",
+      "tags": [
+        "Microsoft",
+        "Android",
+        "GUI 에이전트",
+        "QA"
+      ],
+      "short_summary": "Microsoft가 Android 스크린샷과 이전 단계 요약을 보고 탭·스크롤 같은 행동을 선택하는 Sico-GUI의 0.8B·2B·4B·9B 가중치를 MIT로 공개했다. 모바일 게임 QA에 대입해 본다면 기존 ID 기반 자동 테스트의 대체재라기보다, 테스트 계정이 있는 에뮬레이터에서 튜토리얼 시작 버튼이나 옵션 메뉴를 처음 보는 사람이 찾을 수 있는지 탐색하는 도구에 가깝다. 공개 성능은 AndroidWorld 기준이며 실제 게임 UI나 5070 Ti에서의 실행 성능은 확인되지 않았다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "Microsoft가 Android 스크린샷과 이전 단계 요약을 보고 탭·스크롤 같은 행동을 선택하는 Sico-GUI의 0.8B·2B·4B·9B 가중치를 MIT로 공개했다. 모바일 게임 QA에 대입해 본다면 기존 ID 기반 자동 테스트의 대체재라기보다, 테스트 계정이 있는 에뮬레이터에서 튜토리얼 시작 버튼이나 옵션 메뉴를 처음 보는 사람이 찾을 수 있는지 탐색하는 도구에 가깝다. 공개 성능은 AndroidWorld 기준이며 실제 게임 UI나 5070 Ti에서의 실행 성능은 확인되지 않았다.",
+      "checked": "2026-12-06",
+      "source": "Microsoft Sico-GUI 9B 모델 카드",
+      "url": "https://huggingface.co/microsoft/Sico-GUI-9B",
+      "sources": [
+        {
+          "label": "Microsoft Sico-GUI 9B 모델 카드",
+          "url": "https://huggingface.co/microsoft/Sico-GUI-9B",
+          "accessed": "2026-12-06",
+          "published": "2026-12-04"
+        },
+        {
+          "label": "Microsoft Sico-GUI 0.8B 모델 카드",
+          "url": "https://huggingface.co/microsoft/Sico-GUI-0.8B",
+          "accessed": "2026-12-06",
+          "published": "2026-12-04"
+        }
+      ]
+    }
+  ],
+  "original_markdown": "# 2026-12-06 게임·AI 데일리 브리핑\n\n2026년 12월 6일 일요일 오전 5시 한국시간 기준. Godot의 콘솔 이식 비용 변화와 Trail3D 끊김 수정, 32비트 클라이언트를 남긴 실제 엔진 교체 사례를 살폈다. 게임 쪽은 PC까지 확인된 PoE2의 두 계정 로컬 협동, 넥슨의 스팀 테스트와 한국어 인디 데모를 정리했다. 12월 4일 발표 중 직전 호에 싣지 못한 소식도 발표일을 붙여 담았다.\n\n## 1. Godot, 콘솔 이식 기술 사용료 없애는 2027년 계획 발표\n\n게임 개발 · 2026-12-04 · 심층\n\n### 핵심 요약\n\nGodot Foundation이 W4 Games의 콘솔 이식 기술을 넘겨받았다. 목표는 콘솔 제조사에서 승인받은 개발자에게 이식용 미들웨어를 별도 소프트웨어 라이선스 요금 없이 제공하는 것이다. 재단은 PS5와 Xbox Series X·S를 가까운 지원 대상으로, Nintendo Switch를 진행 중인 대상으로 설명했다.\n\n### 쉽게 이해하기\n\nPC나 모바일에서 Godot을 무료로 쓰는 것과 콘솔 빌드를 내는 것은 다른 문제다. 이 발표로 바뀌는 것은 승인받은 개발사가 Godot과 콘솔 SDK를 연결하는 소프트웨어에 내던 사용료다. 개발 등록과 기기 접근, 프로젝트를 실제로 고치는 작업은 여전히 따로 챙겨야 한다.\n\n### 작동 원리와 배경\n\nW4가 꼽은 기부 대상은 PS5, Xbox Series X·S, Switch, Switch 2의 소스 코드·도구·인프라다. Switch 2가 기부 목록에 있다는 사실이 배포 순서나 지원 날짜를 확정해 주지는 않는다. 재단의 목표는 2027년이고, 공개 신청 절차나 플랫폼별 C# 지원표는 아직 제시되지 않았다. W4 기존 계약은 유지되며, 더 이른 접근은 별도 전문 서비스 계약 경로가 남아 있다.\n\n### 왜 중요한가\n\n예산을 잡을 때 줄어들 수 있는 항목은 미들웨어 라이선스다. 개발용 기기, 외주 포팅, 플랫폼 심사와 QA까지 무료가 된다는 뜻은 아니다. PC 우선 프로젝트라면 지금 엔진을 바꾸기보다 타깃 콘솔의 실제 지원 범위를 기다리는 편이 낫다.\n\n### 개발자 관점\n\n콘솔이 출시 조건이라면 엔진 버전과 GDScript/C# 지원 여부부터 확인하자. 그다음 작은 테스트 씬을 실제 기기에서 띄워 입력·저장·절전 복귀와 렌더링을 검증하면 엔진 선정 표에 추정이 아닌 근거를 넣을 수 있다. 재단 포트의 실제 기기 테스트는 아직 확인하지 못했다.\n\n### 출처\n\n- [Godot Foundation 공식 발표](https://godotengine.org/article/godot-foundation-receives-donation-of-console-porting-technology-from-w4-games/) (2026-12-04)\n- [W4 Games 전환 FAQ](https://www.w4games.com/consoles)\n\n## 2. Godot 4.8 RC 2, Trail3D 생성 때 재질 복제 경로를 분리\n\n게임 개발 · 2026-12-04 · 심층\n\n### 핵심 요약\n\n4.8 RC 2는 실행 중 Trail3D를 인스턴스화할 때 끊김으로 이어질 수 있던 편집용 재질 자동 복제 경로를 에디터에서만 실행하도록 바꿨다. RC 1의 오래된 트레일 점이 사라질 때 잘못된 인덱스를 쓰던 문제와는 별개다.\n\n### 쉽게 이해하기\n\n칼 휘두르기 효과가 처음 나타나는 프레임에 편집 편의를 위한 재질 복제까지 일어나면, 효과 그리기와 관계없는 준비가 같은 프레임에 몰릴 수 있다. 이번 변경은 불필요한 준비 경로를 좁힌 것이지 셰이더 컴파일을 모두 없앤 것은 아니다.\n\n### 작동 원리와 배경\n\n수정은 Trail3D의 재질 모드 변경 함수에 들어갔다. 편집 가능한 셰이더를 제공하기 위한 깊은 복제는 도구용 빌드에서, 에디터 상태이며 노드가 트리에 들어 있고 재질이 비었을 때만 수행한다. 일반 재질 확보 경로는 남는다. 관련 리포트에는 트레일을 쓰지 않는 프로젝트에서 시작 시 트레일 셰이더가 컴파일된 사례도 있다.\n\n### 왜 중요한가\n\n처음 한 번 끊기는 문제와 점이 만료된 뒤 잘못 그리는 문제는 따로 재현해야 원인을 가를 수 있다. 별도로 RC 2는 프리뷰 PackedScene 메타데이터를 철회했으니, 그 기능에 의존한 포맷 5 씬은 프로젝트 복사본에서 호환성을 먼저 확인하는 편이 안전하다.\n\n### 개발자 관점\n\n비교하려면 같은 PC·렌더러·씬으로 RC 1과 RC 2의 내보낸 빌드를 준비한다. 프로젝트별 초기 캐시 조건을 맞춘 뒤 첫 생성과 두 번째 생성 전후의 프레임 시간을 따로 기록하고, 트레일이 없는 씬의 시작 로그도 별도로 비교하자. 이 비교는 제안이며, 직접 엔진이나 GPU에서 측정한 값은 아니다.\n\n### 출처\n\n- [Godot 4.8 RC 2 릴리스 노트](https://godotengine.org/article/release-candidate-godot-4-8-rc-2/) (2026-12-04)\n- [Trail3D 수정 코드](https://github.com/godotengine/godot/pull/125206/files) (2026-12-03)\n- [트레일 미사용 프로젝트 리포트](https://github.com/godotengine/godot/issues/125454)\n- [PackedScene 호환성 변경](https://github.com/godotengine/godot/pull/126014)\n\n## 3. Raining blocks, Godot으로 옮기고 32비트 구버전은 남겼다\n\n게임 개발 · 2026-12-04 · 심층\n\n### 핵심 요약\n\n무료 퍼즐 게임 Raining blocks가 1.5에서 LibGDX/Java에서 Godot/.NET으로 옮겼다. 제작사는 32비트 Windows에는 예전 클라이언트를 기본으로 두고, 다른 사용자가 구버전을 고를 수 있게 별도 베타 브랜치도 남겼다.\n\n### 쉽게 이해하기\n\n게임을 새 엔진으로 빌드하는 일과 설치된 모든 환경에 새 파일을 보내는 일은 다르다. 이 팀은 새 빌드를 일반 배포하면서 구형 환경이나 구버전이 필요한 경우에 접근할 통로를 분리했다.\n\n### 작동 원리와 배경\n\nSteam 공개 메타데이터에서 32비트 Windows용 depot 767594와 구 LibGDX 빌드 브랜치 old1_2를 확인할 수 있다. Godot은 Windows x86용 .NET 빌드도 제공하므로 이 선택이 엔진의 x86 불가를 뜻하지 않는다. Valve는 2026년 1월 1일부터 32비트 Windows의 Steam 클라이언트 지원을 중단했지만, 64비트 Windows에서 돌아가는 x86 게임은 별개다.\n\n### 왜 중요한가\n\n엔진 전환에서 구버전을 다시 설치할 수 있다는 사실만으로 데이터 롤백까지 보장되지는 않는다. 신버전이 저장 파일을 변환한다면 구버전이 읽을 수 있는지, 아니라면 저장만 복원할 수 있는지 따로 정해야 한다. 이 게임의 저장 호환성과 롤백 성공 여부는 검증하지 않았다.\n\n### 개발자 관점\n\n릴리스 점검표는 세 가지부터 시작할 수 있다. 지원되는 64비트 Windows에서 기본 설치를 한 번, 별도 분기로 기존 프로필을 읽는 구버전 실행을 한 번, 데이터 롤백을 제공할 경우 복사본으로 신버전에서 구버전으로 돌아가는 시험을 한 번 한다. 실행 파일 아키텍처와 렌더러, 실제 읽은 저장 스키마 버전을 따로 기록하면 어느 층에서 문제가 생겼는지 좁히기 쉽다.\n\n### 출처\n\n- [제작사 1.5 공지](https://steamcommunity.com/games/767590/announcements/detail/684146439115244654) (2026-12-04)\n- [Steam 빌드 공지 사본](https://steamdb.info/patchnotes/27123336/) (2026-12-04)\n- [Steam 브랜치·depot 메타데이터](https://steamdb.info/app/767590/depots/)\n- [Valve 32비트 Windows 지원 문서](https://help.steampowered.com/en/faqs/view/49A1-B944-48B8-FF00)\n- [Godot Windows 빌드 목록](https://godotengine.org/download/windows/)\n\n## 4. IfSunSets, Steam 창작마당 모드를 12월 10일 테스트한다\n\n게임 개발 · 2026-12-04 · 빠른 요약\n\n국내 생존 게임 IfSunSets는 12월 4일자 개발 노트에서 12월 10일 테스트 브랜치에 Steam 창작마당 모드 지원을 열 계획이라고 밝혔다. 같은 월드에서 모두 맞춰야 하는 멀티플레이 모드, 싱글 전용, 자기 PC에만 적용하는 클라이언트 전용의 세 유형을 구분한다. 수리 자동화와 새 건축 메뉴는 개발 중인 별개 기능이어서 12월 10일 적용이 확정된 것은 아니다.\n\n### 출처\n\n- [IfSunSets 공식 개발 노트](https://steamcommunity.com/app/2271930/announcements/?l=english) (2026-12-04)\n\n## 5. PoE2, PC에서도 두 계정으로 한 화면 협동 가능\n\n게임 전반 · 2026-12-05 · 빠른 요약\n\nPoE2 1.0의 로컬 협동에서는 같은 화면에서 두 사람이 각자 계정으로 로그인해 자기 캐릭터로 플레이할 수 있다. 처음 공지는 콘솔 중심이었지만, GGG는 12월 5일 오전 6시 14분 한국시간에 PC도 1.0 출시 시점부터 지원한다고 답했다. 한국 정식 출시일은 12월 12일이며, 카카오 계정 연결 절차와 입력 장치 조합은 별도 확인이 필요하다.\n\n### 출처\n\n- [GGG 공식 PC 지원 답변](https://www.pathofexile.com/forum/view-post/26915042) (2026-12-05)\n- [GGG 공식 로컬 협동 영상](https://www.youtube.com/watch?v=izk8UgMAtaQ) (2026-12-04)\n- [카카오게임즈 한국 1.0 안내](https://poe.kakaogames.com/forum/view-thread/4022142)\n\n## 6. 넥슨 Embers of the Uncrowned, 스팀 테스트 11일 밤까지\n\n게임 전반 · 2026-12-04 · 빠른 요약\n\n넥슨의 쿼터뷰 액션 MMORPG는 12월 11일 오후 11시 59분 한국시간까지 Steam 플레이테스트를 진행한다. 스팀 상점의 플레이테스트 참여 항목에서 신청할 수 있으며 신규 원거리 클래스 밤추적자를 포함해 네 클래스를 공개했다. 한국어 UI·자막이 확인되고 테스트 안내는 영어 음성을 명시한다. 본편 상점의 여유 저장공간 45GB는 실제 테스트 다운로드 용량이 아니다.\n\n### 출처\n\n- [넥슨 플레이테스트 공지](https://store.steampowered.com/news/app/3767660/view/714545101887507293) (2026-12-04)\n- [한국어 Steam 상점과 참가 버튼](https://store.steampowered.com/app/3767660/Embers_of_the_Uncrowned/?l=koreana)\n- [공식 전투 미리보기](https://www.youtube.com/watch?v=WvNk4rJzF4w)\n\n## 7. 기획 시뮬레이터, 상하이풍 픽셀 도시에서 신입 기획자 체험\n\n게임 전반 · 2026-12-04 · 빠른 요약\n\n무료 Windows 데모는 상하이를 모티프로 한 가상 도시에서 면접을 거쳐 신입 기획자가 되는 과정에 초점을 둔다. 한국어 UI·자막을 표시하며 스팀에 공개된 시각은 한국시간 12월 4일 오전 10시 48분이다. 400MB는 여유 저장공간 표기이고, 제작·스튜디오 운영을 포함한 후반은 2027년 1분기 예정인 본편 소개와 구분해서 보면 된다.\n\n### 출처\n\n- [Steam 무료 데모](https://store.steampowered.com/app/5573280/) (2026-12-04)\n- [Steam 한국어 본편 소개](https://store.steampowered.com/app/2967710/?l=koreana)\n- [SteamDB 공개 시각](https://steamdb.info/app/5573280/info/) (2026-12-04)\n\n## 8. 마블 울버린 1.003, 회피해도 콤보가 끊기지 않는다\n\n게임 전반 · 2026-12-05 · 빠른 요약\n\n인섬니악의 PS5 무료 12월 업데이트는 회피 시 콤보가 처음부터 다시 시작되지 않게 바꾸고, 성공한 저스트 회피의 애니메이션을 더 분명하게 보여준다. 악몽 시련 4개를 추가했으며 영구 사망 규칙은 새 게임+에서 The Death of Wolverine 난이도를 직접 선택하는 별도 모드다. 개발사 공식 발표가 올라온 12월 4일 오후 4시 19분 UTC는 한국시간 12월 5일 오전 1시 19분이다.\n\n### 출처\n\n- [PlayStation.Blog 개발사 소개](https://blog.playstation.com/2026/12/04/marvels-wolverine-december-update-out-today-brings-expanded-combat-options-permadeath-mode-and-more/) (2026-12-04)\n- [Insomniac 1.003.000 공식 노트](https://support.insomniac.games/hc/en-us/articles/58238977473811--NEW-Update-1-003-000) (2026-12-04)\n\n## 9. Microsoft Sico-GUI, 화면 기반 Android 에이전트 가중치 공개\n\nAI · 2026-12-04 · 빠른 요약\n\nMicrosoft가 Android 스크린샷과 이전 단계 요약을 보고 탭·스크롤 같은 행동을 선택하는 Sico-GUI의 0.8B·2B·4B·9B 가중치를 MIT로 공개했다. 모바일 게임 QA에 대입해 본다면 기존 ID 기반 자동 테스트의 대체재라기보다, 테스트 계정이 있는 에뮬레이터에서 튜토리얼 시작 버튼이나 옵션 메뉴를 처음 보는 사람이 찾을 수 있는지 탐색하는 도구에 가깝다. 공개 성능은 AndroidWorld 기준이며 실제 게임 UI나 5070 Ti에서의 실행 성능은 확인되지 않았다.\n\n### 출처\n\n- [Microsoft Sico-GUI 9B 모델 카드](https://huggingface.co/microsoft/Sico-GUI-9B) (2026-12-04)\n- [Microsoft Sico-GUI 0.8B 모델 카드](https://huggingface.co/microsoft/Sico-GUI-0.8B) (2026-12-04)\n"
+}
