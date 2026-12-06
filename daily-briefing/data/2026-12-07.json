@@ -1,0 +1,267 @@
+{
+  "date": "2026-12-07",
+  "title": "게임·AI 데일리 브리핑",
+  "intro": "2026년 12월 7일 월요일 오전 5시 한국시간 기준. 캡처 앱이 제출한 프레임과 화면에 나온 프레임의 차이, MonoGame의 웹 빌드와 2D 경계, 저장 형식이 바뀌는 업데이트의 점검법을 정리했다. 게임 소식은 PoE2 맥 지원, 한국어 추리 게임 무료 배포, 온라인 숨바꼭질 데모, 페그오 국내 로드맵을 담았다.",
+  "items": [
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "Veyra 2.2.4, 제출한 60프레임과 실제 표시된 프레임을 구분한다",
+      "published": "2026-12-05",
+      "tags": [
+        "캡처보드",
+        "Veyra",
+        "DXGI",
+        "프레임 보간"
+      ],
+      "short_summary": "Veyra 2.2.4는 실시간 보간을 쓸 때 고정 주사율 화면에 프레임을 내보내는 간격을 조정하고, 화면 표시 통계에 Submitted FPS, True Scanout FPS, True Scanout 1% Low를 함께 추가했다. 2.2.3에서 다룬 캡처 진단에 실제 표시 쪽을 대조할 수 있는 지표가 생겼다.",
+      "easy_explainer": "앱이 초당 60장을 제출해도 화면에는 같은 장이 한 번 더 나오거나 새 장이 빠질 수 있다. 제출과 표시를 같은 화면에서 보면 앱 내부 카운터만 좋을 때 놓치던 끊김을 찾기 쉽다. 이 숫자로 PS5가 게임을 자체적으로 60fps로 그렸다고 판단할 수는 없다.",
+      "technical_context": "새 표시는 DXGI ScanoutMonitor가 관측한 표시 타이밍을 사용한다. 화면의 1% low는 연속 200ms 구간을 기준으로 계산하므로, 진단 리포트에서 보는 원시 단일 프레임 1% low와 같은 값이 아니다. 고정 주사율에서 59.94→60 또는 30→60 등 프레임 간격이 맞물리는 조건도 수정 대상이다.",
+      "why_it_matters": "릴리스의 개발자 측 60Hz 실측은 자체 조건에서 나온 수치다. GC553Pro와 RTX 5070 Ti 조합에서 같은 결과가 난다는 보장은 없으며, 입력 지연은 표시 FPS와 다른 지표다. 또 이 버전은 VFG 기본 경로를 DirectML+HLSL 성능 우선 방식으로 바꿨다. VFG 기본 경로 변경과 DLSS FG를 같은 설정으로 보면 안 된다.",
+      "developer_view": "재현을 시작한다면 현재 Input 줄의 해상도·FPS·포맷을 먼저 적고, 같은 장면과 화면 주사율에서 FG 방식과 배율을 고정한다. 그 상태에서 페이싱 설정의 전후를 비교하고 제출·표시·1% low를 함께 기록한다. 캡처 입력이 30fps인데 제출만 60으로 나온다면 우선 실제 표시 쪽이 따라오는지를 본다. 여기서는 릴리스 노트를 확인했으며 장비 실측은 하지 않았다.",
+      "summary": "Veyra 2.2.4는 실시간 보간을 쓸 때 고정 주사율 화면에 프레임을 내보내는 간격을 조정하고, 화면 표시 통계에 Submitted FPS, True Scanout FPS, True Scanout 1% Low를 함께 추가했다. 2.2.3에서 다룬 캡처 진단에 실제 표시 쪽을 대조할 수 있는 지표가 생겼다.",
+      "checked": "2026-12-07",
+      "source": "Veyra 2.2.4 공식 릴리스",
+      "url": "https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.4",
+      "sources": [
+        {
+          "label": "Veyra 2.2.4 공식 릴리스",
+          "url": "https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.4",
+          "accessed": "2026-12-07",
+          "published": "2026-12-05"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "MonoGame 3.8.7 프리뷰, WebGL2와 회전 사각형 경계 추가",
+      "published": "2026-12-05",
+      "tags": [
+        "MonoGame",
+        "WebGL2",
+        "C#",
+        "충돌 검사",
+        "AABB",
+        "OBB"
+      ],
+      "short_summary": "MonoGame 3.8.7-preview.1은 WebGL2를 대상으로 추가하고 부동소수점 좌표 기반 2D 경계 타입을 제공한다. 사각형의 방향까지 담는 OrientedBoundingBox2D와 월드 축에 맞춘 BoundingBox2D를 구분해서 쓸 수 있다.",
+      "easy_explainer": "회전한 캐릭터를 바깥에서 감싸는 사각형은 빨리 검색하기 좋지만 모서리에 빈 공간이 생긴다. 방향이 있는 경계는 그 빈 공간을 덜 포함해, 화면상으로는 비켜 갔는데 충돌 후보가 되는 경우를 걸러내기 좋다.",
+      "technical_context": "원점에 중심을 둔 한 변 2인 정사각형을 45도 돌리면, 축 정렬 외접 사각형의 x·y 범위는 각각 약 -1.414~1.414다. 점 (1.3, 1.3)은 이 범위 안이다. 하지만 점을 -45도 역회전하면 로컬 x가 약 1.84로 반폭 1을 넘으므로 회전 사각형 밖이다. 이는 수치 예제이며 MonoGame 실행 결과는 아니다.",
+      "why_it_matters": "2D 디버그 뷰라면 AABB를 후보 검색에, OBB를 회전한 영역 확인에 쓰고 색을 달리 그리는 것만으로 오탐 이유가 보인다. 이와 별개로 첫 WebGL2 경로는 프리뷰다. 구현 PR은 마우스 잠금·추가 마우스 버튼·컨트롤러 진동 등이 해당 경로에서 빠져 있다고 명시한다.",
+      "developer_view": "작은 검증 장면에 중앙·경계·바깥 점을 놓고 오브젝트를 돌려 어느 쪽 판정이 변하는지 확인하자. 브라우저에서 배포할 게임이라면 경계 판정뿐 아니라 실제 쓸 키보드·마우스·패드 입력도 따로 확인한다. 브라우저 빌드나 기기 테스트는 하지 않았다.",
+      "summary": "MonoGame 3.8.7-preview.1은 WebGL2를 대상으로 추가하고 부동소수점 좌표 기반 2D 경계 타입을 제공한다. 사각형의 방향까지 담는 OrientedBoundingBox2D와 월드 축에 맞춘 BoundingBox2D를 구분해서 쓸 수 있다.",
+      "checked": "2026-12-07",
+      "source": "MonoGame 프리뷰 공식 릴리스",
+      "url": "https://github.com/MonoGame/MonoGame/releases/tag/v3.8.7-preview.1",
+      "sources": [
+        {
+          "label": "MonoGame 프리뷰 공식 릴리스",
+          "url": "https://github.com/MonoGame/MonoGame/releases/tag/v3.8.7-preview.1",
+          "accessed": "2026-12-07",
+          "published": "2026-12-05"
+        },
+        {
+          "label": "2D 기본형·경계 구현 PR",
+          "url": "https://github.com/MonoGame/MonoGame/pull/9403",
+          "accessed": "2026-12-07"
+        },
+        {
+          "label": "WebGL2 대상 구현과 제한",
+          "url": "https://github.com/MonoGame/MonoGame/pull/9559",
+          "accessed": "2026-12-07"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "Dressmaker 12월 업데이트, 저장 형식 변경과 맥 저장 경로를 따로 보자",
+      "published": "2026-12-06",
+      "tags": [
+        "Dressmaker",
+        "Unity",
+        "Steam Cloud",
+        "저장 파일",
+        "업데이트"
+      ],
+      "short_summary": "Dressmaker가 시스루 원단과 재료·해금 항목을 이어받는 새 게임+를 포함한 12월 업데이트를 배포했다. 제작사는 저장 형식이 바뀌므로 특히 모드 사용자의 기존 저장 파일 백업을 안내했고, 업데이트 직후 새 패턴 해금에 문제가 있는 경우를 위한 핫픽스도 올렸다.",
+      "easy_explainer": "세이브가 사라져 보인다고 해서 파일이 지워졌다는 뜻은 아니다. 앞서 이 게임의 맥판에서는 스팀이 비어 있는 정식 저장 폴더를 만든 뒤 게임이 그곳을 우선 보면서, 기존 폴더의 파일이 메뉴에 나타나지 않는 일이 있었다.",
+      "technical_context": "제작사의 12월 1일 설명에 따르면 실제 파일은 Unity가 저장하던 예비 경로에 있었고, 스팀 클라우드 설정 변경으로 정식 폴더가 생겼다. 맥 클라우드는 별도로 비활성화됐고 자동 복구는 후속 작업으로 안내됐다. 이번 새 저장 형식과 과거의 경로 선택 문제, 패턴 핫픽스는 각각 다른 변경이다.",
+      "why_it_matters": "저장 포맷만 테스트하면 비어 있는 새 폴더가 예전 파일의 탐색을 막는 경우를 놓치기 쉽다. 반대로 탐색 경로만 맞아도 읽어 온 파일을 새 형식으로 옮기거나 다시 읽는 과정은 보장되지 않는다.",
+      "developer_view": "회귀 테스트에는 구형 파일만 있는 경우, 빈 새 폴더와 구형 파일이 둘 다 있는 경우, 새 폴더에도 진행 기록이 있는 경우를 나눠 넣는다. 원본은 복사해서 쓰고 선택 경로와 파일 형식 버전, 재실행 후 해금 상태를 각각 기록한다. 이 게임의 세이브 복원이나 마이그레이션은 직접 실행하지 않았다.",
+      "summary": "Dressmaker가 시스루 원단과 재료·해금 항목을 이어받는 새 게임+를 포함한 12월 업데이트를 배포했다. 제작사는 저장 형식이 바뀌므로 특히 모드 사용자의 기존 저장 파일 백업을 안내했고, 업데이트 직후 새 패턴 해금에 문제가 있는 경우를 위한 핫픽스도 올렸다.",
+      "checked": "2026-12-07",
+      "source": "제작사 공지: 핫픽스·백업·맥 저장 경로",
+      "url": "https://steamcommunity.com/app/4019220/announcements/",
+      "sources": [
+        {
+          "label": "제작사 공지: 핫픽스·백업·맥 저장 경로",
+          "url": "https://steamcommunity.com/app/4019220/announcements/",
+          "accessed": "2026-12-07"
+        },
+        {
+          "label": "12월 업데이트 공식 소개",
+          "url": "https://store.steampowered.com/news/app/4019220/view/710041502255941327",
+          "accessed": "2026-12-07",
+          "published": "2026-12-01"
+        },
+        {
+          "label": "Steam 공개 빌드 이력",
+          "url": "https://steamdb.info/app/4019220/depots/",
+          "accessed": "2026-12-07"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "PoE2, 정식 출시와 동시에 맥 클라이언트 제공",
+      "published": "2026-12-06",
+      "tags": [
+        "PoE2",
+        "macOS",
+        "Steam",
+        "정식 출시"
+      ],
+      "short_summary": "GGG는 PoE2 1.0에 맥용 단독 클라이언트와 Steam 버전을 함께 낸다고 발표했다. 최소 사양은 macOS Ventura 13.0 이상, Apple M1 Pro 또는 M2 이상, 메모리 8GB, 여유 저장공간 170GB다. 한국 정식 출시일은 12월 12일이며, 170GB는 다운로드 용량이 아니다. 카카오 전용 맥 배포 절차와 사전 다운로드 시각은 이 공지에서 확인되지 않았다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "GGG는 PoE2 1.0에 맥용 단독 클라이언트와 Steam 버전을 함께 낸다고 발표했다. 최소 사양은 macOS Ventura 13.0 이상, Apple M1 Pro 또는 M2 이상, 메모리 8GB, 여유 저장공간 170GB다. 한국 정식 출시일은 12월 12일이며, 170GB는 다운로드 용량이 아니다. 카카오 전용 맥 배포 절차와 사전 다운로드 시각은 이 공지에서 확인되지 않았다.",
+      "checked": "2026-12-07",
+      "source": "GGG 공식 맥 클라이언트 공지",
+      "url": "https://www.pathofexile.com/forum/view-thread/4022317",
+      "sources": [
+        {
+          "label": "GGG 공식 맥 클라이언트 공지",
+          "url": "https://www.pathofexile.com/forum/view-thread/4022317",
+          "accessed": "2026-12-07",
+          "published": "2026-12-05"
+        },
+        {
+          "label": "공식 맥 버전 영상",
+          "url": "https://www.youtube.com/watch?v=0fK8QAPmvBI",
+          "accessed": "2026-12-07",
+          "published": "2026-12-05"
+        },
+        {
+          "label": "카카오게임즈 한국 출시 안내",
+          "url": "https://poe.kakaogames.com/forum/view-thread/3999381",
+          "accessed": "2026-12-07"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "Strange Antiquities, 한국어 추리 퍼즐 본편을 에픽에서 무료로",
+      "published": "2026-12-04",
+      "tags": [
+        "Epic Games Store",
+        "추리",
+        "한국어",
+        "무료 배포"
+      ],
+      "short_summary": "유물의 모양을 직접 살피고 삽화가 있는 참고서와 대조해 정체를 알아내는 Windows 추리 퍼즐이다. 에픽 한국어 상품 페이지는 기본 게임 무료 수령과 한국어 텍스트를 표시한다. 기한은 12월 11일 오전 1시 한국시간이며, 신작 출시가 아니라 기간 한정 무료 배포다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "유물의 모양을 직접 살피고 삽화가 있는 참고서와 대조해 정체를 알아내는 Windows 추리 퍼즐이다. 에픽 한국어 상품 페이지는 기본 게임 무료 수령과 한국어 텍스트를 표시한다. 기한은 12월 11일 오전 1시 한국시간이며, 신작 출시가 아니라 기간 한정 무료 배포다.",
+      "checked": "2026-12-07",
+      "source": "에픽게임즈 스토어 무료 수령",
+      "url": "https://store.epicgames.com/ko/p/strange-antiquities-e37660",
+      "sources": [
+        {
+          "label": "에픽게임즈 스토어 무료 수령",
+          "url": "https://store.epicgames.com/ko/p/strange-antiquities-e37660",
+          "accessed": "2026-12-07"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "Mono Chameleon 무료 데모, 본편 플레이어 방에도 참가 가능",
+      "published": "2026-12-06",
+      "tags": [
+        "Steam",
+        "인디",
+        "온라인",
+        "데모"
+      ],
+      "short_summary": "배경에 몸을 숨기는 Mono Chameleon의 무료 데모가 12월 6일 공개됐다. 개발사에 따르면 맵 16개와 모드 5개를 열어 두고, 봇과 혼자 하거나 최대 10명까지 온라인으로 플레이할 수 있다. 데모 플레이 시간은 총 60분이고, 본편 플레이어가 만든 방에는 코드로 들어갈 수 있다. 데모 호스트의 시간이 끝나면 방이 닫히며, 한국어 상점에는 본편 한국어 미지원으로 표시된다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "배경에 몸을 숨기는 Mono Chameleon의 무료 데모가 12월 6일 공개됐다. 개발사에 따르면 맵 16개와 모드 5개를 열어 두고, 봇과 혼자 하거나 최대 10명까지 온라인으로 플레이할 수 있다. 데모 플레이 시간은 총 60분이고, 본편 플레이어가 만든 방에는 코드로 들어갈 수 있다. 데모 호스트의 시간이 끝나면 방이 닫히며, 한국어 상점에는 본편 한국어 미지원으로 표시된다.",
+      "checked": "2026-12-07",
+      "source": "Steam 본편 페이지의 데모",
+      "url": "https://store.steampowered.com/app/910550/MONO_CHAMELEON/",
+      "sources": [
+        {
+          "label": "Steam 본편 페이지의 데모",
+          "url": "https://store.steampowered.com/app/910550/MONO_CHAMELEON/",
+          "accessed": "2026-12-07"
+        },
+        {
+          "label": "제작사 데모 공지 사본",
+          "url": "https://steamdb.info/patchnotes/27104949/",
+          "accessed": "2026-12-07",
+          "published": "2026-12-06"
+        },
+        {
+          "label": "SteamDB 데모 공개 시각",
+          "url": "https://steamdb.info/app/5633280/",
+          "accessed": "2026-12-07",
+          "published": "2026-12-06"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "페이트/그랜드 오더 한국판, 2027년 6월 2부 종장 예고",
+      "published": "2026-12-05",
+      "tags": [
+        "넷마블",
+        "FGO",
+        "AGF",
+        "로드맵"
+      ],
+      "short_summary": "넷마블은 12월 5일 AGF 한국 서비스 9주년 방송에서 2027년 상반기 업데이트 계획을 공개했다. 핵심은 6월 2부 종장 예정으로, 방송은 한국판 월별 콘텐츠 방향도 함께 소개했다. 6월은 로드맵의 목표 월이며 세부 업데이트 시각은 추후 공지를 봐야 한다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "넷마블은 12월 5일 AGF 한국 서비스 9주년 방송에서 2027년 상반기 업데이트 계획을 공개했다. 핵심은 6월 2부 종장 예정으로, 방송은 한국판 월별 콘텐츠 방향도 함께 소개했다. 6월은 로드맵의 목표 월이며 세부 업데이트 시각은 추후 공지를 봐야 한다.",
+      "checked": "2026-12-07",
+      "source": "넷마블 9주년 공식 행사 안내",
+      "url": "https://ch.netmarble.com/Newsroom/PressRelease/Detail?bbs_code=1014&post_seq=7137",
+      "sources": [
+        {
+          "label": "넷마블 9주년 공식 행사 안내",
+          "url": "https://ch.netmarble.com/Newsroom/PressRelease/Detail?bbs_code=1014&post_seq=7137",
+          "accessed": "2026-12-07"
+        },
+        {
+          "label": "AGF 현장 로드맵 상세",
+          "url": "https://www.khgames.co.kr/news/articleView.html?idxno=311096",
+          "accessed": "2026-12-07",
+          "published": "2026-12-05"
+        }
+      ]
+    }
+  ],
+  "original_markdown": "# 2026-12-07 게임·AI 데일리 브리핑\n\n2026년 12월 7일 월요일 오전 5시 한국시간 기준. 캡처 앱이 제출한 프레임과 화면에 나온 프레임의 차이, MonoGame의 웹 빌드와 2D 경계, 저장 형식이 바뀌는 업데이트의 점검법을 정리했다. 게임 소식은 PoE2 맥 지원, 한국어 추리 게임 무료 배포, 온라인 숨바꼭질 데모, 페그오 국내 로드맵을 담았다.\n\n## 1. Veyra 2.2.4, 제출한 60프레임과 실제 표시된 프레임을 구분한다\n\n게임 개발 · 2026-12-05 · 심층\n\n### 핵심 요약\n\nVeyra 2.2.4는 실시간 보간을 쓸 때 고정 주사율 화면에 프레임을 내보내는 간격을 조정하고, 화면 표시 통계에 Submitted FPS, True Scanout FPS, True Scanout 1% Low를 함께 추가했다. 2.2.3에서 다룬 캡처 진단에 실제 표시 쪽을 대조할 수 있는 지표가 생겼다.\n\n### 쉽게 이해하기\n\n앱이 초당 60장을 제출해도 화면에는 같은 장이 한 번 더 나오거나 새 장이 빠질 수 있다. 제출과 표시를 같은 화면에서 보면 앱 내부 카운터만 좋을 때 놓치던 끊김을 찾기 쉽다. 이 숫자로 PS5가 게임을 자체적으로 60fps로 그렸다고 판단할 수는 없다.\n\n### 작동 원리와 배경\n\n새 표시는 DXGI ScanoutMonitor가 관측한 표시 타이밍을 사용한다. 화면의 1% low는 연속 200ms 구간을 기준으로 계산하므로, 진단 리포트에서 보는 원시 단일 프레임 1% low와 같은 값이 아니다. 고정 주사율에서 59.94→60 또는 30→60 등 프레임 간격이 맞물리는 조건도 수정 대상이다.\n\n### 왜 중요한가\n\n릴리스의 개발자 측 60Hz 실측은 자체 조건에서 나온 수치다. GC553Pro와 RTX 5070 Ti 조합에서 같은 결과가 난다는 보장은 없으며, 입력 지연은 표시 FPS와 다른 지표다. 또 이 버전은 VFG 기본 경로를 DirectML+HLSL 성능 우선 방식으로 바꿨다. VFG 기본 경로 변경과 DLSS FG를 같은 설정으로 보면 안 된다.\n\n### 개발자 관점\n\n재현을 시작한다면 현재 Input 줄의 해상도·FPS·포맷을 먼저 적고, 같은 장면과 화면 주사율에서 FG 방식과 배율을 고정한다. 그 상태에서 페이싱 설정의 전후를 비교하고 제출·표시·1% low를 함께 기록한다. 캡처 입력이 30fps인데 제출만 60으로 나온다면 우선 실제 표시 쪽이 따라오는지를 본다. 여기서는 릴리스 노트를 확인했으며 장비 실측은 하지 않았다.\n\n### 출처\n\n- [Veyra 2.2.4 공식 릴리스](https://github.com/Likely7/Veyra-NRVideo/releases/tag/v2.2.4) (2026-12-05)\n\n## 2. MonoGame 3.8.7 프리뷰, WebGL2와 회전 사각형 경계 추가\n\n게임 개발 · 2026-12-05 · 심층\n\n### 핵심 요약\n\nMonoGame 3.8.7-preview.1은 WebGL2를 대상으로 추가하고 부동소수점 좌표 기반 2D 경계 타입을 제공한다. 사각형의 방향까지 담는 OrientedBoundingBox2D와 월드 축에 맞춘 BoundingBox2D를 구분해서 쓸 수 있다.\n\n### 쉽게 이해하기\n\n회전한 캐릭터를 바깥에서 감싸는 사각형은 빨리 검색하기 좋지만 모서리에 빈 공간이 생긴다. 방향이 있는 경계는 그 빈 공간을 덜 포함해, 화면상으로는 비켜 갔는데 충돌 후보가 되는 경우를 걸러내기 좋다.\n\n### 작동 원리와 배경\n\n원점에 중심을 둔 한 변 2인 정사각형을 45도 돌리면, 축 정렬 외접 사각형의 x·y 범위는 각각 약 -1.414~1.414다. 점 (1.3, 1.3)은 이 범위 안이다. 하지만 점을 -45도 역회전하면 로컬 x가 약 1.84로 반폭 1을 넘으므로 회전 사각형 밖이다. 이는 수치 예제이며 MonoGame 실행 결과는 아니다.\n\n### 왜 중요한가\n\n2D 디버그 뷰라면 AABB를 후보 검색에, OBB를 회전한 영역 확인에 쓰고 색을 달리 그리는 것만으로 오탐 이유가 보인다. 이와 별개로 첫 WebGL2 경로는 프리뷰다. 구현 PR은 마우스 잠금·추가 마우스 버튼·컨트롤러 진동 등이 해당 경로에서 빠져 있다고 명시한다.\n\n### 개발자 관점\n\n작은 검증 장면에 중앙·경계·바깥 점을 놓고 오브젝트를 돌려 어느 쪽 판정이 변하는지 확인하자. 브라우저에서 배포할 게임이라면 경계 판정뿐 아니라 실제 쓸 키보드·마우스·패드 입력도 따로 확인한다. 브라우저 빌드나 기기 테스트는 하지 않았다.\n\n### 출처\n\n- [MonoGame 프리뷰 공식 릴리스](https://github.com/MonoGame/MonoGame/releases/tag/v3.8.7-preview.1) (2026-12-05)\n- [2D 기본형·경계 구현 PR](https://github.com/MonoGame/MonoGame/pull/9403)\n- [WebGL2 대상 구현과 제한](https://github.com/MonoGame/MonoGame/pull/9559)\n\n## 3. Dressmaker 12월 업데이트, 저장 형식 변경과 맥 저장 경로를 따로 보자\n\n게임 개발 · 2026-12-06 · 심층\n\n### 핵심 요약\n\nDressmaker가 시스루 원단과 재료·해금 항목을 이어받는 새 게임+를 포함한 12월 업데이트를 배포했다. 제작사는 저장 형식이 바뀌므로 특히 모드 사용자의 기존 저장 파일 백업을 안내했고, 업데이트 직후 새 패턴 해금에 문제가 있는 경우를 위한 핫픽스도 올렸다.\n\n### 쉽게 이해하기\n\n세이브가 사라져 보인다고 해서 파일이 지워졌다는 뜻은 아니다. 앞서 이 게임의 맥판에서는 스팀이 비어 있는 정식 저장 폴더를 만든 뒤 게임이 그곳을 우선 보면서, 기존 폴더의 파일이 메뉴에 나타나지 않는 일이 있었다.\n\n### 작동 원리와 배경\n\n제작사의 12월 1일 설명에 따르면 실제 파일은 Unity가 저장하던 예비 경로에 있었고, 스팀 클라우드 설정 변경으로 정식 폴더가 생겼다. 맥 클라우드는 별도로 비활성화됐고 자동 복구는 후속 작업으로 안내됐다. 이번 새 저장 형식과 과거의 경로 선택 문제, 패턴 핫픽스는 각각 다른 변경이다.\n\n### 왜 중요한가\n\n저장 포맷만 테스트하면 비어 있는 새 폴더가 예전 파일의 탐색을 막는 경우를 놓치기 쉽다. 반대로 탐색 경로만 맞아도 읽어 온 파일을 새 형식으로 옮기거나 다시 읽는 과정은 보장되지 않는다.\n\n### 개발자 관점\n\n회귀 테스트에는 구형 파일만 있는 경우, 빈 새 폴더와 구형 파일이 둘 다 있는 경우, 새 폴더에도 진행 기록이 있는 경우를 나눠 넣는다. 원본은 복사해서 쓰고 선택 경로와 파일 형식 버전, 재실행 후 해금 상태를 각각 기록한다. 이 게임의 세이브 복원이나 마이그레이션은 직접 실행하지 않았다.\n\n### 출처\n\n- [제작사 공지: 핫픽스·백업·맥 저장 경로](https://steamcommunity.com/app/4019220/announcements/)\n- [12월 업데이트 공식 소개](https://store.steampowered.com/news/app/4019220/view/710041502255941327) (2026-12-01)\n- [Steam 공개 빌드 이력](https://steamdb.info/app/4019220/depots/)\n\n## 4. PoE2, 정식 출시와 동시에 맥 클라이언트 제공\n\n게임 전반 · 2026-12-06 · 빠른 요약\n\nGGG는 PoE2 1.0에 맥용 단독 클라이언트와 Steam 버전을 함께 낸다고 발표했다. 최소 사양은 macOS Ventura 13.0 이상, Apple M1 Pro 또는 M2 이상, 메모리 8GB, 여유 저장공간 170GB다. 한국 정식 출시일은 12월 12일이며, 170GB는 다운로드 용량이 아니다. 카카오 전용 맥 배포 절차와 사전 다운로드 시각은 이 공지에서 확인되지 않았다.\n\n### 출처\n\n- [GGG 공식 맥 클라이언트 공지](https://www.pathofexile.com/forum/view-thread/4022317) (2026-12-05)\n- [공식 맥 버전 영상](https://www.youtube.com/watch?v=0fK8QAPmvBI) (2026-12-05)\n- [카카오게임즈 한국 출시 안내](https://poe.kakaogames.com/forum/view-thread/3999381)\n\n## 5. Strange Antiquities, 한국어 추리 퍼즐 본편을 에픽에서 무료로\n\n게임 전반 · 2026-12-04 · 빠른 요약\n\n유물의 모양을 직접 살피고 삽화가 있는 참고서와 대조해 정체를 알아내는 Windows 추리 퍼즐이다. 에픽 한국어 상품 페이지는 기본 게임 무료 수령과 한국어 텍스트를 표시한다. 기한은 12월 11일 오전 1시 한국시간이며, 신작 출시가 아니라 기간 한정 무료 배포다.\n\n### 출처\n\n- [에픽게임즈 스토어 무료 수령](https://store.epicgames.com/ko/p/strange-antiquities-e37660)\n\n## 6. Mono Chameleon 무료 데모, 본편 플레이어 방에도 참가 가능\n\n게임 전반 · 2026-12-06 · 빠른 요약\n\n배경에 몸을 숨기는 Mono Chameleon의 무료 데모가 12월 6일 공개됐다. 개발사에 따르면 맵 16개와 모드 5개를 열어 두고, 봇과 혼자 하거나 최대 10명까지 온라인으로 플레이할 수 있다. 데모 플레이 시간은 총 60분이고, 본편 플레이어가 만든 방에는 코드로 들어갈 수 있다. 데모 호스트의 시간이 끝나면 방이 닫히며, 한국어 상점에는 본편 한국어 미지원으로 표시된다.\n\n### 출처\n\n- [Steam 본편 페이지의 데모](https://store.steampowered.com/app/910550/MONO_CHAMELEON/)\n- [제작사 데모 공지 사본](https://steamdb.info/patchnotes/27104949/) (2026-12-06)\n- [SteamDB 데모 공개 시각](https://steamdb.info/app/5633280/) (2026-12-06)\n\n## 7. 페이트/그랜드 오더 한국판, 2027년 6월 2부 종장 예고\n\n게임 전반 · 2026-12-05 · 빠른 요약\n\n넷마블은 12월 5일 AGF 한국 서비스 9주년 방송에서 2027년 상반기 업데이트 계획을 공개했다. 핵심은 6월 2부 종장 예정으로, 방송은 한국판 월별 콘텐츠 방향도 함께 소개했다. 6월은 로드맵의 목표 월이며 세부 업데이트 시각은 추후 공지를 봐야 한다.\n\n### 출처\n\n- [넷마블 9주년 공식 행사 안내](https://ch.netmarble.com/Newsroom/PressRelease/Detail?bbs_code=1014&post_seq=7137)\n- [AGF 현장 로드맵 상세](https://www.khgames.co.kr/news/articleView.html?idxno=311096) (2026-12-05)\n"
+}
