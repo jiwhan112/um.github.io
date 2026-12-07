@@ -1,0 +1,280 @@
+{
+  "date": "2026-12-08",
+  "title": "게임·AI 데일리 브리핑",
+  "intro": "2026년 12월 8일 화요일 오전 5시 한국시간 기준. Unity 2D 스프라이트의 GPU 전송량과 Unity·Godot 노멀 맵 이식 요령, 단어를 공격으로 바꾸는 데모를 골랐다. 게임 쪽은 PoE2 정식 서버 시각과 다운로드 차이, 스위치 2의 코랄 아일랜드, 한국어 청소 탐험 신작을 담았다. AI는 Vidu S3 공개 범위와 한국에서 확인해야 할 모델 사용 조건만 정리했다.",
+  "items": [
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "Unity 6 위의 Flint: 스프라이트 네 꼭짓점을 GPU에서 만든다",
+      "published": "2026-12-07",
+      "tags": [
+        "Unity",
+        "2D",
+        "렌더링",
+        "성능"
+      ],
+      "short_summary": "공개된 MIT 프로젝트 Flint는 스프라이트마다 GameObject를 두지 않고, 스프라이트당 24바이트의 인스턴스 데이터를 GPU에 보낸다. 개발자 측 Apple M2 Pro 실험에서는 화면에 모두 보이는 이동 스프라이트 100만 개에서 Flint 5.82ms, 직접 만든 Unity Burst Job+Mesh 23.2ms, Godot C# MultiMesh 7.49ms였다.",
+      "easy_explainer": "스프라이트 100만 장의 꼭짓점을 CPU가 매번 만들어 보내는 대신, 위치와 모양처럼 꼭 필요한 정보만 보내고 GPU가 네 모서리를 복원한다. 같은 그림을 그리더라도 CPU가 준비하는 데이터의 양이 달라진다.",
+      "technical_context": "구현은 스프라이트를 일반 데이터로 저장하고 Burst Job에서 가시성 및 그리기 순서를 처리한다. 예제의 단일 그리기 호출 경로는 메시 경로의 96바이트 대신 24바이트를 전송하지만, 웹·커스텀 셰이더·일부 마스킹 등의 대체 메시 경로에는 같은 최적화가 적용되지 않는다. 수치는 macOS Mono 플레이어 3회 중앙값이고 Windows나 Android 측정 결과는 아니다.",
+      "why_it_matters": "10,000개에서 Flint와 직접 만든 Unity Job+Mesh는 모두 0.20ms였다. 작은 화면에서는 차이가 없을 수 있고, 아틀라스 분할이나 투명 정렬이 추가되면 실제 게임 결과는 달라진다. 여기서 배울 건 엔진 순위가 아니라 데이터 배치와 전송량을 먼저 줄이는 방법이다.",
+      "developer_view": "Unity에서 같은 카메라, 아틀라스, 가시율과 정렬 규칙으로 일반 SpriteRenderer·인스턴싱 경로를 비교하자. 프레임 평균 하나보다 메인 스레드·렌더 스레드·GPU 시간과 P95를 나눠 보면 바꿀 부분이 드러난다. 이 글은 공개 데이터 해설이며 Windows/RTX 5070 Ti로 재실행한 결과는 아니다.",
+      "summary": "공개된 MIT 프로젝트 Flint는 스프라이트마다 GameObject를 두지 않고, 스프라이트당 24바이트의 인스턴스 데이터를 GPU에 보낸다. 개발자 측 Apple M2 Pro 실험에서는 화면에 모두 보이는 이동 스프라이트 100만 개에서 Flint 5.82ms, 직접 만든 Unity Burst Job+Mesh 23.2ms, Godot C# MultiMesh 7.49ms였다.",
+      "checked": "2026-12-08",
+      "source": "Flint 저장소와 벤치마크 원자료",
+      "url": "https://github.com/bilgehandk/FlintEngine#performance",
+      "sources": [
+        {
+          "label": "Flint 저장소와 벤치마크 원자료",
+          "url": "https://github.com/bilgehandk/FlintEngine#performance",
+          "accessed": "2026-12-08",
+          "published": "2026-12-06"
+        },
+        {
+          "label": "개발자 설명 (UTC 12월 6일, KST 12월 7일)",
+          "url": "https://dev.to/bilgehandk/i-built-a-game-engine-inside-unity-that-is-4x-faster-than-a-hand-written-job-mesh-2gjh",
+          "accessed": "2026-12-08",
+          "published": "2026-12-07"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "Unity·Godot 에셋 이식: 노멀 맵의 녹색만 뒤집어야 할 때",
+      "published": "2026-12-07",
+      "tags": [
+        "Unity",
+        "Godot",
+        "텍스처",
+        "렌더링"
+      ],
+      "short_summary": "새 제작 글은 노멀 맵의 Y축 규약 차이 때문에 돌출이 움푹 들어가 보일 수 있다고 짚는다. Godot의 Normal Map Invert Y와 Unity의 Flip Green Channel 옵션으로 원본 이미지를 바꾸지 않고 가져오기 단계에서 보정할 수 있다.",
+      "easy_explainer": "노멀 맵의 RGB는 칠한 색이 아니라 표면 방향을 담은 숫자다. 이 중 녹색은 텍스처의 위아래 방향에 해당하므로 규약만 다르면 녹색을 한 번 반전하면 된다. 이미지 자체를 위아래로 뒤집는 것과는 다르다.",
+      "technical_context": "8비트 데이터에서 변환은 G를 255-G로, 16비트 데이터에서는 65535-G로 바꾼다. 중간에 압축, 색 공간 변환, 리샘플링이 없다면 두 번 반전했을 때 원래 수치가 정확히 돌아온다. 정수 전체 범위는 따로 확인했지만 Unity·Godot에서 실제 텍스처를 불러오는 테스트는 하지 않았다.",
+      "why_it_matters": "GPU가 DirectX를 쓴다는 이유만으로 전체 에셋에 반전을 적용하면 이미 맞는 텍스처까지 망가질 수 있다. 내보내기 설정에서 한 번, 엔진에서 또 한 번 뒤집는 것도 피하자. Godot은 Y+ 노멀 맵을 기대한다고 명시한다.",
+      "developer_view": "원본 PNG를 남기고 에셋마다 Y+ 또는 Y- 규약을 기록하자. 비대칭 요철이 있는 평면에 조명을 위아래로 옮기며 비교하면, Y 부호가 뒤집힌 것인지 압축으로 디테일이 무너진 것인지 구분하기 쉽다.",
+      "summary": "새 제작 글은 노멀 맵의 Y축 규약 차이 때문에 돌출이 움푹 들어가 보일 수 있다고 짚는다. Godot의 Normal Map Invert Y와 Unity의 Flip Green Channel 옵션으로 원본 이미지를 바꾸지 않고 가져오기 단계에서 보정할 수 있다.",
+      "checked": "2026-12-08",
+      "source": "작성자 가이드 (UTC 12월 6일, KST 12월 7일)",
+      "url": "https://dev.to/toolipedia/does-flipping-the-green-channel-of-a-normal-map-lose-quality-and-how-to-flip-it-safely-3055",
+      "sources": [
+        {
+          "label": "작성자 가이드 (UTC 12월 6일, KST 12월 7일)",
+          "url": "https://dev.to/toolipedia/does-flipping-the-green-channel-of-a-normal-map-lose-quality-and-how-to-flip-it-safely-3055",
+          "accessed": "2026-12-08",
+          "published": "2026-12-07"
+        },
+        {
+          "label": "Godot 텍스처 임포터 공식 문서",
+          "url": "https://docs.godotengine.org/en/stable/classes/class_resourceimportertexture.html#class-resourceimportertexture-property-process-normal-map-invert-y",
+          "accessed": "2026-12-08"
+        },
+        {
+          "label": "Unity 녹색 채널 반전 API",
+          "url": "https://docs.unity3d.com/cn/current/ScriptReference/TextureImporterSettings-flipGreenChannel.html",
+          "accessed": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "brief",
+      "title": "Kanji Unsealed: 단어 하나가 여러 적을 맞히는 전투",
+      "published": "2026-12-07",
+      "tags": [
+        "게임 기획",
+        "전투",
+        "데모",
+        "타이핑"
+      ],
+      "short_summary": "Yoizuki의 무료 Windows·macOS 데모에 프롤로그와 첫 두 시련이 들어 있다. 적이 들고 있는 글자를 포함한 실제 단어를 입력하면 공격이 되고, 같은 단어로 여러 적을 맞히거나 제한 시간 안에 적의 주문을 받아칠 수 있다. 한 입력에서 여러 합체 피해가 합산되는 2048 Tactics처럼, 어떤 적이 맞는지 결과가 읽히는지 살펴볼 만하다. 한글 두벌식은 전투 입력 모드이며 한국어 UI·자막 지원 표시는 없다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "Yoizuki의 무료 Windows·macOS 데모에 프롤로그와 첫 두 시련이 들어 있다. 적이 들고 있는 글자를 포함한 실제 단어를 입력하면 공격이 되고, 같은 단어로 여러 적을 맞히거나 제한 시간 안에 적의 주문을 받아칠 수 있다. 한 입력에서 여러 합체 피해가 합산되는 2048 Tactics처럼, 어떤 적이 맞는지 결과가 읽히는지 살펴볼 만하다. 한글 두벌식은 전투 입력 모드이며 한국어 UI·자막 지원 표시는 없다.",
+      "checked": "2026-12-08",
+      "source": "개발사 Steam 페이지",
+      "url": "https://store.steampowered.com/app/5479420",
+      "sources": [
+        {
+          "label": "개발사 Steam 페이지",
+          "url": "https://store.steampowered.com/app/5479420",
+          "accessed": "2026-12-08",
+          "published": "2026-12-07"
+        },
+        {
+          "label": "무료 데모 출시 메타데이터",
+          "url": "https://steamdb.info/app/5584460/",
+          "accessed": "2026-12-08",
+          "published": "2026-12-07"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "PoE2 1.0 글로벌 12월 12일 04시, 신규 다운로드는 플랫폼별로 다르다",
+      "published": "2026-12-07",
+      "tags": [
+        "PoE2",
+        "출시",
+        "사전 다운로드"
+      ],
+      "short_summary": "GGG 공식 FAQ 기준 글로벌 서버는 한국시간 12월 11일 금요일 16시에 닫히고, 12일 토요일 04시에 1.0 무료 플레이를 연다. 기존 플레이어는 점검 중 업데이트할 수 있지만, 신규 플레이어는 GGG 독립형 PC 클라이언트만 점검 시작부터 받을 수 있고 Steam·콘솔 등 다른 플랫폼은 출시부터 다운로드할 수 있다. 카카오가 안내한 국내 출시일은 12일이며 카카오 런처의 별도 사전 다운로드 시각과 블러드 메이지 세부 수치는 공식 확인 전이다. 꾸미기 보상 사전등록은 카카오 안내 기준 11일까지이며, 얼리 액세스 이용자도 확인 메일 버튼을 눌러야 완료된다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "GGG 공식 FAQ 기준 글로벌 서버는 한국시간 12월 11일 금요일 16시에 닫히고, 12일 토요일 04시에 1.0 무료 플레이를 연다. 기존 플레이어는 점검 중 업데이트할 수 있지만, 신규 플레이어는 GGG 독립형 PC 클라이언트만 점검 시작부터 받을 수 있고 Steam·콘솔 등 다른 플랫폼은 출시부터 다운로드할 수 있다. 카카오가 안내한 국내 출시일은 12일이며 카카오 런처의 별도 사전 다운로드 시각과 블러드 메이지 세부 수치는 공식 확인 전이다. 꾸미기 보상 사전등록은 카카오 안내 기준 11일까지이며, 얼리 액세스 이용자도 확인 메일 버튼을 눌러야 완료된다.",
+      "checked": "2026-12-08",
+      "source": "GGG 정식 출시 FAQ",
+      "url": "https://store.steampowered.com/news/app/2694490/view/698783137904199598",
+      "sources": [
+        {
+          "label": "GGG 정식 출시 FAQ",
+          "url": "https://store.steampowered.com/news/app/2694490/view/698783137904199598",
+          "accessed": "2026-12-08",
+          "published": "2026-12-07"
+        },
+        {
+          "label": "카카오게임즈 한국 정식 출시 안내",
+          "url": "https://poe.kakaogames.com/forum/view-thread/4022142",
+          "accessed": "2026-12-08",
+          "published": "2026-12-04"
+        },
+        {
+          "label": "카카오게임즈 사전등록 이메일 안내",
+          "url": "https://poe.kakaogames.com/forum/view-thread/4011289",
+          "accessed": "2026-12-08",
+          "published": "2026-10-19"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "코랄 아일랜드, 스위치 2 출시와 함께 가족 성장 업데이트",
+      "published": "2026-12-07",
+      "tags": [
+        "Nintendo Switch 2",
+        "생활 시뮬레이션",
+        "한국어",
+        "협동"
+      ],
+      "short_summary": "코랄 아일랜드가 스위치 2에 출시됐고, Steam·PS5·Xbox Series X·S에도 무료 1.4 업데이트가 나왔다. 아이가 아기부터 청소년까지 자라며 단계마다 대화와 이벤트가 추가되고, 협동 중 부모 한 명만 접속해 장면이 재생되면 다른 부모는 그 장면을 보지 못한다. 미국 닌텐도 상품 페이지는 한국어 지원을 명시하지만 한국 e숍 구매 가능 여부와 가격은 따로 확인하지 못했다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "코랄 아일랜드가 스위치 2에 출시됐고, Steam·PS5·Xbox Series X·S에도 무료 1.4 업데이트가 나왔다. 아이가 아기부터 청소년까지 자라며 단계마다 대화와 이벤트가 추가되고, 협동 중 부모 한 명만 접속해 장면이 재생되면 다른 부모는 그 장면을 보지 못한다. 미국 닌텐도 상품 페이지는 한국어 지원을 명시하지만 한국 e숍 구매 가능 여부와 가격은 따로 확인하지 못했다.",
+      "checked": "2026-12-08",
+      "source": "Stairway Games 1.4 변경 내역",
+      "url": "https://blog.stairwaygames.com/post/coral-island-1-4-update-available-now",
+      "sources": [
+        {
+          "label": "Stairway Games 1.4 변경 내역",
+          "url": "https://blog.stairwaygames.com/post/coral-island-1-4-update-available-now",
+          "accessed": "2026-12-08",
+          "published": "2026-12-07"
+        },
+        {
+          "label": "닌텐도 공식 스위치 2 상품 정보",
+          "url": "https://www.nintendo.com/us/store/products/coral-island-switch-2/",
+          "accessed": "2026-12-08",
+          "published": "2026-12-07"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "Muri: Wildwoods 출시, 한국어 데모가 있는 청소 탐험",
+      "published": "2026-12-07",
+      "tags": [
+        "Steam",
+        "인디",
+        "한국어",
+        "데모"
+      ],
+      "short_summary": "Speldosa Interactive의 싱글 플레이 3D 탐험 게임 Muri: Wildwoods가 Steam에 출시됐다. 숲과 유적의 오염을 씻어내는 것 자체가 탐색의 핵심이고, 만나는 동물과 놀거나 스케치를 모을 수 있다. 본편 상점 표기에서 한국어 인터페이스·자막을 확인했고, 개발사는 무료 데모에도 한국어를 추가했다고 공지했다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "Speldosa Interactive의 싱글 플레이 3D 탐험 게임 Muri: Wildwoods가 Steam에 출시됐다. 숲과 유적의 오염을 씻어내는 것 자체가 탐색의 핵심이고, 만나는 동물과 놀거나 스케치를 모을 수 있다. 본편 상점 표기에서 한국어 인터페이스·자막을 확인했고, 개발사는 무료 데모에도 한국어를 추가했다고 공지했다.",
+      "checked": "2026-12-08",
+      "source": "Steam 본편과 데모",
+      "url": "https://store.steampowered.com/app/3284200/Muri_Wildwoods/",
+      "sources": [
+        {
+          "label": "Steam 본편과 데모",
+          "url": "https://store.steampowered.com/app/3284200/Muri_Wildwoods/",
+          "accessed": "2026-12-08",
+          "published": "2026-12-07"
+        },
+        {
+          "label": "스튜디오 데모 현지화 공지 목록",
+          "url": "https://steamcommunity.com/app/3284200/allnews/",
+          "accessed": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "domain": "ai",
+      "category": "ai",
+      "depth": "deep",
+      "title": "Vidu S3 공개 범위는 영상 두 모델, 국내 모델 사용은 약관 확인이 먼저",
+      "published": "2026-12-07",
+      "tags": [
+        "생성 영상",
+        "아바타",
+        "모델",
+        "라이선스"
+      ],
+      "short_summary": "Vidu S3 공개 저장소와 모델 파일 목록에서 Avatar·Editing의 Pro와 Mini를 확인했다. 논문에 소개된 S3-Game은 이번 모델 목록에 없고, 공개 가중치의 Community Model License는 대한민국을 사용 허용 지역에서 제외한다.",
+      "easy_explainer": "Avatar는 초상과 음성으로 캐릭터 영상을 만들고, Editing은 카메라나 영상에 나온 움직임을 바탕으로 외형이나 배경을 바꾼다. 논문의 게임 경로는 이와 별개로 게임 엔진이 규칙을 계산해 만든 영상에 모델이 시각 스타일을 입히는 방식이다.",
+      "technical_context": "공식 Linux 예시는 스튜디오 설정에 NVIDIA GPU 8개와 카드당 32GB 이상을 권장하고, 오프라인 CLI 예시도 GPU 4개를 전제로 한다. 공개된 Mini라도 백본만이 아니라 품질 보정 모델과 공용 인코더가 필요하다. 이 구성은 RTX 5070 Ti 한 장에서 실시간으로 실행된다는 근거가 아니다.",
+      "why_it_matters": "파일이 공개돼 있다고 국내 프로젝트에 곧바로 도입할 수 있는 것은 아니다. 공개 모델 약관에는 지역 제한이 있고, 해당 영상 스튜디오 예시는 별도 API 키도 요구한다. 호스팅 서비스의 한국 제공 범위나 비용은 모델 파일 약관과 별개이며 이번 확인 범위가 아니다.",
+      "developer_view": "게임 쪽에서 남길 만한 아이디어는 엔진 상태와 렌더 결과를 분리하는 것이다. 나중에 사용 조건에 맞는 도구를 검토할 때는 같은 타일 합체 장면에서 숫자·위치·HUD가 엔진 상태와 일치하는지, 입력이 화면에 나타나는 시간이 얼마나 늘어나는지 따로 확인하자. 다운로드와 실사용 시험은 하지 않았다.",
+      "summary": "Vidu S3 공개 저장소와 모델 파일 목록에서 Avatar·Editing의 Pro와 Mini를 확인했다. 논문에 소개된 S3-Game은 이번 모델 목록에 없고, 공개 가중치의 Community Model License는 대한민국을 사용 허용 지역에서 제외한다.",
+      "checked": "2026-12-08",
+      "source": "공식 GitHub 실행 구성",
+      "url": "https://github.com/shengshu-ai/Vidu-S3",
+      "sources": [
+        {
+          "label": "공식 GitHub 실행 구성",
+          "url": "https://github.com/shengshu-ai/Vidu-S3",
+          "accessed": "2026-12-08",
+          "published": "2026-12-07"
+        },
+        {
+          "label": "공식 모델 카드 및 파일",
+          "url": "https://huggingface.co/GensPI/Vidu-S3",
+          "accessed": "2026-12-08",
+          "published": "2026-12-07"
+        },
+        {
+          "label": "공개 가중치 사용 약관",
+          "url": "https://huggingface.co/GensPI/Vidu-S3/blob/main/LICENSE",
+          "accessed": "2026-12-08",
+          "published": "2026-12-07"
+        },
+        {
+          "label": "Vidu S3 기술 보고서",
+          "url": "https://arxiv.org/abs/2612.05429",
+          "accessed": "2026-12-08",
+          "published": "2026-12-03"
+        }
+      ]
+    }
+  ],
+  "original_markdown": "# 2026-12-08 게임·AI 데일리 브리핑\n\n2026년 12월 8일 화요일 오전 5시 한국시간 기준. Unity 2D 스프라이트의 GPU 전송량과 Unity·Godot 노멀 맵 이식 요령, 단어를 공격으로 바꾸는 데모를 골랐다. 게임 쪽은 PoE2 정식 서버 시각과 다운로드 차이, 스위치 2의 코랄 아일랜드, 한국어 청소 탐험 신작을 담았다. AI는 Vidu S3 공개 범위와 한국에서 확인해야 할 모델 사용 조건만 정리했다.\n\n## 1. Unity 6 위의 Flint: 스프라이트 네 꼭짓점을 GPU에서 만든다\n\n게임 개발 · 2026-12-07 · 심층\n\n### 핵심 요약\n\n공개된 MIT 프로젝트 Flint는 스프라이트마다 GameObject를 두지 않고, 스프라이트당 24바이트의 인스턴스 데이터를 GPU에 보낸다. 개발자 측 Apple M2 Pro 실험에서는 화면에 모두 보이는 이동 스프라이트 100만 개에서 Flint 5.82ms, 직접 만든 Unity Burst Job+Mesh 23.2ms, Godot C# MultiMesh 7.49ms였다.\n\n### 쉽게 이해하기\n\n스프라이트 100만 장의 꼭짓점을 CPU가 매번 만들어 보내는 대신, 위치와 모양처럼 꼭 필요한 정보만 보내고 GPU가 네 모서리를 복원한다. 같은 그림을 그리더라도 CPU가 준비하는 데이터의 양이 달라진다.\n\n### 작동 원리와 배경\n\n구현은 스프라이트를 일반 데이터로 저장하고 Burst Job에서 가시성 및 그리기 순서를 처리한다. 예제의 단일 그리기 호출 경로는 메시 경로의 96바이트 대신 24바이트를 전송하지만, 웹·커스텀 셰이더·일부 마스킹 등의 대체 메시 경로에는 같은 최적화가 적용되지 않는다. 수치는 macOS Mono 플레이어 3회 중앙값이고 Windows나 Android 측정 결과는 아니다.\n\n### 왜 중요한가\n\n10,000개에서 Flint와 직접 만든 Unity Job+Mesh는 모두 0.20ms였다. 작은 화면에서는 차이가 없을 수 있고, 아틀라스 분할이나 투명 정렬이 추가되면 실제 게임 결과는 달라진다. 여기서 배울 건 엔진 순위가 아니라 데이터 배치와 전송량을 먼저 줄이는 방법이다.\n\n### 개발자 관점\n\nUnity에서 같은 카메라, 아틀라스, 가시율과 정렬 규칙으로 일반 SpriteRenderer·인스턴싱 경로를 비교하자. 프레임 평균 하나보다 메인 스레드·렌더 스레드·GPU 시간과 P95를 나눠 보면 바꿀 부분이 드러난다. 이 글은 공개 데이터 해설이며 Windows/RTX 5070 Ti로 재실행한 결과는 아니다.\n\n### 출처\n\n- [Flint 저장소와 벤치마크 원자료](https://github.com/bilgehandk/FlintEngine#performance) (2026-12-06)\n- [개발자 설명 (UTC 12월 6일, KST 12월 7일)](https://dev.to/bilgehandk/i-built-a-game-engine-inside-unity-that-is-4x-faster-than-a-hand-written-job-mesh-2gjh) (2026-12-07)\n\n## 2. Unity·Godot 에셋 이식: 노멀 맵의 녹색만 뒤집어야 할 때\n\n게임 개발 · 2026-12-07 · 심층\n\n### 핵심 요약\n\n새 제작 글은 노멀 맵의 Y축 규약 차이 때문에 돌출이 움푹 들어가 보일 수 있다고 짚는다. Godot의 Normal Map Invert Y와 Unity의 Flip Green Channel 옵션으로 원본 이미지를 바꾸지 않고 가져오기 단계에서 보정할 수 있다.\n\n### 쉽게 이해하기\n\n노멀 맵의 RGB는 칠한 색이 아니라 표면 방향을 담은 숫자다. 이 중 녹색은 텍스처의 위아래 방향에 해당하므로 규약만 다르면 녹색을 한 번 반전하면 된다. 이미지 자체를 위아래로 뒤집는 것과는 다르다.\n\n### 작동 원리와 배경\n\n8비트 데이터에서 변환은 G를 255-G로, 16비트 데이터에서는 65535-G로 바꾼다. 중간에 압축, 색 공간 변환, 리샘플링이 없다면 두 번 반전했을 때 원래 수치가 정확히 돌아온다. 정수 전체 범위는 따로 확인했지만 Unity·Godot에서 실제 텍스처를 불러오는 테스트는 하지 않았다.\n\n### 왜 중요한가\n\nGPU가 DirectX를 쓴다는 이유만으로 전체 에셋에 반전을 적용하면 이미 맞는 텍스처까지 망가질 수 있다. 내보내기 설정에서 한 번, 엔진에서 또 한 번 뒤집는 것도 피하자. Godot은 Y+ 노멀 맵을 기대한다고 명시한다.\n\n### 개발자 관점\n\n원본 PNG를 남기고 에셋마다 Y+ 또는 Y- 규약을 기록하자. 비대칭 요철이 있는 평면에 조명을 위아래로 옮기며 비교하면, Y 부호가 뒤집힌 것인지 압축으로 디테일이 무너진 것인지 구분하기 쉽다.\n\n### 출처\n\n- [작성자 가이드 (UTC 12월 6일, KST 12월 7일)](https://dev.to/toolipedia/does-flipping-the-green-channel-of-a-normal-map-lose-quality-and-how-to-flip-it-safely-3055) (2026-12-07)\n- [Godot 텍스처 임포터 공식 문서](https://docs.godotengine.org/en/stable/classes/class_resourceimportertexture.html#class-resourceimportertexture-property-process-normal-map-invert-y)\n- [Unity 녹색 채널 반전 API](https://docs.unity3d.com/cn/current/ScriptReference/TextureImporterSettings-flipGreenChannel.html)\n\n## 3. Kanji Unsealed: 단어 하나가 여러 적을 맞히는 전투\n\n게임 개발 · 2026-12-07 · 빠른 요약\n\nYoizuki의 무료 Windows·macOS 데모에 프롤로그와 첫 두 시련이 들어 있다. 적이 들고 있는 글자를 포함한 실제 단어를 입력하면 공격이 되고, 같은 단어로 여러 적을 맞히거나 제한 시간 안에 적의 주문을 받아칠 수 있다. 한 입력에서 여러 합체 피해가 합산되는 2048 Tactics처럼, 어떤 적이 맞는지 결과가 읽히는지 살펴볼 만하다. 한글 두벌식은 전투 입력 모드이며 한국어 UI·자막 지원 표시는 없다.\n\n### 출처\n\n- [개발사 Steam 페이지](https://store.steampowered.com/app/5479420) (2026-12-07)\n- [무료 데모 출시 메타데이터](https://steamdb.info/app/5584460/) (2026-12-07)\n\n## 4. PoE2 1.0 글로벌 12월 12일 04시, 신규 다운로드는 플랫폼별로 다르다\n\n게임 전반 · 2026-12-07 · 빠른 요약\n\nGGG 공식 FAQ 기준 글로벌 서버는 한국시간 12월 11일 금요일 16시에 닫히고, 12일 토요일 04시에 1.0 무료 플레이를 연다. 기존 플레이어는 점검 중 업데이트할 수 있지만, 신규 플레이어는 GGG 독립형 PC 클라이언트만 점검 시작부터 받을 수 있고 Steam·콘솔 등 다른 플랫폼은 출시부터 다운로드할 수 있다. 카카오가 안내한 국내 출시일은 12일이며 카카오 런처의 별도 사전 다운로드 시각과 블러드 메이지 세부 수치는 공식 확인 전이다. 꾸미기 보상 사전등록은 카카오 안내 기준 11일까지이며, 얼리 액세스 이용자도 확인 메일 버튼을 눌러야 완료된다.\n\n### 출처\n\n- [GGG 정식 출시 FAQ](https://store.steampowered.com/news/app/2694490/view/698783137904199598) (2026-12-07)\n- [카카오게임즈 한국 정식 출시 안내](https://poe.kakaogames.com/forum/view-thread/4022142) (2026-12-04)\n- [카카오게임즈 사전등록 이메일 안내](https://poe.kakaogames.com/forum/view-thread/4011289) (2026-10-19)\n\n## 5. 코랄 아일랜드, 스위치 2 출시와 함께 가족 성장 업데이트\n\n게임 전반 · 2026-12-07 · 빠른 요약\n\n코랄 아일랜드가 스위치 2에 출시됐고, Steam·PS5·Xbox Series X·S에도 무료 1.4 업데이트가 나왔다. 아이가 아기부터 청소년까지 자라며 단계마다 대화와 이벤트가 추가되고, 협동 중 부모 한 명만 접속해 장면이 재생되면 다른 부모는 그 장면을 보지 못한다. 미국 닌텐도 상품 페이지는 한국어 지원을 명시하지만 한국 e숍 구매 가능 여부와 가격은 따로 확인하지 못했다.\n\n### 출처\n\n- [Stairway Games 1.4 변경 내역](https://blog.stairwaygames.com/post/coral-island-1-4-update-available-now) (2026-12-07)\n- [닌텐도 공식 스위치 2 상품 정보](https://www.nintendo.com/us/store/products/coral-island-switch-2/) (2026-12-07)\n\n## 6. Muri: Wildwoods 출시, 한국어 데모가 있는 청소 탐험\n\n게임 전반 · 2026-12-07 · 빠른 요약\n\nSpeldosa Interactive의 싱글 플레이 3D 탐험 게임 Muri: Wildwoods가 Steam에 출시됐다. 숲과 유적의 오염을 씻어내는 것 자체가 탐색의 핵심이고, 만나는 동물과 놀거나 스케치를 모을 수 있다. 본편 상점 표기에서 한국어 인터페이스·자막을 확인했고, 개발사는 무료 데모에도 한국어를 추가했다고 공지했다.\n\n### 출처\n\n- [Steam 본편과 데모](https://store.steampowered.com/app/3284200/Muri_Wildwoods/) (2026-12-07)\n- [스튜디오 데모 현지화 공지 목록](https://steamcommunity.com/app/3284200/allnews/)\n\n## 7. Vidu S3 공개 범위는 영상 두 모델, 국내 모델 사용은 약관 확인이 먼저\n\nAI · 2026-12-07 · 심층\n\n### 핵심 요약\n\nVidu S3 공개 저장소와 모델 파일 목록에서 Avatar·Editing의 Pro와 Mini를 확인했다. 논문에 소개된 S3-Game은 이번 모델 목록에 없고, 공개 가중치의 Community Model License는 대한민국을 사용 허용 지역에서 제외한다.\n\n### 쉽게 이해하기\n\nAvatar는 초상과 음성으로 캐릭터 영상을 만들고, Editing은 카메라나 영상에 나온 움직임을 바탕으로 외형이나 배경을 바꾼다. 논문의 게임 경로는 이와 별개로 게임 엔진이 규칙을 계산해 만든 영상에 모델이 시각 스타일을 입히는 방식이다.\n\n### 작동 원리와 배경\n\n공식 Linux 예시는 스튜디오 설정에 NVIDIA GPU 8개와 카드당 32GB 이상을 권장하고, 오프라인 CLI 예시도 GPU 4개를 전제로 한다. 공개된 Mini라도 백본만이 아니라 품질 보정 모델과 공용 인코더가 필요하다. 이 구성은 RTX 5070 Ti 한 장에서 실시간으로 실행된다는 근거가 아니다.\n\n### 왜 중요한가\n\n파일이 공개돼 있다고 국내 프로젝트에 곧바로 도입할 수 있는 것은 아니다. 공개 모델 약관에는 지역 제한이 있고, 해당 영상 스튜디오 예시는 별도 API 키도 요구한다. 호스팅 서비스의 한국 제공 범위나 비용은 모델 파일 약관과 별개이며 이번 확인 범위가 아니다.\n\n### 개발자 관점\n\n게임 쪽에서 남길 만한 아이디어는 엔진 상태와 렌더 결과를 분리하는 것이다. 나중에 사용 조건에 맞는 도구를 검토할 때는 같은 타일 합체 장면에서 숫자·위치·HUD가 엔진 상태와 일치하는지, 입력이 화면에 나타나는 시간이 얼마나 늘어나는지 따로 확인하자. 다운로드와 실사용 시험은 하지 않았다.\n\n### 출처\n\n- [공식 GitHub 실행 구성](https://github.com/shengshu-ai/Vidu-S3) (2026-12-07)\n- [공식 모델 카드 및 파일](https://huggingface.co/GensPI/Vidu-S3) (2026-12-07)\n- [공개 가중치 사용 약관](https://huggingface.co/GensPI/Vidu-S3/blob/main/LICENSE) (2026-12-07)\n- [Vidu S3 기술 보고서](https://arxiv.org/abs/2612.05429) (2026-12-03)\n"
+}
