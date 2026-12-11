@@ -1,0 +1,390 @@
+{
+  "date": "2026-12-12",
+  "title": "게임·AI 데일리 브리핑",
+  "intro": "2026년 12월 12일 토요일 오전 5시 한국시간 기준. Godot 4.8 정식판에서 애니메이션 완료 신호를 재현했고, Unity 2D 변형과 Defold 물리 업데이트를 살폈다. PoE2와 실크송은 출시 후 바로 확인할 내용, 더 게임 어워드는 실제 수상과 공개 일정을 중심으로 정리했다.",
+  "items": [
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "Godot 4.8 정식: 애니메이션이 끝났다고 타격이 성공한 건 아니다",
+      "published": "2026-12-10",
+      "tags": [
+        "Godot",
+        "AnimationTree",
+        "전투"
+      ],
+      "short_summary": "Godot 4.8 정식판이 공개됐다. 이번 호는 RC의 렌더링 이슈가 아니라 AnimationTree의 실험적 AnimationNodeObserverOneShot을 다룬다. 공식 Linux 빌드의 헤드리스 재생에서 자연 종료와 즉시 중단 모두 started와 finished를 각각 한 번 보냈다.",
+      "easy_explainer": "공격 모션이 끝났다는 알림과 공격이 명중했다는 알림은 다르다. 모션은 적에게 맞지 않아도 정상 종료되고, 취소 때문에 끝날 수도 있다.",
+      "technical_context": "길이 250ms인 비반복 클립을 10ms씩 진행하고, 페이드 0ms와 50ms에서 각각 정상 종료와 활성화 후 즉시 중단을 확인했다. 50ms 정상 종료에서는 fade_in_finished와 fade_out_started도 관찰됐다. 이 조합에서 finished는 활성 상태가 끝났다는 뜻이지 종료 사유를 알려주는 신호가 아니었다.",
+      "why_it_matters": "타격 판정과 화면 표현을 분리하면 공격을 중단하거나 프레임이 밀렸을 때 중복 공격과 누락을 줄일 수 있다. 예를 들어 판정 구간이 120~160ms라면 진행 시간이 한 틱에 100→190ms로 넘어갈 때 두 경계를 모두 지난다. 틱 끝에서 켜짐 여부만 확인하면 그 사이 판정을 놓칠 수 있다.",
+      "developer_view": "게임플레이는 타격 창과 취소 사유를 별도로 기록하고, 효과·사운드는 애니메이션 신호를 구독하도록 나누자. 긴 틱에는 판정 구간을 별도로 평가하거나 순간 타격 이벤트를 처리하고, 에디터에서 재생 위치만 옮길 때는 피해를 발생시키지 않는 테스트를 둘 만하다. Windows와 개별 AnimationTree 구성은 테스트하지 않았다.",
+      "summary": "Godot 4.8 정식판이 공개됐다. 이번 호는 RC의 렌더링 이슈가 아니라 AnimationTree의 실험적 AnimationNodeObserverOneShot을 다룬다. 공식 Linux 빌드의 헤드리스 재생에서 자연 종료와 즉시 중단 모두 started와 finished를 각각 한 번 보냈다.",
+      "checked": "2026-12-12",
+      "source": "Godot 4.8 릴리스",
+      "url": "https://godotengine.org/releases/4.8/",
+      "sources": [
+        {
+          "label": "Godot 4.8 릴리스",
+          "url": "https://godotengine.org/releases/4.8/",
+          "accessed": "2026-12-12",
+          "published": "2026-12-10"
+        },
+        {
+          "label": "OneShot 옵서버 API",
+          "url": "https://docs.godotengine.org/en/4.8/classes/class_animationnodeobserveroneshot.html",
+          "accessed": "2026-12-12"
+        },
+        {
+          "label": "4.8-stable 신호 구현",
+          "url": "https://github.com/godotengine/godot/blob/4.8-stable/scene/animation/animation_blend_tree.cpp#L585-L651",
+          "accessed": "2026-12-12"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "Unity 6.7 2D: 본 애니메이션과 스프라이트 변형을 나눠 쓰기",
+      "published": "2026-12-10",
+      "tags": [
+        "Unity",
+        "2D",
+        "스프라이트"
+      ],
+      "short_summary": "뒤늦게 확인한 소식. Unity 2D 팀의 12월 10일 공식 정리는 스프라이트 BlendShape API, 런타임 아틀라스, 새 메시 생성 방식과 스키닝 편집 개선을 소개했다. 전날 다룬 직접 렌더링·투명 정렬과는 다른 제작 파이프라인 변화다.",
+      "easy_explainer": "팔을 들어 올리는 건 본으로, 피격 직후 몸통이 찌그러졌다 돌아오는 건 스프라이트 메시 변형으로 맡기는 식이다. 뼈대는 자세를, BlendShape는 그 자세에서 더하고 싶은 모양 변화를 표현한다.",
+      "technical_context": "스프라이트 BlendShape API는 2D 자유 변형 도구를 만들 기반이다. 윤곽을 더 타이트하게 따르는 Delaunay 기반 메시 생성도 추가됐다. 두 기능은 별개다. 전자는 메시의 형태를 움직이는 기능이고, 후자는 초기 메시가 덮는 영역과 정점 배치를 바꾼다.",
+      "why_it_matters": "투명한 영역을 적게 덮으면 겹쳐 그리는 픽셀을 줄일 수 있지만, 정점 수와 스키닝 비용까지 저절로 줄지는 않는다. 런타임 아틀라스도 다운로드한 스프라이트를 묶을 수 있게 해주지만 생성 순간 비용과 투명 정렬 문제까지 없애주지는 않는다.",
+      "developer_view": "첫 비교는 캐릭터 한 명으로 하자. 같은 포즈와 같은 텍스처에서 기존 본 변형과 본+BlendShape를 비교하고, 윤곽이 크게 바뀌는 프레임에서 접힘이나 잘림을 본다. 교체 전후의 정점 수와 GPU 프레임 시간은 따로 적는다. 여기서는 공식 기능과 적용 방법을 정리했으며 Unity 실행 결과는 아니다.",
+      "summary": "뒤늦게 확인한 소식. Unity 2D 팀의 12월 10일 공식 정리는 스프라이트 BlendShape API, 런타임 아틀라스, 새 메시 생성 방식과 스키닝 편집 개선을 소개했다. 전날 다룬 직접 렌더링·투명 정렬과는 다른 제작 파이프라인 변화다.",
+      "checked": "2026-12-12",
+      "source": "Unity 2D 팀의 공식 정리",
+      "url": "https://discussions.unity.com/t/2d-animation-2d-art-pipeline-in-unity-6-7-lts/1743698",
+      "sources": [
+        {
+          "label": "Unity 2D 팀의 공식 정리",
+          "url": "https://discussions.unity.com/t/2d-animation-2d-art-pipeline-in-unity-6-7-lts/1743698",
+          "accessed": "2026-12-12",
+          "published": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "Defold 1.14.2: 물리 작업자 수와 화면에 보이는 프레임은 별개",
+      "published": "2026-12-10",
+      "tags": [
+        "Defold",
+        "Box2D",
+        "프로파일링"
+      ],
+      "short_summary": "뒤늦게 확인한 Defold 1.14.2 정식 패치는 Box2D v3를 3.2.0으로 올리고 작업자 스레드 수를 설정할 수 있게 했다. Linux에서는 Vulkan이 기본이며, 최신 릴리스 노트에는 Vulkan 초기화 실패 시 OpenGL 폴백도 포함된다.",
+      "easy_explainer": "충돌이 많은 장면에서 성능을 보려면 프레임이 느려졌다는 증상보다 물리 단계가 얼마나 오래 걸렸는지부터 확인한다. 게임이 물리를 기다리는 시간과 렌더링을 기다리는 시간은 별개다.",
+      "technical_context": "이 버전은 네이티브 확장에 물리 단계 직후 EVENT_POST_STEP을 전달한다. 물리 월드와 스텝 간격을 받을 수 있지만 월드는 콜백 동안만 빌려 쓰므로 포인터를 저장해 다음 프레임에 쓰면 안 된다. 스레드 설정을 조정하는 것과 접촉 데이터를 읽는 것은 다른 작업이다.",
+      "why_it_matters": "작업자를 늘렸을 때 물리 시간은 줄어도 프레임 총시간이나 가장 느린 몇 프레임은 나빠질 수 있다. 렌더링과 물리 모두 바뀐 릴리스라면 백엔드와 스레드 수를 한꺼번에 바꾸지 않아야 원인을 가릴 수 있다.",
+      "developer_view": "정해진 수의 물체가 떨어져 접촉하는 장면을 두고, 같은 렌더러에서 작업자 수만 바꿔 물리 평균·상위 지연·총 프레임 시간을 비교하자. Linux 렌더러 호환성은 별도로 실제 선택된 API와 재시작 뒤 첫 프레임을 확인한다. 성능 개선 수치는 직접 측정하지 않았다.",
+      "summary": "뒤늦게 확인한 Defold 1.14.2 정식 패치는 Box2D v3를 3.2.0으로 올리고 작업자 스레드 수를 설정할 수 있게 했다. Linux에서는 Vulkan이 기본이며, 최신 릴리스 노트에는 Vulkan 초기화 실패 시 OpenGL 폴백도 포함된다.",
+      "checked": "2026-12-12",
+      "source": "Defold Foundation 릴리스",
+      "url": "https://defold.com/2026/12/10/Defold-1-14-2/",
+      "sources": [
+        {
+          "label": "Defold Foundation 릴리스",
+          "url": "https://defold.com/2026/12/10/Defold-1-14-2/",
+          "accessed": "2026-12-12",
+          "published": "2026-12-10"
+        },
+        {
+          "label": "공식 상세 변경과 네이티브 콜백 예제",
+          "url": "https://forum.defold.com/t/defold-1-14-2-has-been-released/83657",
+          "accessed": "2026-12-12",
+          "published": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "PoE2 1.0 무료 전환: 새 리그와 기존 캐릭터를 구분하자",
+      "published": "2026-12-12",
+      "tags": [
+        "PoE2",
+        "정식 출시",
+        "캠페인"
+      ],
+      "short_summary": "한국시간 12일 오전 4시 정식 출시 일정에 맞춰 한국어 Steam 페이지의 무료 플레이 표시를 확인했다. GGG에 따르면 얼리 액세스 캐릭터는 별도 영구 리그에 남고, 새 챌린지 리그에 들어가려면 새 캐릭터를 만들어야 한다. 캠페인 보너스는 패시브 스킬 화면에서 확인할 수 있고, 선택지가 여러 개였던 보너스는 그 화면에서 다시 고를 수 있다. 직접 접속해 대기열이나 재선택 비용까지 확인한 것은 아니다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "한국시간 12일 오전 4시 정식 출시 일정에 맞춰 한국어 Steam 페이지의 무료 플레이 표시를 확인했다. GGG에 따르면 얼리 액세스 캐릭터는 별도 영구 리그에 남고, 새 챌린지 리그에 들어가려면 새 캐릭터를 만들어야 한다. 캠페인 보너스는 패시브 스킬 화면에서 확인할 수 있고, 선택지가 여러 개였던 보너스는 그 화면에서 다시 고를 수 있다. 직접 접속해 대기열이나 재선택 비용까지 확인한 것은 아니다.",
+      "checked": "2026-12-12",
+      "source": "Steam 한국어 상점",
+      "url": "https://store.steampowered.com/app/2694490/Path_of_Exile_2/?l=koreana",
+      "sources": [
+        {
+          "label": "Steam 한국어 상점",
+          "url": "https://store.steampowered.com/app/2694490/Path_of_Exile_2/?l=koreana",
+          "accessed": "2026-12-12"
+        },
+        {
+          "label": "GGG 정식 출시 FAQ",
+          "url": "https://store.steampowered.com/news/app/2694490/view/698783137904199598",
+          "accessed": "2026-12-12"
+        },
+        {
+          "label": "GGG 캠페인 보너스 시연",
+          "url": "https://www.reddit.com/r/PathOfExile2/comments/1yi20mu/campaign_character_bonus_respec/",
+          "accessed": "2026-12-12",
+          "published": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "실크송 슬픔의 바다 배포: 본편 2막 중반부터 진입",
+      "published": "2026-12-11",
+      "tags": [
+        "실크송",
+        "무료 업데이트",
+        "Switch"
+      ],
+      "short_summary": "Team Cherry가 무료 확장 슬픔의 바다 배포를 공지했다. 별도 상품을 살 필요 없이 기존 본편을 업데이트하면 되고, 새 지역의 입구는 2막 중반부터 찾아갈 수 있다. 더 진행한 세이브라면 벨하트 소원 게시판에 뜨는 새 의뢰가 진입 단서다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "Team Cherry가 무료 확장 슬픔의 바다 배포를 공지했다. 별도 상품을 살 필요 없이 기존 본편을 업데이트하면 되고, 새 지역의 입구는 2막 중반부터 찾아갈 수 있다. 더 진행한 세이브라면 벨하트 소원 게시판에 뜨는 새 의뢰가 진입 단서다.",
+      "checked": "2026-12-12",
+      "source": "Team Cherry 배포 공지",
+      "url": "https://www.teamcherry.com.au/blog/sos-release",
+      "sources": [
+        {
+          "label": "Team Cherry 배포 공지",
+          "url": "https://www.teamcherry.com.au/blog/sos-release",
+          "accessed": "2026-12-12",
+          "published": "2026-12-11"
+        },
+        {
+          "label": "Steam 개발사 공지",
+          "url": "https://steamcommunity.com/app/1030300/announcements/detail/1851729137119766",
+          "accessed": "2026-12-12",
+          "published": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "몬스터 헌터 와일즈 어센던스, 15일 오후까지 크로스플레이 베타",
+      "published": "2026-12-11",
+      "tags": [
+        "몬스터 헌터",
+        "캡콤",
+        "오픈 베타"
+      ],
+      "short_summary": "캡콤의 정식 확장판 어센던스 오픈 베타가 한국시간 12월 11일 14:00부터 15일 13:59까지 진행된다. PS5·Xbox Series X/S·Steam에서 플랫폼을 넘나들어 플레이할 수 있다. 정식 확장판 출시와는 별개이며, 이번에는 14종 무기별로 추가된 액션을 기존 조작과 비교해볼 수 있다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "캡콤의 정식 확장판 어센던스 오픈 베타가 한국시간 12월 11일 14:00부터 15일 13:59까지 진행된다. PS5·Xbox Series X/S·Steam에서 플랫폼을 넘나들어 플레이할 수 있다. 정식 확장판 출시와는 별개이며, 이번에는 14종 무기별로 추가된 액션을 기존 조작과 비교해볼 수 있다.",
+      "checked": "2026-12-12",
+      "source": "캡콤 공식 베타 영상과 일정",
+      "url": "https://www.youtube.com/watch?v=CCGFYMixJvQ",
+      "sources": [
+        {
+          "label": "캡콤 공식 베타 영상과 일정",
+          "url": "https://www.youtube.com/watch?v=CCGFYMixJvQ",
+          "accessed": "2026-12-12",
+          "published": "2026-12-10"
+        },
+        {
+          "label": "PlayStation 공식 공개 정리",
+          "url": "https://blog.playstation.com/2026/12/10/the-game-awards-2026-highlights-27-games-coming-to-playstation/",
+          "accessed": "2026-12-12",
+          "published": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "넥슨 신작 두 편의 베타: 빈딕투스는 1월, 낙원은 3월",
+      "published": "2026-12-11",
+      "tags": [
+        "넥슨",
+        "빈딕투스",
+        "낙원"
+      ],
+      "short_summary": "빈딕투스: 디파잉 페이트는 한국시간 1월 7일 11:00부터 14일 16:59까지 PC와 PS5 계열에서 크로스플레이 공개 베타를 예고했다. 12일 점검 이후는 서버 안정성을 보는 기술 테스트 구간이다. 낙원은 한국어를 지원하는 Steam 베타 참가 신청을 받으며 일정은 북미 태평양시간 3월 10~14일, 상세 시각은 추후 공지다. 낙원 프리알파·알파 참가 계정은 새 신청이 필요하지 않다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "빈딕투스: 디파잉 페이트는 한국시간 1월 7일 11:00부터 14일 16:59까지 PC와 PS5 계열에서 크로스플레이 공개 베타를 예고했다. 12일 점검 이후는 서버 안정성을 보는 기술 테스트 구간이다. 낙원은 한국어를 지원하는 Steam 베타 참가 신청을 받으며 일정은 북미 태평양시간 3월 10~14일, 상세 시각은 추후 공지다. 낙원 프리알파·알파 참가 계정은 새 신청이 필요하지 않다.",
+      "checked": "2026-12-12",
+      "source": "빈딕투스 공식 베타 공지",
+      "url": "https://vdf.nexon.com/en/news/3601173",
+      "sources": [
+        {
+          "label": "빈딕투스 공식 베타 공지",
+          "url": "https://vdf.nexon.com/en/news/3601173",
+          "accessed": "2026-12-12",
+          "published": "2026-12-11"
+        },
+        {
+          "label": "낙원 공식 베타 공지",
+          "url": "https://steamcommunity.com/app/2582960/announcements/detail/1851729137117270",
+          "accessed": "2026-12-12",
+          "published": "2026-12-11"
+        },
+        {
+          "label": "낙원 한국어 Steam 상점",
+          "url": "https://store.steampowered.com/app/2582960/NAKWON_LAST_PARADISE/?l=koreana",
+          "accessed": "2026-12-12"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "TGA 결과: GTA VI, 올해의 게임과 음악상 수상",
+      "published": "2026-12-11",
+      "tags": [
+        "GTA VI",
+        "TGA",
+        "게임 음악"
+      ],
+      "short_summary": "더 게임 어워드에서 GTA VI가 올해의 게임과 음악상을 받았다. Justice가 만든 오리지널 스코어는 게임 상황에 맞춰 바뀌는 음악으로, 별도로 큐레이션된 라디오 곡 목록과는 다르다. 이번 수상은 지난 호가 예고한 공연과는 별도의 결과이며, PS5 성능 패치나 새 그래픽 모드 발표를 의미하지 않는다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "더 게임 어워드에서 GTA VI가 올해의 게임과 음악상을 받았다. Justice가 만든 오리지널 스코어는 게임 상황에 맞춰 바뀌는 음악으로, 별도로 큐레이션된 라디오 곡 목록과는 다르다. 이번 수상은 지난 호가 예고한 공연과는 별도의 결과이며, PS5 성능 패치나 새 그래픽 모드 발표를 의미하지 않는다.",
+      "checked": "2026-12-12",
+      "source": "더 게임 어워드 올해의 게임",
+      "url": "https://thegameawards.com/winners/game-of-the-year",
+      "sources": [
+        {
+          "label": "더 게임 어워드 올해의 게임",
+          "url": "https://thegameawards.com/winners/game-of-the-year",
+          "accessed": "2026-12-12"
+        },
+        {
+          "label": "더 게임 어워드 음악상",
+          "url": "https://thegameawards.com/winners/best-score-and-music",
+          "accessed": "2026-12-12"
+        },
+        {
+          "label": "Rockstar의 Justice 스코어 소개",
+          "url": "https://www.rockstargames.com/newswire/article/39ak8a12395591/grand-theft-auto-vi-original-score-by-justice",
+          "accessed": "2026-12-12"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "TGA 신작 일정: PS5에서 먼저 체험할 엑소더스와 2027년 신작",
+      "published": "2026-12-11",
+      "tags": [
+        "TGA",
+        "PS5",
+        "PC"
+      ],
+      "short_summary": "PlayStation 공식 정리에 따르면 싱글플레이 SF RPG 엑소더스는 PS5 데모에서 미션 하나를 체험할 수 있고, 본편 출시는 2027년 4월 7일이다. 파이널 판타지 VII 레벌레이션은 4월 8일, 갓 오브 워 라우페이는 5월 20일로 발표됐다. 아머드 코어 신작 Prisoner’s Vigil은 2027년, 스타워즈 구공화국의 기사단 리메이크는 PS5 재공개 트레일러만 나왔고 출시일은 미정이다. 해외 공식 공지 기준이며 한국 상점의 데모 제공 여부는 별도로 확인해야 한다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "PlayStation 공식 정리에 따르면 싱글플레이 SF RPG 엑소더스는 PS5 데모에서 미션 하나를 체험할 수 있고, 본편 출시는 2027년 4월 7일이다. 파이널 판타지 VII 레벌레이션은 4월 8일, 갓 오브 워 라우페이는 5월 20일로 발표됐다. 아머드 코어 신작 Prisoner’s Vigil은 2027년, 스타워즈 구공화국의 기사단 리메이크는 PS5 재공개 트레일러만 나왔고 출시일은 미정이다. 해외 공식 공지 기준이며 한국 상점의 데모 제공 여부는 별도로 확인해야 한다.",
+      "checked": "2026-12-12",
+      "source": "PlayStation의 TGA 신작과 일정 정리",
+      "url": "https://blog.playstation.com/2026/12/10/the-game-awards-2026-highlights-27-games-coming-to-playstation/",
+      "sources": [
+        {
+          "label": "PlayStation의 TGA 신작과 일정 정리",
+          "url": "https://blog.playstation.com/2026/12/10/the-game-awards-2026-highlights-27-games-coming-to-playstation/",
+          "accessed": "2026-12-12",
+          "published": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "위치파이어 1.0, 내년 2월 16일 공개 예정",
+      "published": "2026-12-11",
+      "tags": [
+        "Witchfire",
+        "인디",
+        "얼리 액세스"
+      ],
+      "short_summary": "The Astronauts가 TGA에서 위치파이어의 1.0 출시일을 2027년 2월 16일로 발표했다. 현재 Steam에서 구매할 수 있는 것은 얼리 액세스 버전이다. 이번에 나온 것은 정식 출시일과 새 영상이며 1.0 빌드가 배포된 것은 아니다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "The Astronauts가 TGA에서 위치파이어의 1.0 출시일을 2027년 2월 16일로 발표했다. 현재 Steam에서 구매할 수 있는 것은 얼리 액세스 버전이다. 이번에 나온 것은 정식 출시일과 새 영상이며 1.0 빌드가 배포된 것은 아니다.",
+      "checked": "2026-12-12",
+      "source": "The Astronauts 1.0 발표",
+      "url": "https://steamcommunity.com/app/3156770/announcements/detail/1851729137116880",
+      "sources": [
+        {
+          "label": "The Astronauts 1.0 발표",
+          "url": "https://steamcommunity.com/app/3156770/announcements/detail/1851729137116880",
+          "accessed": "2026-12-12",
+          "published": "2026-12-11"
+        },
+        {
+          "label": "Witchfire Steam 상점",
+          "url": "https://store.steampowered.com/app/3156770/Witchfire/?l=koreana",
+          "accessed": "2026-12-12"
+        }
+      ]
+    },
+    {
+      "domain": "ai",
+      "category": "ai",
+      "depth": "brief",
+      "title": "GPT-6.3 Astra 공개: 영상과 소리를 함께 읽는 입력 추가",
+      "published": "2026-12-11",
+      "tags": [
+        "AI",
+        "영상 분석",
+        "게임 QA"
+      ],
+      "short_summary": "OpenAI가 GPT-6.3 Astra의 순차 제공을 시작했다. 음성 자체와 영상 속 움직임을 함께 읽을 수 있어, 게임 QA에서는 화면의 피격 반응과 효과음이 어긋나는 후보 구간을 찾는 데 써볼 수 있다. 사람의 프레임 단위 검수와 엔진 로그를 대체한다는 뜻은 아니며, 이 용도로는 직접 시험하지 않았다. 공식 API 가격은 100만 토큰당 입력 8달러, 캐시 입력 0.40달러, 출력 40달러로 전 세대와 같다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "OpenAI가 GPT-6.3 Astra의 순차 제공을 시작했다. 음성 자체와 영상 속 움직임을 함께 읽을 수 있어, 게임 QA에서는 화면의 피격 반응과 효과음이 어긋나는 후보 구간을 찾는 데 써볼 수 있다. 사람의 프레임 단위 검수와 엔진 로그를 대체한다는 뜻은 아니며, 이 용도로는 직접 시험하지 않았다. 공식 API 가격은 100만 토큰당 입력 8달러, 캐시 입력 0.40달러, 출력 40달러로 전 세대와 같다.",
+      "checked": "2026-12-12",
+      "source": "OpenAI 모델 발표와 가격",
+      "url": "https://openai.com/index/introducing-gpt-6-3-astra/",
+      "sources": [
+        {
+          "label": "OpenAI 모델 발표와 가격",
+          "url": "https://openai.com/index/introducing-gpt-6-3-astra/",
+          "accessed": "2026-12-12",
+          "published": "2026-12-11"
+        }
+      ]
+    }
+  ],
+  "original_markdown": "# 2026-12-12 게임·AI 데일리 브리핑\n\n2026년 12월 12일 토요일 오전 5시 한국시간 기준. Godot 4.8 정식판에서 애니메이션 완료 신호를 재현했고, Unity 2D 변형과 Defold 물리 업데이트를 살폈다. PoE2와 실크송은 출시 후 바로 확인할 내용, 더 게임 어워드는 실제 수상과 공개 일정을 중심으로 정리했다.\n\n## 1. Godot 4.8 정식: 애니메이션이 끝났다고 타격이 성공한 건 아니다\n\n게임 개발 · 2026-12-10 · 심층\n\n### 핵심 요약\n\nGodot 4.8 정식판이 공개됐다. 이번 호는 RC의 렌더링 이슈가 아니라 AnimationTree의 실험적 AnimationNodeObserverOneShot을 다룬다. 공식 Linux 빌드의 헤드리스 재생에서 자연 종료와 즉시 중단 모두 started와 finished를 각각 한 번 보냈다.\n\n### 쉽게 이해하기\n\n공격 모션이 끝났다는 알림과 공격이 명중했다는 알림은 다르다. 모션은 적에게 맞지 않아도 정상 종료되고, 취소 때문에 끝날 수도 있다.\n\n### 작동 원리와 배경\n\n길이 250ms인 비반복 클립을 10ms씩 진행하고, 페이드 0ms와 50ms에서 각각 정상 종료와 활성화 후 즉시 중단을 확인했다. 50ms 정상 종료에서는 fade_in_finished와 fade_out_started도 관찰됐다. 이 조합에서 finished는 활성 상태가 끝났다는 뜻이지 종료 사유를 알려주는 신호가 아니었다.\n\n### 왜 중요한가\n\n타격 판정과 화면 표현을 분리하면 공격을 중단하거나 프레임이 밀렸을 때 중복 공격과 누락을 줄일 수 있다. 예를 들어 판정 구간이 120~160ms라면 진행 시간이 한 틱에 100→190ms로 넘어갈 때 두 경계를 모두 지난다. 틱 끝에서 켜짐 여부만 확인하면 그 사이 판정을 놓칠 수 있다.\n\n### 개발자 관점\n\n게임플레이는 타격 창과 취소 사유를 별도로 기록하고, 효과·사운드는 애니메이션 신호를 구독하도록 나누자. 긴 틱에는 판정 구간을 별도로 평가하거나 순간 타격 이벤트를 처리하고, 에디터에서 재생 위치만 옮길 때는 피해를 발생시키지 않는 테스트를 둘 만하다. Windows와 개별 AnimationTree 구성은 테스트하지 않았다.\n\n### 출처\n\n- [Godot 4.8 릴리스](https://godotengine.org/releases/4.8/) (2026-12-10)\n- [OneShot 옵서버 API](https://docs.godotengine.org/en/4.8/classes/class_animationnodeobserveroneshot.html)\n- [4.8-stable 신호 구현](https://github.com/godotengine/godot/blob/4.8-stable/scene/animation/animation_blend_tree.cpp#L585-L651)\n\n## 2. Unity 6.7 2D: 본 애니메이션과 스프라이트 변형을 나눠 쓰기\n\n게임 개발 · 2026-12-10 · 심층\n\n### 핵심 요약\n\n뒤늦게 확인한 소식. Unity 2D 팀의 12월 10일 공식 정리는 스프라이트 BlendShape API, 런타임 아틀라스, 새 메시 생성 방식과 스키닝 편집 개선을 소개했다. 전날 다룬 직접 렌더링·투명 정렬과는 다른 제작 파이프라인 변화다.\n\n### 쉽게 이해하기\n\n팔을 들어 올리는 건 본으로, 피격 직후 몸통이 찌그러졌다 돌아오는 건 스프라이트 메시 변형으로 맡기는 식이다. 뼈대는 자세를, BlendShape는 그 자세에서 더하고 싶은 모양 변화를 표현한다.\n\n### 작동 원리와 배경\n\n스프라이트 BlendShape API는 2D 자유 변형 도구를 만들 기반이다. 윤곽을 더 타이트하게 따르는 Delaunay 기반 메시 생성도 추가됐다. 두 기능은 별개다. 전자는 메시의 형태를 움직이는 기능이고, 후자는 초기 메시가 덮는 영역과 정점 배치를 바꾼다.\n\n### 왜 중요한가\n\n투명한 영역을 적게 덮으면 겹쳐 그리는 픽셀을 줄일 수 있지만, 정점 수와 스키닝 비용까지 저절로 줄지는 않는다. 런타임 아틀라스도 다운로드한 스프라이트를 묶을 수 있게 해주지만 생성 순간 비용과 투명 정렬 문제까지 없애주지는 않는다.\n\n### 개발자 관점\n\n첫 비교는 캐릭터 한 명으로 하자. 같은 포즈와 같은 텍스처에서 기존 본 변형과 본+BlendShape를 비교하고, 윤곽이 크게 바뀌는 프레임에서 접힘이나 잘림을 본다. 교체 전후의 정점 수와 GPU 프레임 시간은 따로 적는다. 여기서는 공식 기능과 적용 방법을 정리했으며 Unity 실행 결과는 아니다.\n\n### 출처\n\n- [Unity 2D 팀의 공식 정리](https://discussions.unity.com/t/2d-animation-2d-art-pipeline-in-unity-6-7-lts/1743698) (2026-12-10)\n\n## 3. Defold 1.14.2: 물리 작업자 수와 화면에 보이는 프레임은 별개\n\n게임 개발 · 2026-12-10 · 심층\n\n### 핵심 요약\n\n뒤늦게 확인한 Defold 1.14.2 정식 패치는 Box2D v3를 3.2.0으로 올리고 작업자 스레드 수를 설정할 수 있게 했다. Linux에서는 Vulkan이 기본이며, 최신 릴리스 노트에는 Vulkan 초기화 실패 시 OpenGL 폴백도 포함된다.\n\n### 쉽게 이해하기\n\n충돌이 많은 장면에서 성능을 보려면 프레임이 느려졌다는 증상보다 물리 단계가 얼마나 오래 걸렸는지부터 확인한다. 게임이 물리를 기다리는 시간과 렌더링을 기다리는 시간은 별개다.\n\n### 작동 원리와 배경\n\n이 버전은 네이티브 확장에 물리 단계 직후 EVENT_POST_STEP을 전달한다. 물리 월드와 스텝 간격을 받을 수 있지만 월드는 콜백 동안만 빌려 쓰므로 포인터를 저장해 다음 프레임에 쓰면 안 된다. 스레드 설정을 조정하는 것과 접촉 데이터를 읽는 것은 다른 작업이다.\n\n### 왜 중요한가\n\n작업자를 늘렸을 때 물리 시간은 줄어도 프레임 총시간이나 가장 느린 몇 프레임은 나빠질 수 있다. 렌더링과 물리 모두 바뀐 릴리스라면 백엔드와 스레드 수를 한꺼번에 바꾸지 않아야 원인을 가릴 수 있다.\n\n### 개발자 관점\n\n정해진 수의 물체가 떨어져 접촉하는 장면을 두고, 같은 렌더러에서 작업자 수만 바꿔 물리 평균·상위 지연·총 프레임 시간을 비교하자. Linux 렌더러 호환성은 별도로 실제 선택된 API와 재시작 뒤 첫 프레임을 확인한다. 성능 개선 수치는 직접 측정하지 않았다.\n\n### 출처\n\n- [Defold Foundation 릴리스](https://defold.com/2026/12/10/Defold-1-14-2/) (2026-12-10)\n- [공식 상세 변경과 네이티브 콜백 예제](https://forum.defold.com/t/defold-1-14-2-has-been-released/83657) (2026-12-10)\n\n## 4. PoE2 1.0 무료 전환: 새 리그와 기존 캐릭터를 구분하자\n\n게임 전반 · 2026-12-12 · 빠른 요약\n\n한국시간 12일 오전 4시 정식 출시 일정에 맞춰 한국어 Steam 페이지의 무료 플레이 표시를 확인했다. GGG에 따르면 얼리 액세스 캐릭터는 별도 영구 리그에 남고, 새 챌린지 리그에 들어가려면 새 캐릭터를 만들어야 한다. 캠페인 보너스는 패시브 스킬 화면에서 확인할 수 있고, 선택지가 여러 개였던 보너스는 그 화면에서 다시 고를 수 있다. 직접 접속해 대기열이나 재선택 비용까지 확인한 것은 아니다.\n\n### 출처\n\n- [Steam 한국어 상점](https://store.steampowered.com/app/2694490/Path_of_Exile_2/?l=koreana)\n- [GGG 정식 출시 FAQ](https://store.steampowered.com/news/app/2694490/view/698783137904199598)\n- [GGG 캠페인 보너스 시연](https://www.reddit.com/r/PathOfExile2/comments/1yi20mu/campaign_character_bonus_respec/) (2026-12-11)\n\n## 5. 실크송 슬픔의 바다 배포: 본편 2막 중반부터 진입\n\n게임 전반 · 2026-12-11 · 빠른 요약\n\nTeam Cherry가 무료 확장 슬픔의 바다 배포를 공지했다. 별도 상품을 살 필요 없이 기존 본편을 업데이트하면 되고, 새 지역의 입구는 2막 중반부터 찾아갈 수 있다. 더 진행한 세이브라면 벨하트 소원 게시판에 뜨는 새 의뢰가 진입 단서다.\n\n### 출처\n\n- [Team Cherry 배포 공지](https://www.teamcherry.com.au/blog/sos-release) (2026-12-11)\n- [Steam 개발사 공지](https://steamcommunity.com/app/1030300/announcements/detail/1851729137119766) (2026-12-11)\n\n## 6. 몬스터 헌터 와일즈 어센던스, 15일 오후까지 크로스플레이 베타\n\n게임 전반 · 2026-12-11 · 빠른 요약\n\n캡콤의 정식 확장판 어센던스 오픈 베타가 한국시간 12월 11일 14:00부터 15일 13:59까지 진행된다. PS5·Xbox Series X/S·Steam에서 플랫폼을 넘나들어 플레이할 수 있다. 정식 확장판 출시와는 별개이며, 이번에는 14종 무기별로 추가된 액션을 기존 조작과 비교해볼 수 있다.\n\n### 출처\n\n- [캡콤 공식 베타 영상과 일정](https://www.youtube.com/watch?v=CCGFYMixJvQ) (2026-12-10)\n- [PlayStation 공식 공개 정리](https://blog.playstation.com/2026/12/10/the-game-awards-2026-highlights-27-games-coming-to-playstation/) (2026-12-10)\n\n## 7. 넥슨 신작 두 편의 베타: 빈딕투스는 1월, 낙원은 3월\n\n게임 전반 · 2026-12-11 · 빠른 요약\n\n빈딕투스: 디파잉 페이트는 한국시간 1월 7일 11:00부터 14일 16:59까지 PC와 PS5 계열에서 크로스플레이 공개 베타를 예고했다. 12일 점검 이후는 서버 안정성을 보는 기술 테스트 구간이다. 낙원은 한국어를 지원하는 Steam 베타 참가 신청을 받으며 일정은 북미 태평양시간 3월 10~14일, 상세 시각은 추후 공지다. 낙원 프리알파·알파 참가 계정은 새 신청이 필요하지 않다.\n\n### 출처\n\n- [빈딕투스 공식 베타 공지](https://vdf.nexon.com/en/news/3601173) (2026-12-11)\n- [낙원 공식 베타 공지](https://steamcommunity.com/app/2582960/announcements/detail/1851729137117270) (2026-12-11)\n- [낙원 한국어 Steam 상점](https://store.steampowered.com/app/2582960/NAKWON_LAST_PARADISE/?l=koreana)\n\n## 8. TGA 결과: GTA VI, 올해의 게임과 음악상 수상\n\n게임 전반 · 2026-12-11 · 빠른 요약\n\n더 게임 어워드에서 GTA VI가 올해의 게임과 음악상을 받았다. Justice가 만든 오리지널 스코어는 게임 상황에 맞춰 바뀌는 음악으로, 별도로 큐레이션된 라디오 곡 목록과는 다르다. 이번 수상은 지난 호가 예고한 공연과는 별도의 결과이며, PS5 성능 패치나 새 그래픽 모드 발표를 의미하지 않는다.\n\n### 출처\n\n- [더 게임 어워드 올해의 게임](https://thegameawards.com/winners/game-of-the-year)\n- [더 게임 어워드 음악상](https://thegameawards.com/winners/best-score-and-music)\n- [Rockstar의 Justice 스코어 소개](https://www.rockstargames.com/newswire/article/39ak8a12395591/grand-theft-auto-vi-original-score-by-justice)\n\n## 9. TGA 신작 일정: PS5에서 먼저 체험할 엑소더스와 2027년 신작\n\n게임 전반 · 2026-12-11 · 빠른 요약\n\nPlayStation 공식 정리에 따르면 싱글플레이 SF RPG 엑소더스는 PS5 데모에서 미션 하나를 체험할 수 있고, 본편 출시는 2027년 4월 7일이다. 파이널 판타지 VII 레벌레이션은 4월 8일, 갓 오브 워 라우페이는 5월 20일로 발표됐다. 아머드 코어 신작 Prisoner’s Vigil은 2027년, 스타워즈 구공화국의 기사단 리메이크는 PS5 재공개 트레일러만 나왔고 출시일은 미정이다. 해외 공식 공지 기준이며 한국 상점의 데모 제공 여부는 별도로 확인해야 한다.\n\n### 출처\n\n- [PlayStation의 TGA 신작과 일정 정리](https://blog.playstation.com/2026/12/10/the-game-awards-2026-highlights-27-games-coming-to-playstation/) (2026-12-10)\n\n## 10. 위치파이어 1.0, 내년 2월 16일 공개 예정\n\n게임 전반 · 2026-12-11 · 빠른 요약\n\nThe Astronauts가 TGA에서 위치파이어의 1.0 출시일을 2027년 2월 16일로 발표했다. 현재 Steam에서 구매할 수 있는 것은 얼리 액세스 버전이다. 이번에 나온 것은 정식 출시일과 새 영상이며 1.0 빌드가 배포된 것은 아니다.\n\n### 출처\n\n- [The Astronauts 1.0 발표](https://steamcommunity.com/app/3156770/announcements/detail/1851729137116880) (2026-12-11)\n- [Witchfire Steam 상점](https://store.steampowered.com/app/3156770/Witchfire/?l=koreana)\n\n## 11. GPT-6.3 Astra 공개: 영상과 소리를 함께 읽는 입력 추가\n\nAI · 2026-12-11 · 빠른 요약\n\nOpenAI가 GPT-6.3 Astra의 순차 제공을 시작했다. 음성 자체와 영상 속 움직임을 함께 읽을 수 있어, 게임 QA에서는 화면의 피격 반응과 효과음이 어긋나는 후보 구간을 찾는 데 써볼 수 있다. 사람의 프레임 단위 검수와 엔진 로그를 대체한다는 뜻은 아니며, 이 용도로는 직접 시험하지 않았다. 공식 API 가격은 100만 토큰당 입력 8달러, 캐시 입력 0.40달러, 출력 40달러로 전 세대와 같다.\n\n### 출처\n\n- [OpenAI 모델 발표와 가격](https://openai.com/index/introducing-gpt-6-3-astra/) (2026-12-11)\n"
+}
