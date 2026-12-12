@@ -1,0 +1,341 @@
+{
+  "date": "2026-12-13",
+  "title": "게임·AI 데일리 브리핑",
+  "intro": "2026년 12월 13일 일요일 오전 5시 한국시간 기준. 마라톤의 PC 셰이더 끊김, Unity 2D 물리 샘플, Godot 게임 잼을 살폈다. PoE2 핫픽스와 PC·콘솔에서 달라진 기능을 먼저 챙기고, 국내 공개 AI 모델 한 건을 덧붙였다.",
+  "items": [
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "마라톤 PC 끊김: 셰이더 준비를 매치 밖으로 옮기려는 이유",
+      "published": "2026-12-12",
+      "tags": [
+        "마라톤",
+        "셰이더",
+        "프레임타임"
+      ],
+      "short_summary": "번지는 심바이오시스 이후 늘어난 PC 끊김의 한 원인으로 그래픽 셰이더 컴파일을 지목했다. 매치 진입 전에 준비가 끝나지 않아 일부 이용자가 Beet 오류로 로비에 돌아가던 문제를 줄이려고 진입 조건을 완화했지만, 그 결과 준비가 덜 된 셰이더를 경기 중에 컴파일할 수 있게 됐다.",
+      "easy_explainer": "로딩 화면에서 내던 비용이 사라진 게 아니라, 처음 보는 개체나 이펙트가 화면에 나오는 순간으로 옮겨간 셈이다. 평균 FPS가 괜찮아도 그 순간 프레임 하나가 길어지면 눈에 띈다.",
+      "technical_context": "번지는 심바이오시스 중반에 매치메이킹 전, 게임을 시작할 때 대다수 셰이더를 미리 컴파일하고 캐시하는 단계를 도입할 계획이다. 캐시가 없는 첫 실행은 PC에 따라 몇 분 더 걸릴 수 있다. 적용이나 개선 폭을 확인한 결과는 아니다.",
+      "why_it_matters": "미리 준비 목록에 들어 있다는 것과 첫 드로우 전에 준비가 끝났다는 것은 다르다. 별개 예로 Unreal의 PSO 검증은 준비 목록에 없던 Missed와 요청했지만 첫 사용보다 늦은 Too Late를 구분한다. 마라톤이 Unreal을 쓴다는 뜻은 아니다.",
+      "developer_view": "같은 전투 경로를 차가운 캐시와 따뜻한 캐시에서 반복하고, 준비 요청·완료·첫 사용 시각과 긴 프레임을 나란히 기록하자. 준비가 이미 끝났다면 첫 텍스처 업로드 등 다른 원인도 따로 확인할 수 있다. Steam 체험권은 패키지 데이터상 한국시간 17일 01:00까지로 늘었으나, 기존 행사 공지와 시간이 다르며 콘솔에도 연장됐다는 뜻은 아니다.",
+      "summary": "번지는 심바이오시스 이후 늘어난 PC 끊김의 한 원인으로 그래픽 셰이더 컴파일을 지목했다. 매치 진입 전에 준비가 끝나지 않아 일부 이용자가 Beet 오류로 로비에 돌아가던 문제를 줄이려고 진입 조건을 완화했지만, 그 결과 준비가 덜 된 셰이더를 경기 중에 컴파일할 수 있게 됐다.",
+      "checked": "2026-12-13",
+      "source": "번지 개발팀의 원인 설명과 계획",
+      "url": "https://x.com/MarathonDevTeam/status/2131543223139193133",
+      "sources": [
+        {
+          "label": "번지 개발팀의 원인 설명과 계획",
+          "url": "https://x.com/MarathonDevTeam/status/2131543223139193133",
+          "accessed": "2026-12-13",
+          "published": "2026-12-12"
+        },
+        {
+          "label": "개발팀 게시물 미러",
+          "url": "https://nitter.gq/MarathonDevTeam/status/2131543223139193133",
+          "accessed": "2026-12-13"
+        },
+        {
+          "label": "Epic PSO 사전 준비 검증 문서",
+          "url": "https://dev.epicgames.com/documentation/unreal-engine/pso-precaching-for-unreal-engine",
+          "accessed": "2026-12-13"
+        },
+        {
+          "label": "Steam 체험권 패키지 만료 메타데이터",
+          "url": "https://steamdb.info/sub/1988511/",
+          "accessed": "2026-12-13"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "Unity Bunny Blitz: 새 2D 물리는 기존 Collider2D와 섞이지 않는다",
+      "published": "2026-12-11",
+      "tags": [
+        "Unity",
+        "Box2D",
+        "2D 물리"
+      ],
+      "short_summary": "Unity가 6.7의 Physics Core 2D를 시연하는 Bunny Blitz 샘플 영상을 11일 공개했다. 샘플과 기술 글은 그보다 먼저 나왔으며 병렬 물리, 파괴 가능한 타일맵, 동시에 동작하는 여러 물리 월드가 핵심이다. 기존 프로젝트의 물리 오브젝트가 자동으로 새 시스템으로 바뀌는 것은 아니다.",
+      "easy_explainer": "같은 화면에서 두 오브젝트가 겹쳐도 서로 다른 물리 시스템에 속하면 충돌이 계산되지 않는다. 기존 Rigidbody2D 캐릭터와 Physics Core 2D 장면을 일부만 섞으면 겉보기에는 정상이어도 이벤트가 오지 않을 수 있다.",
+      "technical_context": "새 컴포넌트 패키지는 Pose·Area·Constraint를 Inspector에서 작성할 수 있게 한다. Box2D v3 기반의 Unity.U2D.Physics API이며, 기존 Rigidbody2D·Collider2D 컴포넌트와 상호작용하지 않는다. 같은 시스템 안에서도 물리 월드와 필터 설정이 맞는지 따로 확인해야 한다.",
+      "why_it_matters": "전환 범위를 화면이 아니라 실제 충돌과 쿼리의 경계로 자르는 편이 안전하다. 예를 들어 작은 파괴 연출을 독립 월드에서 먼저 검증하고, 기존 캐릭터의 본체 충돌이나 저장 상태까지 한꺼번에 옮기지 않으면 어느 변경에서 문제가 생겼는지 알기 쉽다.",
+      "developer_view": "이식 전 대상 한 쌍으로 새 컴포넌트끼리의 충돌, 기존-신규 조합에서 이벤트가 오지 않는 것, 월드를 달리했을 때의 쿼리 범위를 차례대로 검증하자. 다량 생성 예제는 물리 프레임 시간과 렌더 시간을 따로 잰다. 이 브리핑에서는 샘플 소스 설명을 확인했으며 Unity에서 직접 실행하지 않았다.",
+      "summary": "Unity가 6.7의 Physics Core 2D를 시연하는 Bunny Blitz 샘플 영상을 11일 공개했다. 샘플과 기술 글은 그보다 먼저 나왔으며 병렬 물리, 파괴 가능한 타일맵, 동시에 동작하는 여러 물리 월드가 핵심이다. 기존 프로젝트의 물리 오브젝트가 자동으로 새 시스템으로 바뀌는 것은 아니다.",
+      "checked": "2026-12-13",
+      "source": "Unity 공식 샘플 영상",
+      "url": "https://www.youtube.com/watch?v=19CCPAQEPjM",
+      "sources": [
+        {
+          "label": "Unity 공식 샘플 영상",
+          "url": "https://www.youtube.com/watch?v=19CCPAQEPjM",
+          "accessed": "2026-12-13",
+          "published": "2026-12-11"
+        },
+        {
+          "label": "Unity 6.7 2D 물리 요약",
+          "url": "https://discussions.unity.com/t/2d-physics-core-in-unity-6-7-lts/1743695",
+          "accessed": "2026-12-13",
+          "published": "2026-12-10"
+        },
+        {
+          "label": "Bunny Blitz 기술 해설",
+          "url": "https://discussions.unity.com/t/bunny-blitz-2d-physics-core-sample-project-and-walkthrough/1743050",
+          "accessed": "2026-12-13",
+          "published": "2026-12-01"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "brief",
+      "title": "Godot Wild Jam 100회: 21일 오전 6시까지 제출",
+      "published": "2026-12-11",
+      "tags": [
+        "Godot",
+        "게임 잼",
+        "인디 개발"
+      ],
+      "short_summary": "Godot Wild Jam 100회가 열렸다. itch.io 제출 기간은 한국시간 12월 12일 06:00부터 21일 06:00까지다. 생성 AI로 만든 코드·그림·음악·대사 등은 허용되지 않으니 참가작에 쓸 리소스를 만들기 전에 규칙을 확인하자.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "Godot Wild Jam 100회가 열렸다. itch.io 제출 기간은 한국시간 12월 12일 06:00부터 21일 06:00까지다. 생성 AI로 만든 코드·그림·음악·대사 등은 허용되지 않으니 참가작에 쓸 리소스를 만들기 전에 규칙을 확인하자.",
+      "checked": "2026-12-13",
+      "source": "Godot 공식 블로그의 주최자 글",
+      "url": "https://godotengine.org/article/godot-wild-jam-100/",
+      "sources": [
+        {
+          "label": "Godot 공식 블로그의 주최자 글",
+          "url": "https://godotengine.org/article/godot-wild-jam-100/",
+          "accessed": "2026-12-13",
+          "published": "2026-12-11"
+        },
+        {
+          "label": "제출 기간과 참가 규칙",
+          "url": "https://itch.io/jam/godot-wild-jam-100",
+          "accessed": "2026-12-13"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "PoE2 정식 출시 후 핫픽스: 지진 후폭풍 피해와 보스 회피 판정 수정",
+      "published": "2026-12-12",
+      "tags": [
+        "PoE2",
+        "핫픽스",
+        "전투"
+      ],
+      "short_summary": "GGG의 1.0.0 핫픽스 3은 지진 후폭풍이 피해를 입히지 않던 문제와 인스턴스·클라이언트 충돌을 수정했다. 핫픽스 4는 루메리우스 2단계 일부 능력의 피해를 낮췄고, 핫픽스 5는 루메리우스와 6막 마지막 보스의 일부 기술을 구르기로 피할 수 없던 문제를 고쳤다. 별개로 핫픽스 5에서 Igniferis의 생명력 회복 효과는 계산 오류를 고칠 때까지 정식 출시 전 값으로 되돌렸다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "GGG의 1.0.0 핫픽스 3은 지진 후폭풍이 피해를 입히지 않던 문제와 인스턴스·클라이언트 충돌을 수정했다. 핫픽스 4는 루메리우스 2단계 일부 능력의 피해를 낮췄고, 핫픽스 5는 루메리우스와 6막 마지막 보스의 일부 기술을 구르기로 피할 수 없던 문제를 고쳤다. 별개로 핫픽스 5에서 Igniferis의 생명력 회복 효과는 계산 오류를 고칠 때까지 정식 출시 전 값으로 되돌렸다.",
+      "checked": "2026-12-13",
+      "source": "GGG 1.0.0 핫픽스 3",
+      "url": "https://pathofexile2.com/community/post/2591",
+      "sources": [
+        {
+          "label": "GGG 1.0.0 핫픽스 3",
+          "url": "https://pathofexile2.com/community/post/2591",
+          "accessed": "2026-12-13",
+          "published": "2026-12-12"
+        },
+        {
+          "label": "GGG 1.0.0 핫픽스 4",
+          "url": "https://pathofexile2.com/community/post/2895",
+          "accessed": "2026-12-13",
+          "published": "2026-12-12"
+        },
+        {
+          "label": "GGG 1.0.0 핫픽스 5",
+          "url": "https://pathofexile2.com/community/post/2941",
+          "accessed": "2026-12-13",
+          "published": "2026-12-12"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "컨트롤 레조넌트 1.5: 기본 PS5의 QSSR은 프레임 생성이 아니다",
+      "published": "2026-12-10",
+      "tags": [
+        "PS5",
+        "업스케일링",
+        "Remedy"
+      ],
+      "short_summary": "뒤늦게 확인한 12월 10일 업데이트. 컨트롤 레조넌트 1.5가 기본 PS5에 QSSR 업스케일링을 추가했다. 화면의 디테일을 복원하는 기술로 중간 프레임을 생성하지 않으며, 기존 성능 모드 목표는 이미 1440p·60fps였다. 별개의 무료 Windows Steam 데모는 한국어 UI·자막을 지원하고, 본편 Steam판으로 이어지는 진행은 첫 임무 Wake Up 종료 지점까지다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "뒤늦게 확인한 12월 10일 업데이트. 컨트롤 레조넌트 1.5가 기본 PS5에 QSSR 업스케일링을 추가했다. 화면의 디테일을 복원하는 기술로 중간 프레임을 생성하지 않으며, 기존 성능 모드 목표는 이미 1440p·60fps였다. 별개의 무료 Windows Steam 데모는 한국어 UI·자막을 지원하고, 본편 Steam판으로 이어지는 진행은 첫 임무 Wake Up 종료 지점까지다.",
+      "checked": "2026-12-13",
+      "source": "Remedy 1.5 공식 패치노트",
+      "url": "https://store.steampowered.com/news/app/3669870/view/668383840418401746",
+      "sources": [
+        {
+          "label": "Remedy 1.5 공식 패치노트",
+          "url": "https://store.steampowered.com/news/app/3669870/view/668383840418401746",
+          "accessed": "2026-12-13",
+          "published": "2026-12-10"
+        },
+        {
+          "label": "PlayStation 한국어 QSSR 설명",
+          "url": "https://blog.ko.playstation.com/2026/11/19/20261119-qssr/",
+          "accessed": "2026-12-13",
+          "published": "2026-11-19"
+        },
+        {
+          "label": "Remedy의 기존 그래픽 모드 목표",
+          "url": "https://blog.playstation.com/2026/09/15/control-resonant-ps5-features-detailed/",
+          "accessed": "2026-12-13",
+          "published": "2026-09-15"
+        },
+        {
+          "label": "Remedy 무료 Steam 데모 안내",
+          "url": "https://store.steampowered.com/news/app/3669870/view/668383840418401750",
+          "accessed": "2026-12-13",
+          "published": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "서브노티카 2 핫픽스: 큰 세이브가 안 열리거나 멀티에 못 들어가던 문제",
+      "published": "2026-12-10",
+      "tags": [
+        "서브노티카 2",
+        "세이브",
+        "멀티플레이"
+      ],
+      "short_summary": "뒤늦게 확인한 12월 10일 개발사 공지. Tar Trek 핫픽스 2는 커진 세이브가 로드되지 않던 문제와, 중복 위치 표식이나 세이브 안의 불필요한 데이터로 멀티 참가가 막히던 일부 문제를 수정했다. 제작사는 모드가 새 버전을 지원하기 전에는 모드를 잠시 비활성화하거나 제거한 뒤 실행하라고 안내했다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "뒤늦게 확인한 12월 10일 개발사 공지. Tar Trek 핫픽스 2는 커진 세이브가 로드되지 않던 문제와, 중복 위치 표식이나 세이브 안의 불필요한 데이터로 멀티 참가가 막히던 일부 문제를 수정했다. 제작사는 모드가 새 버전을 지원하기 전에는 모드를 잠시 비활성화하거나 제거한 뒤 실행하라고 안내했다.",
+      "checked": "2026-12-13",
+      "source": "Unknown Worlds 패치노트",
+      "url": "https://unknownworlds.com/en/news/subnautica-2-tar-trek-hotfix-2",
+      "sources": [
+        {
+          "label": "Unknown Worlds 패치노트",
+          "url": "https://unknownworlds.com/en/news/subnautica-2-tar-trek-hotfix-2",
+          "accessed": "2026-12-13",
+          "published": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "PewPew Live 2 Steam 출시: 탄막 아케이드에 온라인 리플레이",
+      "published": "2026-12-12",
+      "tags": [
+        "PewPew",
+        "인디",
+        "아케이드"
+      ],
+      "short_summary": "모바일로 먼저 나온 트윈스틱 슈팅 PewPew Live 2가 Steam에 출시됐다. 개발사는 120fps 이상을 지원하는 그래픽과 리플레이가 붙는 온라인 순위표를 소개했다. 개인 최고 기록을 보는 데 그치지 않고 다른 기록에서 이동 경로와 회피 타이밍을 볼 수 있는 점이 이 작품의 볼거리다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "모바일로 먼저 나온 트윈스틱 슈팅 PewPew Live 2가 Steam에 출시됐다. 개발사는 120fps 이상을 지원하는 그래픽과 리플레이가 붙는 온라인 순위표를 소개했다. 개인 최고 기록을 보는 데 그치지 않고 다른 기록에서 이동 경로와 회피 타이밍을 볼 수 있는 점이 이 작품의 볼거리다.",
+      "checked": "2026-12-13",
+      "source": "개발사 Steam 출시 공지",
+      "url": "https://steamcommunity.com/app/5493110/announcements/detail/1851729137123872",
+      "sources": [
+        {
+          "label": "개발사 Steam 출시 공지",
+          "url": "https://steamcommunity.com/app/5493110/announcements/detail/1851729137123872",
+          "accessed": "2026-12-13",
+          "published": "2026-12-12"
+        },
+        {
+          "label": "PewPew 개발사 사이트",
+          "url": "https://pewpew.live/",
+          "accessed": "2026-12-13"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "에픽 연말 무료 배포 첫 편: 스컬 앤 본즈 디럭스",
+      "published": "2026-12-10",
+      "tags": [
+        "Epic Games Store",
+        "유비소프트",
+        "무료 배포"
+      ],
+      "short_summary": "에픽 PC 상점에서 스컬 앤 본즈 디럭스 에디션을 무료로 받을 수 있다. 무료 등록 마감은 상품 페이지의 UTC 표기 기준 한국시간 12월 18일 01:00이고, 체험 기간만 열어주는 방식과 다른 상점 등록 행사다. 디럭스에는 본편과 일부 부가 콘텐츠가 포함되며 모든 유료 추가 콘텐츠가 포함되는 구성은 아니다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "에픽 PC 상점에서 스컬 앤 본즈 디럭스 에디션을 무료로 받을 수 있다. 무료 등록 마감은 상품 페이지의 UTC 표기 기준 한국시간 12월 18일 01:00이고, 체험 기간만 열어주는 방식과 다른 상점 등록 행사다. 디럭스에는 본편과 일부 부가 콘텐츠가 포함되며 모든 유료 추가 콘텐츠가 포함되는 구성은 아니다.",
+      "checked": "2026-12-13",
+      "source": "에픽 상품 페이지와 UTC 종료 표기",
+      "url": "https://store.epicgames.com/p/skull-and-bones--deluxe-edition",
+      "sources": [
+        {
+          "label": "에픽 상품 페이지와 UTC 종료 표기",
+          "url": "https://store.epicgames.com/p/skull-and-bones--deluxe-edition",
+          "accessed": "2026-12-13"
+        }
+      ]
+    },
+    {
+      "domain": "ai",
+      "category": "ai",
+      "depth": "brief",
+      "title": "카카오 Kanana-2-o 공개: 한국어 음성·이미지를 기기에서 이해하고 텍스트로 답한다",
+      "published": "2026-12-11",
+      "tags": [
+        "카카오",
+        "온디바이스",
+        "음성 인식"
+      ],
+      "short_summary": "카카오가 Kanana-2-o-1.3b 가중치를 공개했다. 언어 모델에 음성·비전 인코더를 더한 전체는 약 15.3억 파라미터이며, 한국어·영어 음성 스트리밍 인식·번역과 텍스트 응답을 지원한다. 말로 질문해도 이 공개 모델의 출력은 텍스트라 음성 NPC로 만들려면 별도 음성 합성이 필요하다. 실제 기기의 지연과 메모리는 시험하지 않았고, 배포 전에는 모델 카드의 Kanana Open License를 확인해야 한다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "카카오가 Kanana-2-o-1.3b 가중치를 공개했다. 언어 모델에 음성·비전 인코더를 더한 전체는 약 15.3억 파라미터이며, 한국어·영어 음성 스트리밍 인식·번역과 텍스트 응답을 지원한다. 말로 질문해도 이 공개 모델의 출력은 텍스트라 음성 NPC로 만들려면 별도 음성 합성이 필요하다. 실제 기기의 지연과 메모리는 시험하지 않았고, 배포 전에는 모델 카드의 Kanana Open License를 확인해야 한다.",
+      "checked": "2026-12-13",
+      "source": "카카오 기술 개발기",
+      "url": "https://tech.kakao.com/posts/853",
+      "sources": [
+        {
+          "label": "카카오 기술 개발기",
+          "url": "https://tech.kakao.com/posts/853",
+          "accessed": "2026-12-13",
+          "published": "2026-12-11"
+        },
+        {
+          "label": "공식 가중치와 모델 카드",
+          "url": "https://huggingface.co/kakaocorp/kanana-2-o-1.3b",
+          "accessed": "2026-12-13",
+          "published": "2026-12-11"
+        }
+      ]
+    }
+  ],
+  "original_markdown": "# 2026-12-13 게임·AI 데일리 브리핑\n\n2026년 12월 13일 일요일 오전 5시 한국시간 기준. 마라톤의 PC 셰이더 끊김, Unity 2D 물리 샘플, Godot 게임 잼을 살폈다. PoE2 핫픽스와 PC·콘솔에서 달라진 기능을 먼저 챙기고, 국내 공개 AI 모델 한 건을 덧붙였다.\n\n## 1. 마라톤 PC 끊김: 셰이더 준비를 매치 밖으로 옮기려는 이유\n\n게임 개발 · 2026-12-12 · 심층\n\n### 핵심 요약\n\n번지는 심바이오시스 이후 늘어난 PC 끊김의 한 원인으로 그래픽 셰이더 컴파일을 지목했다. 매치 진입 전에 준비가 끝나지 않아 일부 이용자가 Beet 오류로 로비에 돌아가던 문제를 줄이려고 진입 조건을 완화했지만, 그 결과 준비가 덜 된 셰이더를 경기 중에 컴파일할 수 있게 됐다.\n\n### 쉽게 이해하기\n\n로딩 화면에서 내던 비용이 사라진 게 아니라, 처음 보는 개체나 이펙트가 화면에 나오는 순간으로 옮겨간 셈이다. 평균 FPS가 괜찮아도 그 순간 프레임 하나가 길어지면 눈에 띈다.\n\n### 작동 원리와 배경\n\n번지는 심바이오시스 중반에 매치메이킹 전, 게임을 시작할 때 대다수 셰이더를 미리 컴파일하고 캐시하는 단계를 도입할 계획이다. 캐시가 없는 첫 실행은 PC에 따라 몇 분 더 걸릴 수 있다. 적용이나 개선 폭을 확인한 결과는 아니다.\n\n### 왜 중요한가\n\n미리 준비 목록에 들어 있다는 것과 첫 드로우 전에 준비가 끝났다는 것은 다르다. 별개 예로 Unreal의 PSO 검증은 준비 목록에 없던 Missed와 요청했지만 첫 사용보다 늦은 Too Late를 구분한다. 마라톤이 Unreal을 쓴다는 뜻은 아니다.\n\n### 개발자 관점\n\n같은 전투 경로를 차가운 캐시와 따뜻한 캐시에서 반복하고, 준비 요청·완료·첫 사용 시각과 긴 프레임을 나란히 기록하자. 준비가 이미 끝났다면 첫 텍스처 업로드 등 다른 원인도 따로 확인할 수 있다. Steam 체험권은 패키지 데이터상 한국시간 17일 01:00까지로 늘었으나, 기존 행사 공지와 시간이 다르며 콘솔에도 연장됐다는 뜻은 아니다.\n\n### 출처\n\n- [번지 개발팀의 원인 설명과 계획](https://x.com/MarathonDevTeam/status/2131543223139193133) (2026-12-12)\n- [개발팀 게시물 미러](https://nitter.gq/MarathonDevTeam/status/2131543223139193133)\n- [Epic PSO 사전 준비 검증 문서](https://dev.epicgames.com/documentation/unreal-engine/pso-precaching-for-unreal-engine)\n- [Steam 체험권 패키지 만료 메타데이터](https://steamdb.info/sub/1988511/)\n\n## 2. Unity Bunny Blitz: 새 2D 물리는 기존 Collider2D와 섞이지 않는다\n\n게임 개발 · 2026-12-11 · 심층\n\n### 핵심 요약\n\nUnity가 6.7의 Physics Core 2D를 시연하는 Bunny Blitz 샘플 영상을 11일 공개했다. 샘플과 기술 글은 그보다 먼저 나왔으며 병렬 물리, 파괴 가능한 타일맵, 동시에 동작하는 여러 물리 월드가 핵심이다. 기존 프로젝트의 물리 오브젝트가 자동으로 새 시스템으로 바뀌는 것은 아니다.\n\n### 쉽게 이해하기\n\n같은 화면에서 두 오브젝트가 겹쳐도 서로 다른 물리 시스템에 속하면 충돌이 계산되지 않는다. 기존 Rigidbody2D 캐릭터와 Physics Core 2D 장면을 일부만 섞으면 겉보기에는 정상이어도 이벤트가 오지 않을 수 있다.\n\n### 작동 원리와 배경\n\n새 컴포넌트 패키지는 Pose·Area·Constraint를 Inspector에서 작성할 수 있게 한다. Box2D v3 기반의 Unity.U2D.Physics API이며, 기존 Rigidbody2D·Collider2D 컴포넌트와 상호작용하지 않는다. 같은 시스템 안에서도 물리 월드와 필터 설정이 맞는지 따로 확인해야 한다.\n\n### 왜 중요한가\n\n전환 범위를 화면이 아니라 실제 충돌과 쿼리의 경계로 자르는 편이 안전하다. 예를 들어 작은 파괴 연출을 독립 월드에서 먼저 검증하고, 기존 캐릭터의 본체 충돌이나 저장 상태까지 한꺼번에 옮기지 않으면 어느 변경에서 문제가 생겼는지 알기 쉽다.\n\n### 개발자 관점\n\n이식 전 대상 한 쌍으로 새 컴포넌트끼리의 충돌, 기존-신규 조합에서 이벤트가 오지 않는 것, 월드를 달리했을 때의 쿼리 범위를 차례대로 검증하자. 다량 생성 예제는 물리 프레임 시간과 렌더 시간을 따로 잰다. 이 브리핑에서는 샘플 소스 설명을 확인했으며 Unity에서 직접 실행하지 않았다.\n\n### 출처\n\n- [Unity 공식 샘플 영상](https://www.youtube.com/watch?v=19CCPAQEPjM) (2026-12-11)\n- [Unity 6.7 2D 물리 요약](https://discussions.unity.com/t/2d-physics-core-in-unity-6-7-lts/1743695) (2026-12-10)\n- [Bunny Blitz 기술 해설](https://discussions.unity.com/t/bunny-blitz-2d-physics-core-sample-project-and-walkthrough/1743050) (2026-12-01)\n\n## 3. Godot Wild Jam 100회: 21일 오전 6시까지 제출\n\n게임 개발 · 2026-12-11 · 빠른 요약\n\nGodot Wild Jam 100회가 열렸다. itch.io 제출 기간은 한국시간 12월 12일 06:00부터 21일 06:00까지다. 생성 AI로 만든 코드·그림·음악·대사 등은 허용되지 않으니 참가작에 쓸 리소스를 만들기 전에 규칙을 확인하자.\n\n### 출처\n\n- [Godot 공식 블로그의 주최자 글](https://godotengine.org/article/godot-wild-jam-100/) (2026-12-11)\n- [제출 기간과 참가 규칙](https://itch.io/jam/godot-wild-jam-100)\n\n## 4. PoE2 정식 출시 후 핫픽스: 지진 후폭풍 피해와 보스 회피 판정 수정\n\n게임 전반 · 2026-12-12 · 빠른 요약\n\nGGG의 1.0.0 핫픽스 3은 지진 후폭풍이 피해를 입히지 않던 문제와 인스턴스·클라이언트 충돌을 수정했다. 핫픽스 4는 루메리우스 2단계 일부 능력의 피해를 낮췄고, 핫픽스 5는 루메리우스와 6막 마지막 보스의 일부 기술을 구르기로 피할 수 없던 문제를 고쳤다. 별개로 핫픽스 5에서 Igniferis의 생명력 회복 효과는 계산 오류를 고칠 때까지 정식 출시 전 값으로 되돌렸다.\n\n### 출처\n\n- [GGG 1.0.0 핫픽스 3](https://pathofexile2.com/community/post/2591) (2026-12-12)\n- [GGG 1.0.0 핫픽스 4](https://pathofexile2.com/community/post/2895) (2026-12-12)\n- [GGG 1.0.0 핫픽스 5](https://pathofexile2.com/community/post/2941) (2026-12-12)\n\n## 5. 컨트롤 레조넌트 1.5: 기본 PS5의 QSSR은 프레임 생성이 아니다\n\n게임 전반 · 2026-12-10 · 빠른 요약\n\n뒤늦게 확인한 12월 10일 업데이트. 컨트롤 레조넌트 1.5가 기본 PS5에 QSSR 업스케일링을 추가했다. 화면의 디테일을 복원하는 기술로 중간 프레임을 생성하지 않으며, 기존 성능 모드 목표는 이미 1440p·60fps였다. 별개의 무료 Windows Steam 데모는 한국어 UI·자막을 지원하고, 본편 Steam판으로 이어지는 진행은 첫 임무 Wake Up 종료 지점까지다.\n\n### 출처\n\n- [Remedy 1.5 공식 패치노트](https://store.steampowered.com/news/app/3669870/view/668383840418401746) (2026-12-10)\n- [PlayStation 한국어 QSSR 설명](https://blog.ko.playstation.com/2026/11/19/20261119-qssr/) (2026-11-19)\n- [Remedy의 기존 그래픽 모드 목표](https://blog.playstation.com/2026/09/15/control-resonant-ps5-features-detailed/) (2026-09-15)\n- [Remedy 무료 Steam 데모 안내](https://store.steampowered.com/news/app/3669870/view/668383840418401750) (2026-12-10)\n\n## 6. 서브노티카 2 핫픽스: 큰 세이브가 안 열리거나 멀티에 못 들어가던 문제\n\n게임 전반 · 2026-12-10 · 빠른 요약\n\n뒤늦게 확인한 12월 10일 개발사 공지. Tar Trek 핫픽스 2는 커진 세이브가 로드되지 않던 문제와, 중복 위치 표식이나 세이브 안의 불필요한 데이터로 멀티 참가가 막히던 일부 문제를 수정했다. 제작사는 모드가 새 버전을 지원하기 전에는 모드를 잠시 비활성화하거나 제거한 뒤 실행하라고 안내했다.\n\n### 출처\n\n- [Unknown Worlds 패치노트](https://unknownworlds.com/en/news/subnautica-2-tar-trek-hotfix-2) (2026-12-10)\n\n## 7. PewPew Live 2 Steam 출시: 탄막 아케이드에 온라인 리플레이\n\n게임 전반 · 2026-12-12 · 빠른 요약\n\n모바일로 먼저 나온 트윈스틱 슈팅 PewPew Live 2가 Steam에 출시됐다. 개발사는 120fps 이상을 지원하는 그래픽과 리플레이가 붙는 온라인 순위표를 소개했다. 개인 최고 기록을 보는 데 그치지 않고 다른 기록에서 이동 경로와 회피 타이밍을 볼 수 있는 점이 이 작품의 볼거리다.\n\n### 출처\n\n- [개발사 Steam 출시 공지](https://steamcommunity.com/app/5493110/announcements/detail/1851729137123872) (2026-12-12)\n- [PewPew 개발사 사이트](https://pewpew.live/)\n\n## 8. 에픽 연말 무료 배포 첫 편: 스컬 앤 본즈 디럭스\n\n게임 전반 · 2026-12-10 · 빠른 요약\n\n에픽 PC 상점에서 스컬 앤 본즈 디럭스 에디션을 무료로 받을 수 있다. 무료 등록 마감은 상품 페이지의 UTC 표기 기준 한국시간 12월 18일 01:00이고, 체험 기간만 열어주는 방식과 다른 상점 등록 행사다. 디럭스에는 본편과 일부 부가 콘텐츠가 포함되며 모든 유료 추가 콘텐츠가 포함되는 구성은 아니다.\n\n### 출처\n\n- [에픽 상품 페이지와 UTC 종료 표기](https://store.epicgames.com/p/skull-and-bones--deluxe-edition)\n\n## 9. 카카오 Kanana-2-o 공개: 한국어 음성·이미지를 기기에서 이해하고 텍스트로 답한다\n\nAI · 2026-12-11 · 빠른 요약\n\n카카오가 Kanana-2-o-1.3b 가중치를 공개했다. 언어 모델에 음성·비전 인코더를 더한 전체는 약 15.3억 파라미터이며, 한국어·영어 음성 스트리밍 인식·번역과 텍스트 응답을 지원한다. 말로 질문해도 이 공개 모델의 출력은 텍스트라 음성 NPC로 만들려면 별도 음성 합성이 필요하다. 실제 기기의 지연과 메모리는 시험하지 않았고, 배포 전에는 모델 카드의 Kanana Open License를 확인해야 한다.\n\n### 출처\n\n- [카카오 기술 개발기](https://tech.kakao.com/posts/853) (2026-12-11)\n- [공식 가중치와 모델 카드](https://huggingface.co/kakaocorp/kanana-2-o-1.3b) (2026-12-11)\n"
+}
