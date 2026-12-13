@@ -1,0 +1,340 @@
+{
+  "date": "2026-12-14",
+  "title": "게임·AI 데일리 브리핑",
+  "intro": "2026년 12월 14일 월요일 오전 5시 한국시간 기준. Unity와 Godot에서 공유한 복셀 코어, 조명 계산을 워커로 옮긴 개발기, 모드와 퍼즐의 상태 복구를 살폈다. PoE2 신규 핫픽스와 오늘 열리는 실버 팰리스, 국내 테스트월드·콘솔 소식을 정리했다.",
+  "items": [
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "복셀 지형을 Unity와 Godot에서 공유하기: 포털 너머도 먼저 준비한다",
+      "published": "2026-12-12",
+      "tags": [
+        "Unity",
+        "Godot",
+        "C++",
+        "복셀",
+        "스트리밍"
+      ],
+      "short_summary": "Drawlabs가 11월 29일에 쓴 개발기를 12월 12일 갱신했다. 자체 C++17 복셀 코어를 Unity와 Godot 4.5 이상에서 공유하고, 지형에 가려진 청크를 그리지 않거나 포털 도착지의 청크를 미리 준비하는 선택 기능을 소개했다.",
+      "easy_explainer": "포털을 통과한 뒤 처음으로 도착지 지형을 만들면 화면이 늦게 뜰 수 있다. 이 구현은 플레이어 주변을 계속 불러오면서도 포털 너머의 일부 청크를 미리 확보하고, 준비가 끝났는지 게임 쪽에서 확인할 수 있게 한다.",
+      "technical_context": "32×32×32 청크의 생성·메시 구성·조명·저장은 같은 네이티브 코어에 두고, C ABI를 통해 엔진별 어댑터가 결과를 받는다. Godot 쪽 GDExtension은 메시 버퍼를 받아 ArrayMesh로 올린다. 렌더링이 통째로 공용인 것은 아니다. Godot의 셰이더·색 공간 처리는 별도로 맞췄으며, 공개된 Unity URP와 Godot Forward+ 화면은 시각 비교 자료다.",
+      "why_it_matters": "개발팀의 협곡 바닥 장면에서는 지형 가림을 켜자 제출 드로우 콜이 321회에서 159회로 줄었다. 특정 장면의 제출 수치이므로 GPU 프레임 시간이 절반이 됐다거나 두 엔진의 성능이 같다는 뜻은 아니다. 청크 생성 시간, 엔진 업로드, GPU 렌더링은 각각 비교해야 한다.",
+      "developer_view": "비슷한 프로젝트라면 두 엔진에서 화면을 맞추기 전에 동일한 시드로 청크 데이터와 메시 입력을 비교하는 테스트부터 만들자. 포털 통과 테스트는 도착지 준비 여부와 기존 지역의 지연 시간을 같이 기록하면, 미리 불러오기가 현재 구역을 굶기지 않는지 확인할 수 있다. 기사에 나온 방식의 독립 성능 측정은 하지 않았다.",
+      "summary": "Drawlabs가 11월 29일에 쓴 개발기를 12월 12일 갱신했다. 자체 C++17 복셀 코어를 Unity와 Godot 4.5 이상에서 공유하고, 지형에 가려진 청크를 그리지 않거나 포털 도착지의 청크를 미리 준비하는 선택 기능을 소개했다.",
+      "checked": "2026-12-14",
+      "source": "Drawlabs 개발기 및 수정 이력",
+      "url": "https://drawlabs.com/posts/voxel-engine-godot-parity-c-abi-12-optimizations-dusk-synth",
+      "sources": [
+        {
+          "label": "Drawlabs 개발기 및 수정 이력",
+          "url": "https://drawlabs.com/posts/voxel-engine-godot-parity-c-abi-12-optimizations-dusk-synth",
+          "accessed": "2026-12-14",
+          "published": "2026-12-12"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "Vespertales의 Unity 조명: 계산은 워커에, 텍스처 반영은 메인에",
+      "published": "2026-12-11",
+      "tags": [
+        "Unity",
+        "조명",
+        "최적화"
+      ],
+      "short_summary": "뒤늦게 확인한 12월 11일 개발기. Nebli Games는 손으로 그린 타일에 맞는 조명을 만들고, 빛의 범위와 그림자를 계산하는 작업을 백그라운드 스레드로 옮겼다. 개발자가 공개한 값은 메인 스레드 약 0.23ms와 워커 계산 약 8.5ms로, 서로 다른 구간이다.",
+      "easy_explainer": "불빛을 물처럼 퍼뜨리면 기둥 옆으로 돌아 반대편까지 닿는다. 이 개발기는 그런 확장 탐색으로 조명을 검사할 후보 타일을 고른 다음, 광원에서 각 위치로 직선을 그어 벽에 가려지는지를 별도로 확인한다.",
+      "technical_context": "그림자 가장자리는 한 점만 볼 때보다 주변을 여러 번 샘플링할 때 부드러워진다. 결과는 조명 텍스처로 만들어 스프라이트와 Spine 캐릭터, 3D 소품에 함께 사용한다. 워커는 숫자만 계산하고 Unity API를 건드리지 않으며, 메인 스레드가 입력을 모으고 결과를 업로드한다.",
+      "why_it_matters": "60fps의 한 프레임은 약 16.7ms다. 약 8.5ms의 계산을 메인 프레임 밖으로 옮겨 여유를 만들었지만, 계산 비용이 사라진 것은 아니다. 개발자의 프로파일에서 워커는 약 57% 동안 바빴고, 조명은 한 프레임 늦게 도착했다.",
+      "developer_view": "이 방식을 따라 해본다면 카메라를 급히 움직이거나 횃불을 연속으로 켰다 끄는 장면부터 확인하자. 조명 텍스처와 텍스처가 덮는 월드 좌표를 같은 결과 묶음으로 반영하면 한 프레임 전 텍스처가 새 위치에 잘못 붙는 문제를 검증하기 쉽다. 이는 적용 제안이며 게임의 구현을 재현한 결과는 아니다.",
+      "summary": "뒤늦게 확인한 12월 11일 개발기. Nebli Games는 손으로 그린 타일에 맞는 조명을 만들고, 빛의 범위와 그림자를 계산하는 작업을 백그라운드 스레드로 옮겼다. 개발자가 공개한 값은 메인 스레드 약 0.23ms와 워커 계산 약 8.5ms로, 서로 다른 구간이다.",
+      "checked": "2026-12-14",
+      "source": "Unity 개발자 기고: Vespertales 조명",
+      "url": "https://unity.com/blog/vespertales-flood-fill-light",
+      "sources": [
+        {
+          "label": "Unity 개발자 기고: Vespertales 조명",
+          "url": "https://unity.com/blog/vespertales-flood-fill-light",
+          "accessed": "2026-12-14",
+          "published": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "Idle Raiders 2.1.0: 모드 장식이 커지면 세이브를 어떻게 복구할까",
+      "published": "2026-12-13",
+      "tags": [
+        "세이브",
+        "Steam Workshop",
+        "Aseprite"
+      ],
+      "short_summary": "Idle Raiders: Second Run 2.1.0이 한국시간 13일 오전 8시 24분에 배포됐다. 창작마당 장식 업데이트로 기존 칸에 물건이 들어가지 않게 되면, 게임을 불러올 때 장식을 회수하고 게임 내 골드를 돌려준다.",
+      "easy_explainer": "저장 파일에서 장식 ID와 좌표를 정상적으로 읽어도 현재 버전의 장식이 그 좌표에 배치 가능하다는 보장은 없다. 한 칸 장식이 패치로 두 칸이 되면 옆 물건을 지우지 않고 커진 장식을 회수하는 식이다.",
+      "technical_context": "이 공지는 장식 팩 변경에 따른 복구 규칙이고, 구 브라우저판 세이브를 가져오는 절차와는 별개다. 제작 쪽에서는 팩 편집기가 Aseprite 스프라이트 시트 내보내기의 태그마다 장식을 하나씩 만들고 태그 이름을 붙인다. 창작마당 기능은 데모에는 없다.",
+      "why_it_matters": "유저 제작 콘텐츠는 게임 본체와 다른 시점에 업데이트된다. 저장 형식을 계속 읽을 수 있어도 버전이 달라진 장식 크기, 충돌, 배치 조건을 다시 검사하는 단계가 필요하다는 사례다.",
+      "developer_view": "자체 구현에서는 정상 장식은 그대로 두고, 잘못된 장식의 제거와 환불이 함께 저장되도록 설계하자. 같은 데이터를 두 번 불러와도 한 번만 환불되는지, 저장 중 종료했을 때 복구할 원본이 남는지를 따로 검사할 만하다. 이는 검증 제안이며 실제 게임의 내부 저장 방식은 공개되지 않았다.",
+      "summary": "Idle Raiders: Second Run 2.1.0이 한국시간 13일 오전 8시 24분에 배포됐다. 창작마당 장식 업데이트로 기존 칸에 물건이 들어가지 않게 되면, 게임을 불러올 때 장식을 회수하고 게임 내 골드를 돌려준다.",
+      "checked": "2026-12-14",
+      "source": "Snob Entertainment 패치·FAQ",
+      "url": "https://snobentertainment.com/idle-raiders-second-run",
+      "sources": [
+        {
+          "label": "Snob Entertainment 패치·FAQ",
+          "url": "https://snobentertainment.com/idle-raiders-second-run",
+          "accessed": "2026-12-14",
+          "published": "2026-12-12"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "Box Factory: 낙하를 되감는 퍼즐과 경쟁 기록을 따로 설계하기",
+      "published": "2026-12-12",
+      "tags": [
+        "퍼즐",
+        "되감기",
+        "리플레이",
+        "QA"
+      ],
+      "short_summary": "Box Factory 업데이트로 실행 취소를 길게 눌러 여러 수를 되돌릴 수 있고, 낙하나 압사 후에도 퍼즐 전체를 처음부터 풀지 않아도 된다. 기존 퍼즐 27개와 진행도는 유지되며, 각 퍼즐의 최단 시간과 최소 이동은 별도 순위표에 오른다.",
+      "easy_explainer": "상자를 잘못 밀었을 때 몇 초 전으로 돌아갈 수 있으면, 플레이어는 사다리나 순간이동 장치에서 위험한 수를 직접 시험해 볼 수 있다. 해결 과정의 실수를 복구하는 기능과, 해결한 결과를 어떤 기준으로 비교할지는 따로 결정할 수 있다.",
+      "technical_context": "비슷한 문제를 다룬 Blast Processed의 빌드 5는 연습 모드 저장 상태를 불러올 때 구간 기록이 일관되게 돌아오지 않던 문제를 수정했다. 또 Paradise의 벽 위치가 바뀌어 오래된 고스트의 마지막 동작이 어긋나도, 개발사는 그 변경 때문에 순위표를 초기화할 필요는 없다고 밝혔다.",
+      "why_it_matters": "퍼즐 진행을 계속할 수 있는지, 예전 리플레이가 새 맵에서 정확히 보이는지, 유효한 경쟁 기록인지는 별개의 문제다. Box Factory 업데이트 공지에는 되감은 플레이의 순위표 제출 조건이나 타이머 처리 방식이 명시돼 있지 않다.",
+      "developer_view": "자체 퍼즐에서는 상자를 밀며 순간이동이나 낙하가 발생한 직후 한 수를 되돌려 플레이어·상자 위치와 이동 횟수가 이전 상태로 돌아오는지 확인하자. 순위 제출과 연습 모드 복구는 다른 테스트로 두는 편이 좋다. 현재 Steam 상점에는 Box Factory의 한국어 인터페이스가 표시된다.",
+      "summary": "Box Factory 업데이트로 실행 취소를 길게 눌러 여러 수를 되돌릴 수 있고, 낙하나 압사 후에도 퍼즐 전체를 처음부터 풀지 않아도 된다. 기존 퍼즐 27개와 진행도는 유지되며, 각 퍼즐의 최단 시간과 최소 이동은 별도 순위표에 오른다.",
+      "checked": "2026-12-14",
+      "source": "Box Factory 개발자 패치 노트(보존본)",
+      "url": "https://steamdb.info/patchnotes/27344752/",
+      "sources": [
+        {
+          "label": "Box Factory 개발자 패치 노트(보존본)",
+          "url": "https://steamdb.info/patchnotes/27344752/",
+          "accessed": "2026-12-14",
+          "published": "2026-12-12"
+        },
+        {
+          "label": "Box Factory Steam 한국어 상점",
+          "url": "https://store.steampowered.com/app/1357750/Box_Factory/?l=koreana",
+          "accessed": "2026-12-14"
+        },
+        {
+          "label": "Blast Processed 개발자 패치 노트(보존본)",
+          "url": "https://steamdb.info/patchnotes/27297879/",
+          "accessed": "2026-12-14",
+          "published": "2026-12-12"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "PoE2 핫픽스 6·7: 균열 진행과 로그인 수정, 젬링 기술 조정",
+      "published": "2026-12-13",
+      "tags": [
+        "PoE2",
+        "핫픽스"
+      ],
+      "short_summary": "핫픽스 6은 균열 소굴의 벽을 태우는 능력을 받지 못하던 문제와 에픽 클라이언트 로그인 오류를 수정했다. 핫픽스 7은 젬링 마법사의 Lightning Slam 피해를 75% 줄이고 일부 상위 등급 Prospero's Coin 옵션 생성과 충돌을 수정했다. 두 공지에 블러드 메이지 직접 변경은 없으며, PoE1 패치는 아니다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "핫픽스 6은 균열 소굴의 벽을 태우는 능력을 받지 못하던 문제와 에픽 클라이언트 로그인 오류를 수정했다. 핫픽스 7은 젬링 마법사의 Lightning Slam 피해를 75% 줄이고 일부 상위 등급 Prospero's Coin 옵션 생성과 충돌을 수정했다. 두 공지에 블러드 메이지 직접 변경은 없으며, PoE1 패치는 아니다.",
+      "checked": "2026-12-14",
+      "source": "GGG 핫픽스 6",
+      "url": "https://pathofexile2.com/community/post/4349",
+      "sources": [
+        {
+          "label": "GGG 핫픽스 6",
+          "url": "https://pathofexile2.com/community/post/4349",
+          "accessed": "2026-12-14",
+          "published": "2026-12-13"
+        },
+        {
+          "label": "GGG 핫픽스 7",
+          "url": "https://pathofexile2.com/community/post/4505",
+          "accessed": "2026-12-14",
+          "published": "2026-12-13"
+        },
+        {
+          "label": "공식 패치 노트 원문·시각 보존본",
+          "url": "https://vaal.tools/patch-notes/",
+          "accessed": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "실버 팰리스, 14일 한국시간 정오 PC·PS5·모바일 동시 오픈 예정",
+      "published": "2026-12-11",
+      "tags": [
+        "신작",
+        "PC",
+        "PS5",
+        "모바일"
+      ],
+      "short_summary": "Elementa가 밝힌 개방 시각은 14일 11:00(UTC+8), 한국시간 정오다. PC 공식 클라이언트와 에픽게임즈 스토어, PS5, iOS·Android에서 사전 다운로드를 안내하고 있다. 05:00 기준은 오픈 전이며, PS5와 다른 기기에서 진행을 이어갈 계획이면 공식 이메일 연동 안내의 시작 순서를 먼저 확인하는 게 좋다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "Elementa가 밝힌 개방 시각은 14일 11:00(UTC+8), 한국시간 정오다. PC 공식 클라이언트와 에픽게임즈 스토어, PS5, iOS·Android에서 사전 다운로드를 안내하고 있다. 05:00 기준은 오픈 전이며, PS5와 다른 기기에서 진행을 이어갈 계획이면 공식 이메일 연동 안내의 시작 순서를 먼저 확인하는 게 좋다.",
+      "checked": "2026-12-14",
+      "source": "Elementa 글로벌 출시 FAQ",
+      "url": "https://silverpalace.elementagames.com/en-us/newsDetail?id=268",
+      "sources": [
+        {
+          "label": "Elementa 글로벌 출시 FAQ",
+          "url": "https://silverpalace.elementagames.com/en-us/newsDetail?id=268",
+          "accessed": "2026-12-14",
+          "published": "2026-12-11"
+        },
+        {
+          "label": "Elementa 한국어 PS5 계정 연동 안내",
+          "url": "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=198",
+          "accessed": "2026-12-14",
+          "published": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "메이플스토리 테스트월드: 시즌 5와 신규 보스 힐데 공개",
+      "published": "2026-12-12",
+      "tags": [
+        "메이플스토리",
+        "넥슨",
+        "테스트월드"
+      ],
+      "short_summary": "넥슨이 12일 테스트월드에 챌린저스 월드 시즌 5와 신규 보스 힐데를 공개했다. 테스트 공지 기준 그랜드마스터는 챌린저스 포인트 11만과 하드 힐데 1인 격파를 모두 요구한다. 본서버 육성 기간은 공지상 17일 점검 후 시작으로, 테스트월드 적용분과 구분해 볼 필요가 있다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "넥슨이 12일 테스트월드에 챌린저스 월드 시즌 5와 신규 보스 힐데를 공개했다. 테스트 공지 기준 그랜드마스터는 챌린저스 포인트 11만과 하드 힐데 1인 격파를 모두 요구한다. 본서버 육성 기간은 공지상 17일 점검 후 시작으로, 테스트월드 적용분과 구분해 볼 필요가 있다.",
+      "checked": "2026-12-14",
+      "source": "넥슨 메이플스토리 테스트월드 업데이트",
+      "url": "https://maplestory.nexon.com/testworld/news/update/211",
+      "sources": [
+        {
+          "label": "넥슨 메이플스토리 테스트월드 업데이트",
+          "url": "https://maplestory.nexon.com/testworld/news/update/211",
+          "accessed": "2026-12-14",
+          "published": "2026-12-12"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "더 더스크블러즈, 한국 3월 18일 발매와 한정판 본체 공개",
+      "published": "2026-12-11",
+      "tags": [
+        "Nintendo Switch 2",
+        "프롬소프트웨어",
+        "출시일"
+      ],
+      "short_summary": "한국닌텐도가 프롬소프트웨어의 Switch 2용 더 더스크블러즈를 2027년 3월 18일 출시한다고 공지했다. 최대 8명이 다른 플레이어나 적과 싸우는 멀티플레이 액션이며, 같은 날 특별 디자인 본체가 나온다. 한국 예약 일정은 이 공지에서 확인되지 않았다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "한국닌텐도가 프롬소프트웨어의 Switch 2용 더 더스크블러즈를 2027년 3월 18일 출시한다고 공지했다. 최대 8명이 다른 플레이어나 적과 싸우는 멀티플레이 액션이며, 같은 날 특별 디자인 본체가 나온다. 한국 예약 일정은 이 공지에서 확인되지 않았다.",
+      "checked": "2026-12-14",
+      "source": "한국닌텐도 발매 공지",
+      "url": "https://www.nintendo.com/kr/news/article/6L6BVZoGnNnkLh4X6gOX0K",
+      "sources": [
+        {
+          "label": "한국닌텐도 발매 공지",
+          "url": "https://www.nintendo.com/kr/news/article/6L6BVZoGnNnkLh4X6gOX0K",
+          "accessed": "2026-12-14",
+          "published": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "스파이로 신작의 Switch 2 패키지는 키 카드",
+      "published": "2026-12-11",
+      "tags": [
+        "Nintendo Switch 2",
+        "스파이로",
+        "패키지"
+      ],
+      "short_summary": "Activision은 2027년 4월 2일 출시 예정인 Spyro: A Realm Beyond의 Switch 2 실물 일반판이 키 카드라고 안내했다. 키 카드는 처음에 인터넷으로 본편을 내려받을 여유 저장 공간이 필요하고, 받은 뒤에도 플레이하려면 카드를 꽂아야 한다. 한국 판매 구성과 가격은 별도 확인이 필요하다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "Activision은 2027년 4월 2일 출시 예정인 Spyro: A Realm Beyond의 Switch 2 실물 일반판이 키 카드라고 안내했다. 키 카드는 처음에 인터넷으로 본편을 내려받을 여유 저장 공간이 필요하고, 받은 뒤에도 플레이하려면 카드를 꽂아야 한다. 한국 판매 구성과 가격은 별도 확인이 필요하다.",
+      "checked": "2026-12-14",
+      "source": "Activision 플랫폼·에디션 FAQ",
+      "url": "https://support.activision.com/spyro-a-realm-beyond/articles/spyro-a-realm-beyond-editions",
+      "sources": [
+        {
+          "label": "Activision 플랫폼·에디션 FAQ",
+          "url": "https://support.activision.com/spyro-a-realm-beyond/articles/spyro-a-realm-beyond-editions",
+          "accessed": "2026-12-14",
+          "published": "2026-12-11"
+        },
+        {
+          "label": "한국닌텐도 키 카드 안내",
+          "url": "https://www.nintendo.com/kr/games/switch2/key-card/",
+          "accessed": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "팰월드 Steam 본편 무료 체험, 화요일 새벽 3시까지",
+      "published": "2026-12-11",
+      "tags": [
+        "Steam",
+        "팰월드",
+        "무료 체험"
+      ],
+      "short_summary": "놓치기 쉬운 주말 체험 일정. Pocketpair가 밝힌 종료는 14일 오전 10시 PST, 한국시간 15일 화요일 오전 3시다. Steam에서 기간 중 본편을 플레이하는 행사이며, 영구 소장이나 PS5 무료 플레이를 뜻하지 않는다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "놓치기 쉬운 주말 체험 일정. Pocketpair가 밝힌 종료는 14일 오전 10시 PST, 한국시간 15일 화요일 오전 3시다. Steam에서 기간 중 본편을 플레이하는 행사이며, 영구 소장이나 PS5 무료 플레이를 뜻하지 않는다.",
+      "checked": "2026-12-14",
+      "source": "Pocketpair 무료 체험 안내",
+      "url": "https://pocketpair.jp/en/game-news/play-palworld-for-free-on-steam-this-weekend/",
+      "sources": [
+        {
+          "label": "Pocketpair 무료 체험 안내",
+          "url": "https://pocketpair.jp/en/game-news/play-palworld-for-free-on-steam-this-weekend/",
+          "accessed": "2026-12-14",
+          "published": "2026-12-11"
+        },
+        {
+          "label": "Steam 개발사 공지",
+          "url": "https://store.steampowered.com/news/app/1623730/view/674013973523202364",
+          "accessed": "2026-12-14",
+          "published": "2026-12-10"
+        }
+      ]
+    }
+  ],
+  "original_markdown": "# 2026-12-14 게임·AI 데일리 브리핑\n\n2026년 12월 14일 월요일 오전 5시 한국시간 기준. Unity와 Godot에서 공유한 복셀 코어, 조명 계산을 워커로 옮긴 개발기, 모드와 퍼즐의 상태 복구를 살폈다. PoE2 신규 핫픽스와 오늘 열리는 실버 팰리스, 국내 테스트월드·콘솔 소식을 정리했다.\n\n## 1. 복셀 지형을 Unity와 Godot에서 공유하기: 포털 너머도 먼저 준비한다\n\n게임 개발 · 2026-12-12 · 심층\n\n### 핵심 요약\n\nDrawlabs가 11월 29일에 쓴 개발기를 12월 12일 갱신했다. 자체 C++17 복셀 코어를 Unity와 Godot 4.5 이상에서 공유하고, 지형에 가려진 청크를 그리지 않거나 포털 도착지의 청크를 미리 준비하는 선택 기능을 소개했다.\n\n### 쉽게 이해하기\n\n포털을 통과한 뒤 처음으로 도착지 지형을 만들면 화면이 늦게 뜰 수 있다. 이 구현은 플레이어 주변을 계속 불러오면서도 포털 너머의 일부 청크를 미리 확보하고, 준비가 끝났는지 게임 쪽에서 확인할 수 있게 한다.\n\n### 작동 원리와 배경\n\n32×32×32 청크의 생성·메시 구성·조명·저장은 같은 네이티브 코어에 두고, C ABI를 통해 엔진별 어댑터가 결과를 받는다. Godot 쪽 GDExtension은 메시 버퍼를 받아 ArrayMesh로 올린다. 렌더링이 통째로 공용인 것은 아니다. Godot의 셰이더·색 공간 처리는 별도로 맞췄으며, 공개된 Unity URP와 Godot Forward+ 화면은 시각 비교 자료다.\n\n### 왜 중요한가\n\n개발팀의 협곡 바닥 장면에서는 지형 가림을 켜자 제출 드로우 콜이 321회에서 159회로 줄었다. 특정 장면의 제출 수치이므로 GPU 프레임 시간이 절반이 됐다거나 두 엔진의 성능이 같다는 뜻은 아니다. 청크 생성 시간, 엔진 업로드, GPU 렌더링은 각각 비교해야 한다.\n\n### 개발자 관점\n\n비슷한 프로젝트라면 두 엔진에서 화면을 맞추기 전에 동일한 시드로 청크 데이터와 메시 입력을 비교하는 테스트부터 만들자. 포털 통과 테스트는 도착지 준비 여부와 기존 지역의 지연 시간을 같이 기록하면, 미리 불러오기가 현재 구역을 굶기지 않는지 확인할 수 있다. 기사에 나온 방식의 독립 성능 측정은 하지 않았다.\n\n### 출처\n\n- [Drawlabs 개발기 및 수정 이력](https://drawlabs.com/posts/voxel-engine-godot-parity-c-abi-12-optimizations-dusk-synth) (2026-12-12)\n\n## 2. Vespertales의 Unity 조명: 계산은 워커에, 텍스처 반영은 메인에\n\n게임 개발 · 2026-12-11 · 심층\n\n### 핵심 요약\n\n뒤늦게 확인한 12월 11일 개발기. Nebli Games는 손으로 그린 타일에 맞는 조명을 만들고, 빛의 범위와 그림자를 계산하는 작업을 백그라운드 스레드로 옮겼다. 개발자가 공개한 값은 메인 스레드 약 0.23ms와 워커 계산 약 8.5ms로, 서로 다른 구간이다.\n\n### 쉽게 이해하기\n\n불빛을 물처럼 퍼뜨리면 기둥 옆으로 돌아 반대편까지 닿는다. 이 개발기는 그런 확장 탐색으로 조명을 검사할 후보 타일을 고른 다음, 광원에서 각 위치로 직선을 그어 벽에 가려지는지를 별도로 확인한다.\n\n### 작동 원리와 배경\n\n그림자 가장자리는 한 점만 볼 때보다 주변을 여러 번 샘플링할 때 부드러워진다. 결과는 조명 텍스처로 만들어 스프라이트와 Spine 캐릭터, 3D 소품에 함께 사용한다. 워커는 숫자만 계산하고 Unity API를 건드리지 않으며, 메인 스레드가 입력을 모으고 결과를 업로드한다.\n\n### 왜 중요한가\n\n60fps의 한 프레임은 약 16.7ms다. 약 8.5ms의 계산을 메인 프레임 밖으로 옮겨 여유를 만들었지만, 계산 비용이 사라진 것은 아니다. 개발자의 프로파일에서 워커는 약 57% 동안 바빴고, 조명은 한 프레임 늦게 도착했다.\n\n### 개발자 관점\n\n이 방식을 따라 해본다면 카메라를 급히 움직이거나 횃불을 연속으로 켰다 끄는 장면부터 확인하자. 조명 텍스처와 텍스처가 덮는 월드 좌표를 같은 결과 묶음으로 반영하면 한 프레임 전 텍스처가 새 위치에 잘못 붙는 문제를 검증하기 쉽다. 이는 적용 제안이며 게임의 구현을 재현한 결과는 아니다.\n\n### 출처\n\n- [Unity 개발자 기고: Vespertales 조명](https://unity.com/blog/vespertales-flood-fill-light) (2026-12-11)\n\n## 3. Idle Raiders 2.1.0: 모드 장식이 커지면 세이브를 어떻게 복구할까\n\n게임 개발 · 2026-12-13 · 심층\n\n### 핵심 요약\n\nIdle Raiders: Second Run 2.1.0이 한국시간 13일 오전 8시 24분에 배포됐다. 창작마당 장식 업데이트로 기존 칸에 물건이 들어가지 않게 되면, 게임을 불러올 때 장식을 회수하고 게임 내 골드를 돌려준다.\n\n### 쉽게 이해하기\n\n저장 파일에서 장식 ID와 좌표를 정상적으로 읽어도 현재 버전의 장식이 그 좌표에 배치 가능하다는 보장은 없다. 한 칸 장식이 패치로 두 칸이 되면 옆 물건을 지우지 않고 커진 장식을 회수하는 식이다.\n\n### 작동 원리와 배경\n\n이 공지는 장식 팩 변경에 따른 복구 규칙이고, 구 브라우저판 세이브를 가져오는 절차와는 별개다. 제작 쪽에서는 팩 편집기가 Aseprite 스프라이트 시트 내보내기의 태그마다 장식을 하나씩 만들고 태그 이름을 붙인다. 창작마당 기능은 데모에는 없다.\n\n### 왜 중요한가\n\n유저 제작 콘텐츠는 게임 본체와 다른 시점에 업데이트된다. 저장 형식을 계속 읽을 수 있어도 버전이 달라진 장식 크기, 충돌, 배치 조건을 다시 검사하는 단계가 필요하다는 사례다.\n\n### 개발자 관점\n\n자체 구현에서는 정상 장식은 그대로 두고, 잘못된 장식의 제거와 환불이 함께 저장되도록 설계하자. 같은 데이터를 두 번 불러와도 한 번만 환불되는지, 저장 중 종료했을 때 복구할 원본이 남는지를 따로 검사할 만하다. 이는 검증 제안이며 실제 게임의 내부 저장 방식은 공개되지 않았다.\n\n### 출처\n\n- [Snob Entertainment 패치·FAQ](https://snobentertainment.com/idle-raiders-second-run) (2026-12-12)\n\n## 4. Box Factory: 낙하를 되감는 퍼즐과 경쟁 기록을 따로 설계하기\n\n게임 개발 · 2026-12-12 · 심층\n\n### 핵심 요약\n\nBox Factory 업데이트로 실행 취소를 길게 눌러 여러 수를 되돌릴 수 있고, 낙하나 압사 후에도 퍼즐 전체를 처음부터 풀지 않아도 된다. 기존 퍼즐 27개와 진행도는 유지되며, 각 퍼즐의 최단 시간과 최소 이동은 별도 순위표에 오른다.\n\n### 쉽게 이해하기\n\n상자를 잘못 밀었을 때 몇 초 전으로 돌아갈 수 있으면, 플레이어는 사다리나 순간이동 장치에서 위험한 수를 직접 시험해 볼 수 있다. 해결 과정의 실수를 복구하는 기능과, 해결한 결과를 어떤 기준으로 비교할지는 따로 결정할 수 있다.\n\n### 작동 원리와 배경\n\n비슷한 문제를 다룬 Blast Processed의 빌드 5는 연습 모드 저장 상태를 불러올 때 구간 기록이 일관되게 돌아오지 않던 문제를 수정했다. 또 Paradise의 벽 위치가 바뀌어 오래된 고스트의 마지막 동작이 어긋나도, 개발사는 그 변경 때문에 순위표를 초기화할 필요는 없다고 밝혔다.\n\n### 왜 중요한가\n\n퍼즐 진행을 계속할 수 있는지, 예전 리플레이가 새 맵에서 정확히 보이는지, 유효한 경쟁 기록인지는 별개의 문제다. Box Factory 업데이트 공지에는 되감은 플레이의 순위표 제출 조건이나 타이머 처리 방식이 명시돼 있지 않다.\n\n### 개발자 관점\n\n자체 퍼즐에서는 상자를 밀며 순간이동이나 낙하가 발생한 직후 한 수를 되돌려 플레이어·상자 위치와 이동 횟수가 이전 상태로 돌아오는지 확인하자. 순위 제출과 연습 모드 복구는 다른 테스트로 두는 편이 좋다. 현재 Steam 상점에는 Box Factory의 한국어 인터페이스가 표시된다.\n\n### 출처\n\n- [Box Factory 개발자 패치 노트(보존본)](https://steamdb.info/patchnotes/27344752/) (2026-12-12)\n- [Box Factory Steam 한국어 상점](https://store.steampowered.com/app/1357750/Box_Factory/?l=koreana)\n- [Blast Processed 개발자 패치 노트(보존본)](https://steamdb.info/patchnotes/27297879/) (2026-12-12)\n\n## 5. PoE2 핫픽스 6·7: 균열 진행과 로그인 수정, 젬링 기술 조정\n\n게임 전반 · 2026-12-13 · 빠른 요약\n\n핫픽스 6은 균열 소굴의 벽을 태우는 능력을 받지 못하던 문제와 에픽 클라이언트 로그인 오류를 수정했다. 핫픽스 7은 젬링 마법사의 Lightning Slam 피해를 75% 줄이고 일부 상위 등급 Prospero's Coin 옵션 생성과 충돌을 수정했다. 두 공지에 블러드 메이지 직접 변경은 없으며, PoE1 패치는 아니다.\n\n### 출처\n\n- [GGG 핫픽스 6](https://pathofexile2.com/community/post/4349) (2026-12-13)\n- [GGG 핫픽스 7](https://pathofexile2.com/community/post/4505) (2026-12-13)\n- [공식 패치 노트 원문·시각 보존본](https://vaal.tools/patch-notes/)\n\n## 6. 실버 팰리스, 14일 한국시간 정오 PC·PS5·모바일 동시 오픈 예정\n\n게임 전반 · 2026-12-11 · 빠른 요약\n\nElementa가 밝힌 개방 시각은 14일 11:00(UTC+8), 한국시간 정오다. PC 공식 클라이언트와 에픽게임즈 스토어, PS5, iOS·Android에서 사전 다운로드를 안내하고 있다. 05:00 기준은 오픈 전이며, PS5와 다른 기기에서 진행을 이어갈 계획이면 공식 이메일 연동 안내의 시작 순서를 먼저 확인하는 게 좋다.\n\n### 출처\n\n- [Elementa 글로벌 출시 FAQ](https://silverpalace.elementagames.com/en-us/newsDetail?id=268) (2026-12-11)\n- [Elementa 한국어 PS5 계정 연동 안내](https://silverpalace.elementagames.com/ko-kr/newsDetail?id=198) (2026-12-11)\n\n## 7. 메이플스토리 테스트월드: 시즌 5와 신규 보스 힐데 공개\n\n게임 전반 · 2026-12-12 · 빠른 요약\n\n넥슨이 12일 테스트월드에 챌린저스 월드 시즌 5와 신규 보스 힐데를 공개했다. 테스트 공지 기준 그랜드마스터는 챌린저스 포인트 11만과 하드 힐데 1인 격파를 모두 요구한다. 본서버 육성 기간은 공지상 17일 점검 후 시작으로, 테스트월드 적용분과 구분해 볼 필요가 있다.\n\n### 출처\n\n- [넥슨 메이플스토리 테스트월드 업데이트](https://maplestory.nexon.com/testworld/news/update/211) (2026-12-12)\n\n## 8. 더 더스크블러즈, 한국 3월 18일 발매와 한정판 본체 공개\n\n게임 전반 · 2026-12-11 · 빠른 요약\n\n한국닌텐도가 프롬소프트웨어의 Switch 2용 더 더스크블러즈를 2027년 3월 18일 출시한다고 공지했다. 최대 8명이 다른 플레이어나 적과 싸우는 멀티플레이 액션이며, 같은 날 특별 디자인 본체가 나온다. 한국 예약 일정은 이 공지에서 확인되지 않았다.\n\n### 출처\n\n- [한국닌텐도 발매 공지](https://www.nintendo.com/kr/news/article/6L6BVZoGnNnkLh4X6gOX0K) (2026-12-11)\n\n## 9. 스파이로 신작의 Switch 2 패키지는 키 카드\n\n게임 전반 · 2026-12-11 · 빠른 요약\n\nActivision은 2027년 4월 2일 출시 예정인 Spyro: A Realm Beyond의 Switch 2 실물 일반판이 키 카드라고 안내했다. 키 카드는 처음에 인터넷으로 본편을 내려받을 여유 저장 공간이 필요하고, 받은 뒤에도 플레이하려면 카드를 꽂아야 한다. 한국 판매 구성과 가격은 별도 확인이 필요하다.\n\n### 출처\n\n- [Activision 플랫폼·에디션 FAQ](https://support.activision.com/spyro-a-realm-beyond/articles/spyro-a-realm-beyond-editions) (2026-12-11)\n- [한국닌텐도 키 카드 안내](https://www.nintendo.com/kr/games/switch2/key-card/)\n\n## 10. 팰월드 Steam 본편 무료 체험, 화요일 새벽 3시까지\n\n게임 전반 · 2026-12-11 · 빠른 요약\n\n놓치기 쉬운 주말 체험 일정. Pocketpair가 밝힌 종료는 14일 오전 10시 PST, 한국시간 15일 화요일 오전 3시다. Steam에서 기간 중 본편을 플레이하는 행사이며, 영구 소장이나 PS5 무료 플레이를 뜻하지 않는다.\n\n### 출처\n\n- [Pocketpair 무료 체험 안내](https://pocketpair.jp/en/game-news/play-palworld-for-free-on-steam-this-weekend/) (2026-12-11)\n- [Steam 개발사 공지](https://store.steampowered.com/news/app/1623730/view/674013973523202364) (2026-12-10)\n"
+}
