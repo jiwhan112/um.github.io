@@ -1,0 +1,352 @@
+{
+  "date": "2026-12-15",
+  "title": "게임·AI 데일리 브리핑",
+  "intro": "2026년 12월 15일 화요일 오전 5시 한국시간 기준. Unity 7 공개 베타와 빌드 자동화·네트워크 변경을 살펴보고, Outbound가 기존 세이브에 새 NPC 대화를 더한 방식도 정리했다. 크로노 서울 테스트, PoE2 핫픽스와 국내외 콘솔 소식을 함께 담았다.",
+  "items": [
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "Unity 7 공개 베타: 엔진 버전보다 빌드 대상별 C# 차이부터 확인",
+      "published": "2026-12-14",
+      "tags": [
+        "Unity",
+        "엔진",
+        ".NET",
+        "마이그레이션"
+      ],
+      "short_summary": "Unity가 Unity 7 프리뷰의 공개 베타를 열었다. 이번 발표는 개발자가 새 환경에서 프로젝트를 시험할 수 있게 됐다는 소식이지, 정식판 출시나 기존 프로젝트의 즉시 이전 권고가 아니다.",
+      "easy_explainer": "같은 프로젝트가 에디터에서 열려도, 실제로 배포할 기기에서 같은 코드가 빌드된다는 뜻은 아니다. 새 C# 문법을 에디터에서 쓸 수 있는지와 목표 플랫폼에서도 쓸 수 있는지를 따로 확인해야 한다.",
+      "technical_context": "Unity는 CoreCLR 기반 개발 환경을 Unity 7의 변화로 소개한다. 베타 변경 기록은 지원 플랫폼에서 사용자 스크립트가 .NET 10과 C# 14를 사용하고, 그 외 플랫폼은 .NET Standard 2.1과 C# 9를 유지한다고 설명한다. 또 기존 DEVELOPMENT_BUILD 정의 대신 디버그·검사·계측 등 관리 코드 빌드 변형에 따라 관련 정의가 달라진다.",
+      "why_it_matters": "프로젝트가 쓰는 서드파티 패키지나 빌드 스크립트가 이전 정의와 런타임 동작을 전제로 하면, 에디터 플레이만으로는 문제를 발견하기 어렵다. Unity의 초기 호환성 방향은 개별 프로젝트와 플랫폼의 검증을 대신하지 않는다.",
+      "developer_view": "별도 브랜치의 작은 장면에서 기존 패키지 임포트, 에디터 플레이, 타깃 빌드를 같은 순서로 시험하자. 계측을 비교한다면 동일 장면에서 첫 로딩과 재로딩을 분리해 재고, 로그 코드가 예전 DEVELOPMENT_BUILD 조건에 묶여 있는지도 확인한다.",
+      "summary": "Unity가 Unity 7 프리뷰의 공개 베타를 열었다. 이번 발표는 개발자가 새 환경에서 프로젝트를 시험할 수 있게 됐다는 소식이지, 정식판 출시나 기존 프로젝트의 즉시 이전 권고가 아니다.",
+      "checked": "2026-12-15",
+      "source": "Unity 공식 베타 공개",
+      "url": "https://discussions.unity.com/t/unity-7-beta-preview-is-now-available/1743981",
+      "sources": [
+        {
+          "label": "Unity 공식 베타 공개",
+          "url": "https://discussions.unity.com/t/unity-7-beta-preview-is-now-available/1743981",
+          "accessed": "2026-12-15",
+          "published": "2026-12-14"
+        },
+        {
+          "label": "Unity Editor 베타 변경 기록",
+          "url": "https://unity.com/releases/editor/beta",
+          "accessed": "2026-12-15"
+        },
+        {
+          "label": "Unity 7 제품 안내",
+          "url": "https://unity.com/releases/unity-7",
+          "accessed": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "Unity Pipeline 1.1: 명령을 받았다는 응답과 빌드 완료가 달라진다",
+      "published": "2026-12-14",
+      "tags": [
+        "Unity",
+        "자동화",
+        "CLI",
+        "검증"
+      ],
+      "short_summary": "Unity Pipeline 1.1.0은 컴파일·비동기 테스트·빌드·패키지 작업을 CLI에서 끝까지 기다릴 수 있게 했다. 씬 전환이나 빌드가 에디터의 미저장 작업을 만났을 때도, 명시적인 지시 없이 저장하거나 버리지 않도록 동작을 바꿨다.",
+      "easy_explainer": "빌드 버튼을 눌렀다는 사실과 플레이어 빌드가 성공한 것은 별개다. 외부 스크립트도 명령의 최초 응답을 성공으로 취급하면, 컴파일이나 테스트가 끝나기 전에 다음 작업을 시작할 수 있다.",
+      "technical_context": "해당 명령은 작업 식별 정보를 반환하며, CLI의 --wait가 도메인 리로드를 넘어 결과를 따라간다. 새 버전에서는 프로젝트 설정 변경이 바로 디스크에 쓰이지 않는 경우 editor save_project가 필요하고, 씬 열기·만들기는 미저장 상태를 발견하면 명시적 처리 없이는 거절될 수 있다.",
+      "why_it_matters": "에디터 자동화를 실행 중인 개발자의 작업과 섞어 쓸 때 특히 중요하다. 자동으로 저장하면 실험 중인 설정이 의도치 않게 굳어지고, 반대로 저장하지 않은 설정을 빌드에 반영했다고 착각할 수도 있다.",
+      "developer_view": "CI와 로컬 자동화 모두 작업 시작·거절·최종 성공을 로그에서 구분하자. 실패 사례로 미저장 씬, 컴파일 오류, 재컴파일 중 도메인 리로드를 하나씩 넣고, 테스트가 끝나기 전 패키징이 실행되지 않는지 볼 만하다.",
+      "summary": "Unity Pipeline 1.1.0은 컴파일·비동기 테스트·빌드·패키지 작업을 CLI에서 끝까지 기다릴 수 있게 했다. 씬 전환이나 빌드가 에디터의 미저장 작업을 만났을 때도, 명시적인 지시 없이 저장하거나 버리지 않도록 동작을 바꿨다.",
+      "checked": "2026-12-15",
+      "source": "Unity Pipeline 1.1.0 공식 공지",
+      "url": "https://discussions.unity.com/t/unity-pipeline-1-1-0-is-out/1744000",
+      "sources": [
+        {
+          "label": "Unity Pipeline 1.1.0 공식 공지",
+          "url": "https://discussions.unity.com/t/unity-pipeline-1-1-0-is-out/1744000",
+          "accessed": "2026-12-15",
+          "published": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "Unity Netcode for Entities 7.3: 한 프레임에 몰린 스냅샷을 덮어쓰지 않는다",
+      "published": "2026-12-14",
+      "tags": [
+        "Unity",
+        "네트워크",
+        "ECS",
+        "스냅샷"
+      ],
+      "short_summary": "Netcode for Entities 7.3.0은 이전 틱 이후 도착한 스냅샷을 최신 한 장으로 덮어쓰던 동작을 바꿨다. 같은 때 도착했다는 이유로 버리지 않고 순서에 따라 처리하되, 틱당 상한을 넘어가는 항목은 나중으로 넘긴다.",
+      "easy_explainer": "서버 메시지 두 장이 같은 화면 프레임에 도착해도 네트워크에서 패킷 두 장을 잃은 것은 아니다. 수신 후 클라이언트가 버린 것과 아예 도착하지 않은 것을 구분해야 프레임 끊김의 원인을 좁힐 수 있다.",
+      "technical_context": "클라이언트의 MaxGhostSnapshotsProcessedPerFrame 기본값은 8, 최솟값은 4로 안내됐다. 넘친 스냅샷은 이후 틱으로 이월되고 32틱 확인 응답 창 밖으로 밀리면 버려진다. 분할 비신뢰 패킷의 순서 처리와 프로파일러 중복 집계도 바뀌어, 이전 버전의 손실 그래프와 숫자를 곧바로 비교하면 오해할 수 있다.",
+      "why_it_matters": "몰아서 받은 상태를 더 많이 처리하면 덮어쓰기 손실을 줄일 수 있지만 그만큼 한 틱의 작업량이 늘 수 있다. 수신 카운터와 실제 적용한 스냅샷 수를 나눠 재야 전송 문제와 처리 지연을 구별할 수 있다.",
+      "developer_view": "지연·지터를 주고 스냅샷 두 개가 같은 프레임에 도착하는 경우, 한도를 넘겨 이월되는 경우, 오래된 항목이 창 밖으로 밀리는 경우를 따로 재현하자. 큐 길이와 틱 처리 시간, 화면 끊김을 같이 기록하면 처리 한도를 왜 바꿨는지 설명할 수 있다.",
+      "summary": "Netcode for Entities 7.3.0은 이전 틱 이후 도착한 스냅샷을 최신 한 장으로 덮어쓰던 동작을 바꿨다. 같은 때 도착했다는 이유로 버리지 않고 순서에 따라 처리하되, 틱당 상한을 넘어가는 항목은 나중으로 넘긴다.",
+      "checked": "2026-12-15",
+      "source": "Unity Netcode for Entities 7.3.0 변경 기록",
+      "url": "https://discussions.unity.com/t/netcode-for-entities-7-3-0-is-now-available/1743976",
+      "sources": [
+        {
+          "label": "Unity Netcode for Entities 7.3.0 변경 기록",
+          "url": "https://discussions.unity.com/t/netcode-for-entities-7-3-0-is-now-available/1743976",
+          "accessed": "2026-12-15",
+          "published": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "Outbound의 NPC 업데이트: 이전 세이브에서도 새 대화가 자연스럽게 시작되게",
+      "published": "2026-12-14",
+      "tags": [
+        "NPC",
+        "대화",
+        "세이브",
+        "협동"
+      ],
+      "short_summary": "PS5에 Outbound의 Meet the Locals 업데이트가 나왔다. Square Glade는 조용한 탐험을 유지하기 위해 기존 구조물과 길 주변에 NPC를 두고, 이미 진행한 플레이어도 새 의뢰를 받을 수 있도록 대화 분기를 설계했다.",
+      "easy_explainer": "업데이트 전에 어떤 명소까지 들른 플레이어에게 처음 방문하라는 안내를 반복하면 어색하다. 반대로 예전에 그 장소를 들렀다고 새 NPC의 대화까지 끝난 것으로 처리하면 새 콘텐츠를 놓친다.",
+      "technical_context": "팀 설명에 따르면 대사는 날씨·시간대·상호작용한 명소·반려견 이름 등 상황에 따라 달라진다. 기존 세이브는 이미 완료한 활동을 알아보고 새 작업을 제공한다. 개발진은 새 애니메이션·소리·감정 표현과 협동 동기화도 다뤘다고 밝혔지만, 내부 세이브 구조나 전송 방식은 공개하지 않았다.",
+      "why_it_matters": "NPC 대사를 텍스트 자산만으로 보면 놓치기 쉬운 부분이 진입 조건이다. 이전 세이브에서 가지고 오는 사실, 업데이트 후 새로 쌓을 대화 진행, 현재 환경에만 의존하는 문구는 같은 변수로 다루기 어렵다.",
+      "developer_view": "내 프로젝트라면 새 게임, 업데이트 전 명소 방문, 업데이트 후 첫 대화, 협동 재접속을 별도 테스트로 둔다. 방문이나 의뢰 완료 플래그로 진입 분기를 고르고, 시간대와 날씨는 이미 고른 분기에서 문구를 꾸미는 데 쓰는 방식부터 검토할 만하다.",
+      "summary": "PS5에 Outbound의 Meet the Locals 업데이트가 나왔다. Square Glade는 조용한 탐험을 유지하기 위해 기존 구조물과 길 주변에 NPC를 두고, 이미 진행한 플레이어도 새 의뢰를 받을 수 있도록 대화 분기를 설계했다.",
+      "checked": "2026-12-15",
+      "source": "PlayStation Blog의 Outbound 제작진 기고",
+      "url": "https://blog.playstation.com/2026/12/14/behind-the-scenes-of-outbounds-meet-the-locals-update-out-today-on-ps5/",
+      "sources": [
+        {
+          "label": "PlayStation Blog의 Outbound 제작진 기고",
+          "url": "https://blog.playstation.com/2026/12/14/behind-the-scenes-of-outbounds-meet-the-locals-update-out-today-on-ps5/",
+          "accessed": "2026-12-15",
+          "published": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "brief",
+      "title": "Momentum Core Trials: 큐브 밀기와 자기 반동을 따로 가르치는 15개 레벨",
+      "published": "2026-12-14",
+      "tags": [
+        "레벨디자인",
+        "튜토리얼",
+        "플레이테스트"
+      ],
+      "short_summary": "Judev는 Steam 플레이테스트의 튜토리얼 5개를 15레벨 캠페인으로 교체했다. Push로 큐브를 옮기기, 같은 기술의 반동으로 자기 몸을 옮기기, 두 용법을 합치는 도전을 순서대로 배치한다. 낭떠러지를 벗어난 직후 잠깐 점프를 허용하고 연속 점프가 겹치는 것도 막았지만, 유예 시간의 수치는 공지하지 않았다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "Judev는 Steam 플레이테스트의 튜토리얼 5개를 15레벨 캠페인으로 교체했다. Push로 큐브를 옮기기, 같은 기술의 반동으로 자기 몸을 옮기기, 두 용법을 합치는 도전을 순서대로 배치한다. 낭떠러지를 벗어난 직후 잠깐 점프를 허용하고 연속 점프가 겹치는 것도 막았지만, 유예 시간의 수치는 공지하지 않았다.",
+      "checked": "2026-12-15",
+      "source": "개발자 패치 노트 원문 재게시",
+      "url": "https://steamdb.info/patchnotes/27372887/",
+      "sources": [
+        {
+          "label": "개발자 패치 노트 원문 재게시",
+          "url": "https://steamdb.info/patchnotes/27372887/",
+          "accessed": "2026-12-15",
+          "published": "2026-12-14"
+        },
+        {
+          "label": "Steam 플레이테스트와 지원 언어",
+          "url": "https://store.steampowered.com/app/5155190/",
+          "accessed": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "PoE2 핫픽스 8·9: 일부 복제 복귀 투사체는 임시로 피해 없음",
+      "published": "2026-12-14",
+      "tags": [
+        "PoE2",
+        "핫픽스",
+        "밸런스"
+      ],
+      "short_summary": "핫픽스 8은 인스턴스 충돌을 손봤고, 핫픽스 9는 Blazing Vortex 또는 Tornado Shot의 회오리에서 복제된 복귀 투사체가 피해를 주지 않게 했다. 전체 복귀 투사체나 해당 기술의 모든 피해를 없앤 것은 아니며 GGG는 재시작이 필요한 후속 패치에서 이 동작을 다시 조정한다고 밝혔다. Fragmentation Rounds가 빙결을 소모할 때 폭발이 의도보다 많이 발생하던 문제와 인스턴스 충돌 2건도 핫픽스 9에 포함됐다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "핫픽스 8은 인스턴스 충돌을 손봤고, 핫픽스 9는 Blazing Vortex 또는 Tornado Shot의 회오리에서 복제된 복귀 투사체가 피해를 주지 않게 했다. 전체 복귀 투사체나 해당 기술의 모든 피해를 없앤 것은 아니며 GGG는 재시작이 필요한 후속 패치에서 이 동작을 다시 조정한다고 밝혔다. Fragmentation Rounds가 빙결을 소모할 때 폭발이 의도보다 많이 발생하던 문제와 인스턴스 충돌 2건도 핫픽스 9에 포함됐다.",
+      "checked": "2026-12-15",
+      "source": "Grinding Gear Games 핫픽스 9",
+      "url": "https://pathofexile2.com/community/post/7232",
+      "sources": [
+        {
+          "label": "Grinding Gear Games 핫픽스 9",
+          "url": "https://pathofexile2.com/community/post/7232",
+          "accessed": "2026-12-15",
+          "published": "2026-12-14"
+        },
+        {
+          "label": "핫픽스 9 공지 전문 재게시",
+          "url": "https://pathofexile.gg/1-0-0-hotfix-9/",
+          "accessed": "2026-12-15",
+          "published": "2026-12-14"
+        },
+        {
+          "label": "Grinding Gear Games 핫픽스 8",
+          "url": "https://pathofexile2.com/community/post/6360",
+          "accessed": "2026-12-15",
+          "published": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "크로노 서울 첫 Steam 테스트: 적이 움직일 시간을 보고 카드를 놓는다",
+      "published": "2026-12-14",
+      "tags": [
+        "한국인디",
+        "Steam",
+        "덱빌딩"
+      ],
+      "short_summary": "Pixelian studio가 크로노 서울의 첫 공개 Windows 플레이테스트를 열었다. 무너진 강남을 탐색하고, 적의 행동 예고를 본 뒤 타임테이블에서 방어·이동·반격 카드를 배치하는 방식이다. 한국어 인터페이스와 자막을 지원하며, 개발사는 약 3주를 예상하지만 종료일을 확정하지 않았고 정식판에 테스트 진행도는 이어지지 않는다고 안내했다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "Pixelian studio가 크로노 서울의 첫 공개 Windows 플레이테스트를 열었다. 무너진 강남을 탐색하고, 적의 행동 예고를 본 뒤 타임테이블에서 방어·이동·반격 카드를 배치하는 방식이다. 한국어 인터페이스와 자막을 지원하며, 개발사는 약 3주를 예상하지만 종료일을 확정하지 않았고 정식판에 테스트 진행도는 이어지지 않는다고 안내했다.",
+      "checked": "2026-12-15",
+      "source": "크로노 서울 한국어 Steam 페이지",
+      "url": "https://store.steampowered.com/app/4155970/Chrono_Seoul/?l=koreana",
+      "sources": [
+        {
+          "label": "크로노 서울 한국어 Steam 페이지",
+          "url": "https://store.steampowered.com/app/4155970/Chrono_Seoul/?l=koreana",
+          "accessed": "2026-12-15"
+        },
+        {
+          "label": "Pixelian 첫 테스트 공지 Steam 피드",
+          "url": "https://store.steampowered.com/oldnews/?appgroupname=8BitMMO+-+Steam+Founder%27s+Pack+Deluxe&feed=steam_community_announcements&headlines=0&l=koreana",
+          "accessed": "2026-12-15",
+          "published": "2026-12-14"
+        },
+        {
+          "label": "SteamDB 테스트 앱 기록",
+          "url": "https://steamdb.info/app/5706920/",
+          "accessed": "2026-12-15",
+          "published": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "검은사막 모바일: 15일 에이전트 투입, 울루키타는 장비 성장과 연결",
+      "published": "2026-12-13",
+      "tags": [
+        "펄어비스",
+        "한국게임",
+        "모바일"
+      ],
+      "short_summary": "뒤늦게 확인한 12월 13일 칼페온 연회 소식이다. 펄어비스는 검은사막 모바일의 새 클래스 에이전트를 15일 모든 서비스 지역에 추가할 계획이라고 발표했다. 새 지역 울루키타에서는 신성 등급 태초의 장비 제작 재료를 얻을 수 있다고 안내했으며, 이 소식은 PC 검은사막 업데이트와 별개다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "뒤늦게 확인한 12월 13일 칼페온 연회 소식이다. 펄어비스는 검은사막 모바일의 새 클래스 에이전트를 15일 모든 서비스 지역에 추가할 계획이라고 발표했다. 새 지역 울루키타에서는 신성 등급 태초의 장비 제작 재료를 얻을 수 있다고 안내했으며, 이 소식은 PC 검은사막 업데이트와 별개다.",
+      "checked": "2026-12-15",
+      "source": "펄어비스 공식 칼페온 연회 보도자료",
+      "url": "https://www.pearlabyss.com/ko-KR/Board/Detail?_boardNo=15392",
+      "sources": [
+        {
+          "label": "펄어비스 공식 칼페온 연회 보도자료",
+          "url": "https://www.pearlabyss.com/ko-KR/Board/Detail?_boardNo=15392",
+          "accessed": "2026-12-15",
+          "published": "2026-12-13"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "STARDUST: Wish of Witch, PS5·Switch 2 디지털판 출시",
+      "published": "2026-12-14",
+      "tags": [
+        "한국인디",
+        "SRPG",
+        "PS5",
+        "Switch2"
+      ],
+      "short_summary": "한국 개발사 Kniv Studio의 픽셀 턴제 SRPG STARDUST: Wish of Witch가 PS5와 Switch 2에 디지털로 나왔다. 북미 닌텐도 상품 페이지에는 한국어가 지원 언어로 기재됐다. 패키지판은 별도 일정으로 2027년 3월 4일이 예고됐으며, 국내 스토어 가격이나 패키지 판매 지역은 이 발표만으로 확정할 수 없다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "한국 개발사 Kniv Studio의 픽셀 턴제 SRPG STARDUST: Wish of Witch가 PS5와 Switch 2에 디지털로 나왔다. 북미 닌텐도 상품 페이지에는 한국어가 지원 언어로 기재됐다. 패키지판은 별도 일정으로 2027년 3월 4일이 예고됐으며, 국내 스토어 가격이나 패키지 판매 지역은 이 발표만으로 확정할 수 없다.",
+      "checked": "2026-12-15",
+      "source": "퍼블리셔 콘솔 출시 보도자료",
+      "url": "https://www.gamespress.com/No-More-Wishing---STARDUST-Wish-Of-Witch-is-OUT-NOW-on-PS5-Nintendo-Sw",
+      "sources": [
+        {
+          "label": "퍼블리셔 콘솔 출시 보도자료",
+          "url": "https://www.gamespress.com/No-More-Wishing---STARDUST-Wish-Of-Witch-is-OUT-NOW-on-PS5-Nintendo-Sw",
+          "accessed": "2026-12-15",
+          "published": "2026-12-14"
+        },
+        {
+          "label": "북미 Nintendo Switch 2 상품 페이지",
+          "url": "https://www.nintendo.com/us/store/products/stardust-wish-of-witch-switch-2/",
+          "accessed": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "오늘의 출시 일정: 유카 레일리 임파서블 레어 결정판",
+      "published": "2026-12-15",
+      "tags": [
+        "Switch2",
+        "PS5",
+        "Steam",
+        "플랫폼게임"
+      ],
+      "short_summary": "Playtonic이 유카 레일리 앤 디 임파서블 레어의 결정판을 15일 Switch 2·PS5·Steam에 내놓을 예정이다. 2.5D 스테이지와 3D 오버월드를 오가며 오버월드에서 스테이지 자체를 바꿔 다른 길을 여는 작품이다. 기존판 무료 업그레이드는 공식 안내가 있지만 플랫폼별 받는 방법이 다르므로 보유판의 적용 조건과 국내 해금 시간은 별도로 확인해야 한다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "Playtonic이 유카 레일리 앤 디 임파서블 레어의 결정판을 15일 Switch 2·PS5·Steam에 내놓을 예정이다. 2.5D 스테이지와 3D 오버월드를 오가며 오버월드에서 스테이지 자체를 바꿔 다른 길을 여는 작품이다. 기존판 무료 업그레이드는 공식 안내가 있지만 플랫폼별 받는 방법이 다르므로 보유판의 적용 조건과 국내 해금 시간은 별도로 확인해야 한다.",
+      "checked": "2026-12-15",
+      "source": "Playtonic의 12월 15일 발매 안내",
+      "url": "https://www.playtonicgames.com/news/yooka-laylee-and-the-impossible-lair-definitive-edition-arrives-december-15th/",
+      "sources": [
+        {
+          "label": "Playtonic의 12월 15일 발매 안내",
+          "url": "https://www.playtonicgames.com/news/yooka-laylee-and-the-impossible-lair-definitive-edition-arrives-december-15th/",
+          "accessed": "2026-12-15",
+          "published": "2026-11-24"
+        },
+        {
+          "label": "Nintendo UK Switch 2 상품 일정",
+          "url": "https://www.nintendo.com/en-gb/Games/Nintendo-Switch-2-games/Yooka-Laylee-and-the-Impossible-Lair-Definitive-Edition-3252242.html",
+          "accessed": "2026-12-15"
+        }
+      ]
+    }
+  ],
+  "original_markdown": "# 2026-12-15 게임·AI 데일리 브리핑\n\n2026년 12월 15일 화요일 오전 5시 한국시간 기준. Unity 7 공개 베타와 빌드 자동화·네트워크 변경을 살펴보고, Outbound가 기존 세이브에 새 NPC 대화를 더한 방식도 정리했다. 크로노 서울 테스트, PoE2 핫픽스와 국내외 콘솔 소식을 함께 담았다.\n\n## 1. Unity 7 공개 베타: 엔진 버전보다 빌드 대상별 C# 차이부터 확인\n\n게임 개발 · 2026-12-14 · 심층\n\n### 핵심 요약\n\nUnity가 Unity 7 프리뷰의 공개 베타를 열었다. 이번 발표는 개발자가 새 환경에서 프로젝트를 시험할 수 있게 됐다는 소식이지, 정식판 출시나 기존 프로젝트의 즉시 이전 권고가 아니다.\n\n### 쉽게 이해하기\n\n같은 프로젝트가 에디터에서 열려도, 실제로 배포할 기기에서 같은 코드가 빌드된다는 뜻은 아니다. 새 C# 문법을 에디터에서 쓸 수 있는지와 목표 플랫폼에서도 쓸 수 있는지를 따로 확인해야 한다.\n\n### 작동 원리와 배경\n\nUnity는 CoreCLR 기반 개발 환경을 Unity 7의 변화로 소개한다. 베타 변경 기록은 지원 플랫폼에서 사용자 스크립트가 .NET 10과 C# 14를 사용하고, 그 외 플랫폼은 .NET Standard 2.1과 C# 9를 유지한다고 설명한다. 또 기존 DEVELOPMENT_BUILD 정의 대신 디버그·검사·계측 등 관리 코드 빌드 변형에 따라 관련 정의가 달라진다.\n\n### 왜 중요한가\n\n프로젝트가 쓰는 서드파티 패키지나 빌드 스크립트가 이전 정의와 런타임 동작을 전제로 하면, 에디터 플레이만으로는 문제를 발견하기 어렵다. Unity의 초기 호환성 방향은 개별 프로젝트와 플랫폼의 검증을 대신하지 않는다.\n\n### 개발자 관점\n\n별도 브랜치의 작은 장면에서 기존 패키지 임포트, 에디터 플레이, 타깃 빌드를 같은 순서로 시험하자. 계측을 비교한다면 동일 장면에서 첫 로딩과 재로딩을 분리해 재고, 로그 코드가 예전 DEVELOPMENT_BUILD 조건에 묶여 있는지도 확인한다.\n\n### 출처\n\n- [Unity 공식 베타 공개](https://discussions.unity.com/t/unity-7-beta-preview-is-now-available/1743981) (2026-12-14)\n- [Unity Editor 베타 변경 기록](https://unity.com/releases/editor/beta)\n- [Unity 7 제품 안내](https://unity.com/releases/unity-7)\n\n## 2. Unity Pipeline 1.1: 명령을 받았다는 응답과 빌드 완료가 달라진다\n\n게임 개발 · 2026-12-14 · 심층\n\n### 핵심 요약\n\nUnity Pipeline 1.1.0은 컴파일·비동기 테스트·빌드·패키지 작업을 CLI에서 끝까지 기다릴 수 있게 했다. 씬 전환이나 빌드가 에디터의 미저장 작업을 만났을 때도, 명시적인 지시 없이 저장하거나 버리지 않도록 동작을 바꿨다.\n\n### 쉽게 이해하기\n\n빌드 버튼을 눌렀다는 사실과 플레이어 빌드가 성공한 것은 별개다. 외부 스크립트도 명령의 최초 응답을 성공으로 취급하면, 컴파일이나 테스트가 끝나기 전에 다음 작업을 시작할 수 있다.\n\n### 작동 원리와 배경\n\n해당 명령은 작업 식별 정보를 반환하며, CLI의 --wait가 도메인 리로드를 넘어 결과를 따라간다. 새 버전에서는 프로젝트 설정 변경이 바로 디스크에 쓰이지 않는 경우 editor save_project가 필요하고, 씬 열기·만들기는 미저장 상태를 발견하면 명시적 처리 없이는 거절될 수 있다.\n\n### 왜 중요한가\n\n에디터 자동화를 실행 중인 개발자의 작업과 섞어 쓸 때 특히 중요하다. 자동으로 저장하면 실험 중인 설정이 의도치 않게 굳어지고, 반대로 저장하지 않은 설정을 빌드에 반영했다고 착각할 수도 있다.\n\n### 개발자 관점\n\nCI와 로컬 자동화 모두 작업 시작·거절·최종 성공을 로그에서 구분하자. 실패 사례로 미저장 씬, 컴파일 오류, 재컴파일 중 도메인 리로드를 하나씩 넣고, 테스트가 끝나기 전 패키징이 실행되지 않는지 볼 만하다.\n\n### 출처\n\n- [Unity Pipeline 1.1.0 공식 공지](https://discussions.unity.com/t/unity-pipeline-1-1-0-is-out/1744000) (2026-12-14)\n\n## 3. Unity Netcode for Entities 7.3: 한 프레임에 몰린 스냅샷을 덮어쓰지 않는다\n\n게임 개발 · 2026-12-14 · 심층\n\n### 핵심 요약\n\nNetcode for Entities 7.3.0은 이전 틱 이후 도착한 스냅샷을 최신 한 장으로 덮어쓰던 동작을 바꿨다. 같은 때 도착했다는 이유로 버리지 않고 순서에 따라 처리하되, 틱당 상한을 넘어가는 항목은 나중으로 넘긴다.\n\n### 쉽게 이해하기\n\n서버 메시지 두 장이 같은 화면 프레임에 도착해도 네트워크에서 패킷 두 장을 잃은 것은 아니다. 수신 후 클라이언트가 버린 것과 아예 도착하지 않은 것을 구분해야 프레임 끊김의 원인을 좁힐 수 있다.\n\n### 작동 원리와 배경\n\n클라이언트의 MaxGhostSnapshotsProcessedPerFrame 기본값은 8, 최솟값은 4로 안내됐다. 넘친 스냅샷은 이후 틱으로 이월되고 32틱 확인 응답 창 밖으로 밀리면 버려진다. 분할 비신뢰 패킷의 순서 처리와 프로파일러 중복 집계도 바뀌어, 이전 버전의 손실 그래프와 숫자를 곧바로 비교하면 오해할 수 있다.\n\n### 왜 중요한가\n\n몰아서 받은 상태를 더 많이 처리하면 덮어쓰기 손실을 줄일 수 있지만 그만큼 한 틱의 작업량이 늘 수 있다. 수신 카운터와 실제 적용한 스냅샷 수를 나눠 재야 전송 문제와 처리 지연을 구별할 수 있다.\n\n### 개발자 관점\n\n지연·지터를 주고 스냅샷 두 개가 같은 프레임에 도착하는 경우, 한도를 넘겨 이월되는 경우, 오래된 항목이 창 밖으로 밀리는 경우를 따로 재현하자. 큐 길이와 틱 처리 시간, 화면 끊김을 같이 기록하면 처리 한도를 왜 바꿨는지 설명할 수 있다.\n\n### 출처\n\n- [Unity Netcode for Entities 7.3.0 변경 기록](https://discussions.unity.com/t/netcode-for-entities-7-3-0-is-now-available/1743976) (2026-12-14)\n\n## 4. Outbound의 NPC 업데이트: 이전 세이브에서도 새 대화가 자연스럽게 시작되게\n\n게임 개발 · 2026-12-14 · 심층\n\n### 핵심 요약\n\nPS5에 Outbound의 Meet the Locals 업데이트가 나왔다. Square Glade는 조용한 탐험을 유지하기 위해 기존 구조물과 길 주변에 NPC를 두고, 이미 진행한 플레이어도 새 의뢰를 받을 수 있도록 대화 분기를 설계했다.\n\n### 쉽게 이해하기\n\n업데이트 전에 어떤 명소까지 들른 플레이어에게 처음 방문하라는 안내를 반복하면 어색하다. 반대로 예전에 그 장소를 들렀다고 새 NPC의 대화까지 끝난 것으로 처리하면 새 콘텐츠를 놓친다.\n\n### 작동 원리와 배경\n\n팀 설명에 따르면 대사는 날씨·시간대·상호작용한 명소·반려견 이름 등 상황에 따라 달라진다. 기존 세이브는 이미 완료한 활동을 알아보고 새 작업을 제공한다. 개발진은 새 애니메이션·소리·감정 표현과 협동 동기화도 다뤘다고 밝혔지만, 내부 세이브 구조나 전송 방식은 공개하지 않았다.\n\n### 왜 중요한가\n\nNPC 대사를 텍스트 자산만으로 보면 놓치기 쉬운 부분이 진입 조건이다. 이전 세이브에서 가지고 오는 사실, 업데이트 후 새로 쌓을 대화 진행, 현재 환경에만 의존하는 문구는 같은 변수로 다루기 어렵다.\n\n### 개발자 관점\n\n내 프로젝트라면 새 게임, 업데이트 전 명소 방문, 업데이트 후 첫 대화, 협동 재접속을 별도 테스트로 둔다. 방문이나 의뢰 완료 플래그로 진입 분기를 고르고, 시간대와 날씨는 이미 고른 분기에서 문구를 꾸미는 데 쓰는 방식부터 검토할 만하다.\n\n### 출처\n\n- [PlayStation Blog의 Outbound 제작진 기고](https://blog.playstation.com/2026/12/14/behind-the-scenes-of-outbounds-meet-the-locals-update-out-today-on-ps5/) (2026-12-14)\n\n## 5. Momentum Core Trials: 큐브 밀기와 자기 반동을 따로 가르치는 15개 레벨\n\n게임 개발 · 2026-12-14 · 빠른 요약\n\nJudev는 Steam 플레이테스트의 튜토리얼 5개를 15레벨 캠페인으로 교체했다. Push로 큐브를 옮기기, 같은 기술의 반동으로 자기 몸을 옮기기, 두 용법을 합치는 도전을 순서대로 배치한다. 낭떠러지를 벗어난 직후 잠깐 점프를 허용하고 연속 점프가 겹치는 것도 막았지만, 유예 시간의 수치는 공지하지 않았다.\n\n### 출처\n\n- [개발자 패치 노트 원문 재게시](https://steamdb.info/patchnotes/27372887/) (2026-12-14)\n- [Steam 플레이테스트와 지원 언어](https://store.steampowered.com/app/5155190/)\n\n## 6. PoE2 핫픽스 8·9: 일부 복제 복귀 투사체는 임시로 피해 없음\n\n게임 전반 · 2026-12-14 · 빠른 요약\n\n핫픽스 8은 인스턴스 충돌을 손봤고, 핫픽스 9는 Blazing Vortex 또는 Tornado Shot의 회오리에서 복제된 복귀 투사체가 피해를 주지 않게 했다. 전체 복귀 투사체나 해당 기술의 모든 피해를 없앤 것은 아니며 GGG는 재시작이 필요한 후속 패치에서 이 동작을 다시 조정한다고 밝혔다. Fragmentation Rounds가 빙결을 소모할 때 폭발이 의도보다 많이 발생하던 문제와 인스턴스 충돌 2건도 핫픽스 9에 포함됐다.\n\n### 출처\n\n- [Grinding Gear Games 핫픽스 9](https://pathofexile2.com/community/post/7232) (2026-12-14)\n- [핫픽스 9 공지 전문 재게시](https://pathofexile.gg/1-0-0-hotfix-9/) (2026-12-14)\n- [Grinding Gear Games 핫픽스 8](https://pathofexile2.com/community/post/6360) (2026-12-14)\n\n## 7. 크로노 서울 첫 Steam 테스트: 적이 움직일 시간을 보고 카드를 놓는다\n\n게임 전반 · 2026-12-14 · 빠른 요약\n\nPixelian studio가 크로노 서울의 첫 공개 Windows 플레이테스트를 열었다. 무너진 강남을 탐색하고, 적의 행동 예고를 본 뒤 타임테이블에서 방어·이동·반격 카드를 배치하는 방식이다. 한국어 인터페이스와 자막을 지원하며, 개발사는 약 3주를 예상하지만 종료일을 확정하지 않았고 정식판에 테스트 진행도는 이어지지 않는다고 안내했다.\n\n### 출처\n\n- [크로노 서울 한국어 Steam 페이지](https://store.steampowered.com/app/4155970/Chrono_Seoul/?l=koreana)\n- [Pixelian 첫 테스트 공지 Steam 피드](https://store.steampowered.com/oldnews/?appgroupname=8BitMMO+-+Steam+Founder%27s+Pack+Deluxe&feed=steam_community_announcements&headlines=0&l=koreana) (2026-12-14)\n- [SteamDB 테스트 앱 기록](https://steamdb.info/app/5706920/) (2026-12-14)\n\n## 8. 검은사막 모바일: 15일 에이전트 투입, 울루키타는 장비 성장과 연결\n\n게임 전반 · 2026-12-13 · 빠른 요약\n\n뒤늦게 확인한 12월 13일 칼페온 연회 소식이다. 펄어비스는 검은사막 모바일의 새 클래스 에이전트를 15일 모든 서비스 지역에 추가할 계획이라고 발표했다. 새 지역 울루키타에서는 신성 등급 태초의 장비 제작 재료를 얻을 수 있다고 안내했으며, 이 소식은 PC 검은사막 업데이트와 별개다.\n\n### 출처\n\n- [펄어비스 공식 칼페온 연회 보도자료](https://www.pearlabyss.com/ko-KR/Board/Detail?_boardNo=15392) (2026-12-13)\n\n## 9. STARDUST: Wish of Witch, PS5·Switch 2 디지털판 출시\n\n게임 전반 · 2026-12-14 · 빠른 요약\n\n한국 개발사 Kniv Studio의 픽셀 턴제 SRPG STARDUST: Wish of Witch가 PS5와 Switch 2에 디지털로 나왔다. 북미 닌텐도 상품 페이지에는 한국어가 지원 언어로 기재됐다. 패키지판은 별도 일정으로 2027년 3월 4일이 예고됐으며, 국내 스토어 가격이나 패키지 판매 지역은 이 발표만으로 확정할 수 없다.\n\n### 출처\n\n- [퍼블리셔 콘솔 출시 보도자료](https://www.gamespress.com/No-More-Wishing---STARDUST-Wish-Of-Witch-is-OUT-NOW-on-PS5-Nintendo-Sw) (2026-12-14)\n- [북미 Nintendo Switch 2 상품 페이지](https://www.nintendo.com/us/store/products/stardust-wish-of-witch-switch-2/)\n\n## 10. 오늘의 출시 일정: 유카 레일리 임파서블 레어 결정판\n\n게임 전반 · 2026-12-15 · 빠른 요약\n\nPlaytonic이 유카 레일리 앤 디 임파서블 레어의 결정판을 15일 Switch 2·PS5·Steam에 내놓을 예정이다. 2.5D 스테이지와 3D 오버월드를 오가며 오버월드에서 스테이지 자체를 바꿔 다른 길을 여는 작품이다. 기존판 무료 업그레이드는 공식 안내가 있지만 플랫폼별 받는 방법이 다르므로 보유판의 적용 조건과 국내 해금 시간은 별도로 확인해야 한다.\n\n### 출처\n\n- [Playtonic의 12월 15일 발매 안내](https://www.playtonicgames.com/news/yooka-laylee-and-the-impossible-lair-definitive-edition-arrives-december-15th/) (2026-11-24)\n- [Nintendo UK Switch 2 상품 일정](https://www.nintendo.com/en-gb/Games/Nintendo-Switch-2-games/Yooka-Laylee-and-the-Impossible-Lair-Definitive-Edition-3252242.html)\n"
+}
