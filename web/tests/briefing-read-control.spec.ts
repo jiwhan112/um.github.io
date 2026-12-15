@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {readFileSync} from 'node:fs';
 const date='2026-11-06',id=date+':0',other=date+':1';
 const url='daily-briefing/?date='+date;
 const storageKey='jiwhan-briefing-v1';
@@ -49,18 +50,24 @@ test('only opening a card marks it read, preserving bookmarks and the manual con
 });
 
 test('the last unread article stays open while disappearing from the filtered list',async({page,isMobile})=>{
- await page.goto(url);
+ const {items}=JSON.parse(readFileSync('../daily-briefing/data/'+date+'.json','utf8')) as {items:unknown[]};
+ const read=items.slice(1).map((_,i)=>date+':'+(i+1));
+ await page.addInitScript(({storageKey,read})=>{
+  if(!localStorage.getItem(storageKey))localStorage.setItem(storageKey,JSON.stringify({saved:[],read}));
+ },{storageKey,read});
+ await page.goto(url+'&unread=1');
+ const filter=page.getByRole('checkbox',{name:'안 읽은 기사'});
+ await expect(filter).toBeChecked();
  const cards=page.locator('.article-list-item');
- const title=await cards.first().locator('strong').innerText();
- await page.getByRole('textbox',{name:'기사 검색'}).fill(title);
- await page.getByRole('checkbox',{name:'안 읽은 기사'}).check();
  await expect(cards).toHaveCount(1);
+ const title=await cards.first().locator('strong').innerText();
  await cards.first().click();
  await expect(page.locator('.article-heading h1')).toHaveText(title);
  await expect(page.getByRole('button',{name:'읽음 완료',exact:true})).toBeVisible();
  await expect(cards).toHaveCount(0);
  if(isMobile)await page.getByRole('button',{name:'기사 목록',exact:true}).click();
  await expect(page.getByText('조건에 맞는 기사가 없습니다.')).toBeVisible();
- await page.getByRole('checkbox',{name:'안 읽은 기사'}).uncheck();
+ await filter.click();
+ await expect(filter).not.toBeChecked();
  await expect(cards.first().locator('.read-label')).toHaveText('읽음');
 });
