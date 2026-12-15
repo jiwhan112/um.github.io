@@ -1,0 +1,349 @@
+{
+  "date": "2026-12-16",
+  "title": "게임·AI 데일리 브리핑",
+  "intro": "12월 16일 수요일 오전 5시 한국시간 기준. 인왕 3 제작진은 적의 공격이 잘 읽히도록 동작과 실루엣을 함께 조정했다. Godot의 Jolt 조인트 측정과 openOMSI의 벤치마크 사례를 살펴보고, 팰월드·헤일로·PoE2 업데이트와 무료 인디 데모를 정리했다.",
+  "items": [
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "인왕 3의 적 디자인: 공격 전조가 안 읽히면 실루엣도 바꾼다",
+      "published": "2026-12-14 원 인터뷰 · 12-15 한국어판",
+      "tags": [
+        "애니메이션",
+        "전투 가독성",
+        "제작 사례"
+      ],
+      "short_summary": "Team NINJA 제작진은 적의 그림을 확정한 뒤 움직임을 붙이는 데 그치지 않는다. 액션 팀이 동작을 먼저 제안하기도 하고, 공격 전조가 잘 보이도록 외형과 실루엣까지 조정한다.",
+      "easy_explainer": "적이 검을 휘두르기 전, 플레이어가 먼저 보는 건 버튼 안내가 아니라 몸의 자세다. 어깨가 뒤로 젖는지, 몸이 낮아지는지 같은 변화가 보여야 공격 범위를 예상하고 피할 수 있다.",
+      "technical_context": "4Gamer 인터뷰에서 제작진은 디자인과 액션 사이에 피드백이 오가며, 동작을 전달하기 위해 형태를 수정한다고 설명했다. 적을 고를 때도 외모만 다른 적보다 서로 다른 전투 역할을 가진 적이 겹치지 않도록 본다. GameVu 기사는 같은 인터뷰의 한국어판이다.",
+      "why_it_matters": "전조가 안 보이면 이펙트를 더하는 것보다 자세나 무게중심을 바꾸는 편이 먼저일 수 있다. 적의 역할이 분명하면 외형 차이가 읽기 쉬운 대응법의 차이로 이어진다.",
+      "developer_view": "실제 게임 카메라와 캐릭터 크기에서 대기·공격 준비·타격·회복을 무음 및 이펙트 없이 보여 주자. 처음 보는 사람이 타격 전에 공격을 알아차리는지 확인하고, 개선 뒤에도 애니메이션 타격 이벤트와 실제 피해 판정 시점이 맞는지 비교한다.",
+      "summary": "Team NINJA 제작진은 적의 그림을 확정한 뒤 움직임을 붙이는 데 그치지 않는다. 액션 팀이 동작을 먼저 제안하기도 하고, 공격 전조가 잘 보이도록 외형과 실루엣까지 조정한다.",
+      "checked": "2026-12-16",
+      "source": "4Gamer 제작진 인터뷰",
+      "url": "https://www.4gamer.net/games/060/G106063/20261209023/",
+      "sources": [
+        {
+          "label": "4Gamer 제작진 인터뷰",
+          "url": "https://www.4gamer.net/games/060/G106063/20261209023/",
+          "accessed": "2026-12-16",
+          "published": "2026-12-14"
+        },
+        {
+          "label": "GameVu 한국어 인터뷰",
+          "url": "https://www.gamevu.co.kr/news/articleView.html?idxno=63208",
+          "accessed": "2026-12-16",
+          "published": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "Godot 4.9 개발판: Jolt 조인트에 걸리는 힘과 토크를 읽는다",
+      "published": "2026-12-15 00:04 KST 병합",
+      "tags": [
+        "Godot",
+        "Jolt",
+        "물리"
+      ],
+      "short_summary": "Godot의 개발 브랜치에 Jolt 조인트의 힘·토크 크기를 읽는 API가 병합됐다. 4.9 마일스톤의 변경이며 4.8 안정판 기능은 아니다. 자동으로 끊어지는 조인트도 아니다.",
+      "easy_explainer": "다리나 사슬의 연결부가 얼마나 버티고 있는지 읽고, 게임에서 정한 조건이 맞으면 그때 연결을 푸는 방식이다. 힘이 얼마나 큰지를 읽는 것과 어느 방향으로 밀렸는지 읽는 것은 서로 다르다.",
+      "technical_context": "새 API는 물리 스텝에서 제약을 만족시키기 위해 솔버가 계산한 값을 크기로 노출한다. 벡터는 제공하지 않고, Pin은 힘만 노출한다. 병합 소스에서 일반 회전 상태의 Hinge 힘 getter가 각운동 제약 항을 참조하는 점도 확인된다. 이를 검증된 선형 하중계로 간주하면 안 된다.",
+      "why_it_matters": "파손 연출을 물리와 맞추려면 최대 하중 한 번뿐 아니라 연속 초과 스텝 수, 초기 접촉, 무게와 물리 갱신 간격도 고려해야 한다. 다른 솔버나 스텝에서 튜닝한 수치가 그대로 통한다는 보장은 없다.",
+      "developer_view": "먼저 테스트 장면에서 로드와 토크를 따로 기록하자. 일정 하중과 한 프레임 충격을 분리하고, 원하는 수치가 나온 다음에만 파손 조건을 얹는다. 이번 내용은 병합 코드 확인이며 런타임 수치 검증은 아니다.",
+      "summary": "Godot의 개발 브랜치에 Jolt 조인트의 힘·토크 크기를 읽는 API가 병합됐다. 4.9 마일스톤의 변경이며 4.8 안정판 기능은 아니다. 자동으로 끊어지는 조인트도 아니다.",
+      "checked": "2026-12-16",
+      "source": "Godot 병합 PR",
+      "url": "https://github.com/godotengine/godot/pull/123875",
+      "sources": [
+        {
+          "label": "Godot 병합 PR",
+          "url": "https://github.com/godotengine/godot/pull/123875",
+          "accessed": "2026-12-16",
+          "published": "2026-12-14"
+        },
+        {
+          "label": "병합된 Hinge 구현",
+          "url": "https://github.com/godotengine/godot/blob/134e299/modules/jolt_physics/joints/jolt_hinge_joint_3d.cpp#L339-L377",
+          "accessed": "2026-12-16",
+          "published": "2026-12-14"
+        },
+        {
+          "label": "Godot 4.8 Hinge 문서",
+          "url": "https://docs.godotengine.org/en/4.8/classes/class_hingejoint3d.html",
+          "accessed": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "openOMSI 성능 표본: 같은 입력을 줬는데 다른 장면을 렌더링했다",
+      "published": "2026-12-14",
+      "tags": [
+        "Rust",
+        "wgpu",
+        "벤치마크"
+      ],
+      "short_summary": "openOMSI 기여자는 같은 가속 스크립트를 쓴 두 빌드에서 702.2 FPS와 606.2 FPS를 기록했다. 하지만 버스가 멈추는 곳이 달랐고, 정지 상태에서 다시 맞춰 비교한 값은 596.5 FPS와 604.1 FPS였다.",
+      "easy_explainer": "버스가 같은 길을 달리는 테스트 같아도 한쪽은 탁 트인 곳을 보고, 다른 쪽은 건물 옆에 서면 GPU에 그려 달라고 요청하는 장면부터 달라진다. 이때는 FPS 차이만으로 렌더러가 느려졌다고 말할 수 없다.",
+      "technical_context": "보고자는 앞선 연석 물리 변경 이후 스크립트를 그대로 재생해도 버스가 다른 곳에서 멈춘다고 설명했다. 정지 비교에서 두 측정값의 차이는 약 1.3%였다. 이슈 한 건의 특정 PC·장면 측정이며, 두 빌드 사이에 다른 변경도 있어 개별 원인의 비중을 확정할 수 없다.",
+      "why_it_matters": "렌더링 성능과 입력부터 보이는 결과까지의 성능은 다른 질문이다. 전자는 동일한 카메라 자세와 부하가 필요하고, 후자는 버전별 게임플레이·물리 차이 자체를 함께 관찰해야 한다.",
+      "developer_view": "렌더러 비교에서는 카메라 자세를 프레임별로 저장해 강제 재생하고, 해상도·그래픽 API·옵션을 고정한다. 게임 전체 비교라면 원래 입력 리플레이도 별도로 남기고, 평균 외에 긴 프레임과 카메라 위치가 바뀐 구간을 함께 표시한다.",
+      "summary": "openOMSI 기여자는 같은 가속 스크립트를 쓴 두 빌드에서 702.2 FPS와 606.2 FPS를 기록했다. 하지만 버스가 멈추는 곳이 달랐고, 정지 상태에서 다시 맞춰 비교한 값은 596.5 FPS와 604.1 FPS였다.",
+      "checked": "2026-12-16",
+      "source": "openOMSI 측정 보고",
+      "url": "https://github.com/openOMSI-org/openOMSI/issues/4854",
+      "sources": [
+        {
+          "label": "openOMSI 측정 보고",
+          "url": "https://github.com/openOMSI-org/openOMSI/issues/4854",
+          "accessed": "2026-12-16",
+          "published": "2026-12-14"
+        },
+        {
+          "label": "연석 물리 변경 PR",
+          "url": "https://github.com/openOMSI-org/openOMSI/pull/4763",
+          "accessed": "2026-12-16",
+          "published": "2026-12-13"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "팰월드 1.1 Side by Side: 탑 보스 영입과 일부 보스의 극한 난이도",
+      "published": "2026-12-15",
+      "tags": [
+        "팰월드",
+        "대형 업데이트"
+      ],
+      "short_summary": "Pocketpair가 정식 출시 뒤 첫 대형 업데이트 1.1을 공개했다. 일부 탑 보스 영입과 신규 스토리, 펠 스킨 22종이 추가됐고, 일부 보스에는 어려움 위 난이도인 Extreme이 생겼다. 보스별 해금 조건은 패치 노트에서 확인할 수 있다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "Pocketpair가 정식 출시 뒤 첫 대형 업데이트 1.1을 공개했다. 일부 탑 보스 영입과 신규 스토리, 펠 스킨 22종이 추가됐고, 일부 보스에는 어려움 위 난이도인 Extreme이 생겼다. 보스별 해금 조건은 패치 노트에서 확인할 수 있다.",
+      "checked": "2026-12-16",
+      "source": "Pocketpair 공식 발표",
+      "url": "https://www.pocketpair.jp/en/game-news/palworld-side-by-side-is-out-now/",
+      "sources": [
+        {
+          "label": "Pocketpair 공식 발표",
+          "url": "https://www.pocketpair.jp/en/game-news/palworld-side-by-side-is-out-now/",
+          "accessed": "2026-12-16",
+          "published": "2026-12-15"
+        },
+        {
+          "label": "Steam 공식 패치 노트",
+          "url": "https://store.steampowered.com/news/app/1623730/view/674013973523203753",
+          "accessed": "2026-12-16",
+          "published": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "헤일로 캠페인 이볼브드: 무료 파이어파이트와 시어터 추가",
+      "published": "2026-12-16 03:00 KST 배포",
+      "tags": [
+        "Halo",
+        "협동",
+        "리플레이"
+      ],
+      "short_summary": "최대 4명이 적 웨이브를 상대하는 파이어파이트가 Xbox Series X·S, PC, PS5에 추가됐다. 변형 규칙 9종과 전장 10곳을 제공하며, 파이어파이트는 플랫폼 간 매치메이킹과 전용 서버를 지원한다. 시어터는 캠페인·리믹스·파이어파이트 플레이를 다시 볼 수 있게 한다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "최대 4명이 적 웨이브를 상대하는 파이어파이트가 Xbox Series X·S, PC, PS5에 추가됐다. 변형 규칙 9종과 전장 10곳을 제공하며, 파이어파이트는 플랫폼 간 매치메이킹과 전용 서버를 지원한다. 시어터는 캠페인·리믹스·파이어파이트 플레이를 다시 볼 수 있게 한다.",
+      "checked": "2026-12-16",
+      "source": "Halo Waypoint 업데이트",
+      "url": "https://www.halowaypoint.com/news/firefight-winter-update-firefight-theater-and-more",
+      "sources": [
+        {
+          "label": "Halo Waypoint 업데이트",
+          "url": "https://www.halowaypoint.com/news/firefight-winter-update-firefight-theater-and-more",
+          "accessed": "2026-12-16",
+          "published": "2026-12-15"
+        },
+        {
+          "label": "Xbox Wire 배포 시간",
+          "url": "https://news.xbox.com/en-us/2026/12/14/halo-campaign-evolved-firefight-release-date/",
+          "accessed": "2026-12-16",
+          "published": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "PoE2 1.0.0b: 엔드게임 지도 정복자 전투를 부활 후 재도전",
+      "published": "2026-12-15 KST",
+      "tags": [
+        "PoE2",
+        "핫픽스"
+      ],
+      "short_summary": "1.0.0b는 정복자 관련 포털·임무 문제와 일부 충돌을 고쳤다. 후속 핫픽스는 엔드게임 지도에서 정복자 전투를 부활 뒤 다시 시도할 수 있게 바꿨다. 모든 보스에 적용되는 것은 아니며, 후속 핫픽스의 클라이언트 수정은 게임을 다시 시작해야 적용된다. 협동 충돌 수정이 PS5 두 계정 로그인 기능 복구를 뜻한다고 확인되지는 않았다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "1.0.0b는 정복자 관련 포털·임무 문제와 일부 충돌을 고쳤다. 후속 핫픽스는 엔드게임 지도에서 정복자 전투를 부활 뒤 다시 시도할 수 있게 바꿨다. 모든 보스에 적용되는 것은 아니며, 후속 핫픽스의 클라이언트 수정은 게임을 다시 시작해야 적용된다. 협동 충돌 수정이 PS5 두 계정 로그인 기능 복구를 뜻한다고 확인되지는 않았다.",
+      "checked": "2026-12-16",
+      "source": "GGG 1.0.0b 패치",
+      "url": "https://pathofexile2.com/community/post/8442",
+      "sources": [
+        {
+          "label": "GGG 1.0.0b 패치",
+          "url": "https://pathofexile2.com/community/post/8442",
+          "accessed": "2026-12-16",
+          "published": "2026-12-15"
+        },
+        {
+          "label": "GGG 후속 핫픽스",
+          "url": "https://pathofexile2.com/community/post/8957",
+          "accessed": "2026-12-16",
+          "published": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "After Hours 무료 데모: 분실물의 서류를 대조하는 심리 공포",
+      "published": "2026-12-15 07:48 KST 데모 출시",
+      "tags": [
+        "Steam",
+        "인디",
+        "한국어"
+      ],
+      "short_summary": "Windows용 무료 데모가 공개됐다. 분실물 데스크에서 물건과 문서를 맞춰 보고 반환·보고·보관 중 하나를 고르는 방식이다. 한국어 인터페이스와 자막이 등록돼 있으나 번역 품질은 직접 확인하지 않았다. 점프 스케어가 있으며 본편 출시와는 별개다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "Windows용 무료 데모가 공개됐다. 분실물 데스크에서 물건과 문서를 맞춰 보고 반환·보고·보관 중 하나를 고르는 방식이다. 한국어 인터페이스와 자막이 등록돼 있으나 번역 품질은 직접 확인하지 않았다. 점프 스케어가 있으며 본편 출시와는 별개다.",
+      "checked": "2026-12-16",
+      "source": "Steam 공식 데모 다운로드",
+      "url": "https://store.steampowered.com/app/5333040/",
+      "sources": [
+        {
+          "label": "Steam 공식 데모 다운로드",
+          "url": "https://store.steampowered.com/app/5333040/",
+          "accessed": "2026-12-16",
+          "published": "2026-12-15"
+        },
+        {
+          "label": "SteamDB 데모 시각과 언어 기록",
+          "url": "https://steamdb.info/app/5558110/",
+          "accessed": "2026-12-16",
+          "published": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "Domino Tinkerer 무료 데모: 배치와 물리 연쇄를 나눈 퍼즐",
+      "published": "2026-12-15 Steam 표기",
+      "tags": [
+        "Steam",
+        "인디",
+        "물리 퍼즐"
+      ],
+      "short_summary": "Steam에서 무료 데모를 받을 수 있다. 먼저 도미노를 배치하고 실행한 뒤, 연쇄가 체크포인트까지 도달하는지 확인하는 물리 퍼즐이다. 데모 공개이며 본편은 스토어 기준 2027년 1분기 예정이다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "Steam에서 무료 데모를 받을 수 있다. 먼저 도미노를 배치하고 실행한 뒤, 연쇄가 체크포인트까지 도달하는지 확인하는 물리 퍼즐이다. 데모 공개이며 본편은 스토어 기준 2027년 1분기 예정이다.",
+      "checked": "2026-12-16",
+      "source": "GoatFish Studios Steam 페이지",
+      "url": "https://store.steampowered.com/app/5440570/",
+      "sources": [
+        {
+          "label": "GoatFish Studios Steam 페이지",
+          "url": "https://store.steampowered.com/app/5440570/",
+          "accessed": "2026-12-16",
+          "published": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "domain": "ai",
+      "category": "ai",
+      "depth": "brief",
+      "title": "DeepSeek V4.1 Flash 1214: 기존 호출 경로에서 모델 갱신",
+      "published": "2026-12-14",
+      "tags": [
+        "DeepSeek",
+        "API",
+        "코딩 에이전트"
+      ],
+      "short_summary": "DeepSeek가 웹·앱·API의 V4.1 Flash를 1214 버전으로 갱신하고 모델 가중치를 공개했다. API 호출 방식은 유지되지만, 같은 요청의 도구 호출 순서나 결과가 같다고 보장되지는 않는다. 개발사는 병렬 도구 호출로 긴 작업 시간이 줄었다고 보고했다. 기존 자동화가 있다면 대표 작업을 다시 돌려 결과, 실패율, 완료 시간을 나눠 보는 편이 좋다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "DeepSeek가 웹·앱·API의 V4.1 Flash를 1214 버전으로 갱신하고 모델 가중치를 공개했다. API 호출 방식은 유지되지만, 같은 요청의 도구 호출 순서나 결과가 같다고 보장되지는 않는다. 개발사는 병렬 도구 호출로 긴 작업 시간이 줄었다고 보고했다. 기존 자동화가 있다면 대표 작업을 다시 돌려 결과, 실패율, 완료 시간을 나눠 보는 편이 좋다.",
+      "checked": "2026-12-16",
+      "source": "DeepSeek 출시 공지",
+      "url": "https://api-docs.deepseek.com/news/news261214/",
+      "sources": [
+        {
+          "label": "DeepSeek 출시 공지",
+          "url": "https://api-docs.deepseek.com/news/news261214/",
+          "accessed": "2026-12-16",
+          "published": "2026-12-14"
+        },
+        {
+          "label": "DeepSeek 모델 카드",
+          "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214",
+          "accessed": "2026-12-16",
+          "published": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "domain": "ai",
+      "category": "ai",
+      "depth": "brief",
+      "title": "OpenAI API: 셀프서비스 파인튜닝 신규 작업 접수 종료",
+      "published": "2026-12-15 적용일",
+      "tags": [
+        "OpenAI",
+        "파인튜닝",
+        "API 변경"
+      ],
+      "short_summary": "OpenAI 공식 일정상 12월 15일부터 셀프서비스 파인튜닝 신규 작업 접수가 끝나고 대시보드 탭이 사라진다. 이미 접근할 수 있는 파인튜닝 모델은 기반 모델 종료 전까지 기존 ID로 추론에 사용할 수 있다. 새 문체를 학습시키려던 도구라면 이 경로를 전제로 하지 말고, 문체 예시를 검색해 요청에 붙이는 방식을 별도로 평가할 수 있다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "OpenAI 공식 일정상 12월 15일부터 셀프서비스 파인튜닝 신규 작업 접수가 끝나고 대시보드 탭이 사라진다. 이미 접근할 수 있는 파인튜닝 모델은 기반 모델 종료 전까지 기존 ID로 추론에 사용할 수 있다. 새 문체를 학습시키려던 도구라면 이 경로를 전제로 하지 말고, 문체 예시를 검색해 요청에 붙이는 방식을 별도로 평가할 수 있다.",
+      "checked": "2026-12-16",
+      "source": "OpenAI API 종료 일정",
+      "url": "https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning",
+      "sources": [
+        {
+          "label": "OpenAI API 종료 일정",
+          "url": "https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning",
+          "accessed": "2026-12-16",
+          "published": "2026-12-15 적용"
+        }
+      ]
+    }
+  ],
+  "original_markdown": "# 2026-12-16 게임·AI 데일리 브리핑\n\n12월 16일 수요일 오전 5시 한국시간 기준. 인왕 3 제작진은 적의 공격이 잘 읽히도록 동작과 실루엣을 함께 조정했다. Godot의 Jolt 조인트 측정과 openOMSI의 벤치마크 사례를 살펴보고, 팰월드·헤일로·PoE2 업데이트와 무료 인디 데모를 정리했다.\n\n## 1. 인왕 3의 적 디자인: 공격 전조가 안 읽히면 실루엣도 바꾼다\n\n게임 개발 · 2026-12-14 원 인터뷰 · 12-15 한국어판 · 심층\n\n### 핵심 요약\n\nTeam NINJA 제작진은 적의 그림을 확정한 뒤 움직임을 붙이는 데 그치지 않는다. 액션 팀이 동작을 먼저 제안하기도 하고, 공격 전조가 잘 보이도록 외형과 실루엣까지 조정한다.\n\n### 쉽게 이해하기\n\n적이 검을 휘두르기 전, 플레이어가 먼저 보는 건 버튼 안내가 아니라 몸의 자세다. 어깨가 뒤로 젖는지, 몸이 낮아지는지 같은 변화가 보여야 공격 범위를 예상하고 피할 수 있다.\n\n### 작동 원리와 배경\n\n4Gamer 인터뷰에서 제작진은 디자인과 액션 사이에 피드백이 오가며, 동작을 전달하기 위해 형태를 수정한다고 설명했다. 적을 고를 때도 외모만 다른 적보다 서로 다른 전투 역할을 가진 적이 겹치지 않도록 본다. GameVu 기사는 같은 인터뷰의 한국어판이다.\n\n### 왜 중요한가\n\n전조가 안 보이면 이펙트를 더하는 것보다 자세나 무게중심을 바꾸는 편이 먼저일 수 있다. 적의 역할이 분명하면 외형 차이가 읽기 쉬운 대응법의 차이로 이어진다.\n\n### 개발자 관점\n\n실제 게임 카메라와 캐릭터 크기에서 대기·공격 준비·타격·회복을 무음 및 이펙트 없이 보여 주자. 처음 보는 사람이 타격 전에 공격을 알아차리는지 확인하고, 개선 뒤에도 애니메이션 타격 이벤트와 실제 피해 판정 시점이 맞는지 비교한다.\n\n### 출처\n\n- [4Gamer 제작진 인터뷰](https://www.4gamer.net/games/060/G106063/20261209023/) (2026-12-14)\n- [GameVu 한국어 인터뷰](https://www.gamevu.co.kr/news/articleView.html?idxno=63208) (2026-12-15)\n\n## 2. Godot 4.9 개발판: Jolt 조인트에 걸리는 힘과 토크를 읽는다\n\n게임 개발 · 2026-12-15 00:04 KST 병합 · 심층\n\n### 핵심 요약\n\nGodot의 개발 브랜치에 Jolt 조인트의 힘·토크 크기를 읽는 API가 병합됐다. 4.9 마일스톤의 변경이며 4.8 안정판 기능은 아니다. 자동으로 끊어지는 조인트도 아니다.\n\n### 쉽게 이해하기\n\n다리나 사슬의 연결부가 얼마나 버티고 있는지 읽고, 게임에서 정한 조건이 맞으면 그때 연결을 푸는 방식이다. 힘이 얼마나 큰지를 읽는 것과 어느 방향으로 밀렸는지 읽는 것은 서로 다르다.\n\n### 작동 원리와 배경\n\n새 API는 물리 스텝에서 제약을 만족시키기 위해 솔버가 계산한 값을 크기로 노출한다. 벡터는 제공하지 않고, Pin은 힘만 노출한다. 병합 소스에서 일반 회전 상태의 Hinge 힘 getter가 각운동 제약 항을 참조하는 점도 확인된다. 이를 검증된 선형 하중계로 간주하면 안 된다.\n\n### 왜 중요한가\n\n파손 연출을 물리와 맞추려면 최대 하중 한 번뿐 아니라 연속 초과 스텝 수, 초기 접촉, 무게와 물리 갱신 간격도 고려해야 한다. 다른 솔버나 스텝에서 튜닝한 수치가 그대로 통한다는 보장은 없다.\n\n### 개발자 관점\n\n먼저 테스트 장면에서 로드와 토크를 따로 기록하자. 일정 하중과 한 프레임 충격을 분리하고, 원하는 수치가 나온 다음에만 파손 조건을 얹는다. 이번 내용은 병합 코드 확인이며 런타임 수치 검증은 아니다.\n\n### 출처\n\n- [Godot 병합 PR](https://github.com/godotengine/godot/pull/123875) (2026-12-14)\n- [병합된 Hinge 구현](https://github.com/godotengine/godot/blob/134e299/modules/jolt_physics/joints/jolt_hinge_joint_3d.cpp#L339-L377) (2026-12-14)\n- [Godot 4.8 Hinge 문서](https://docs.godotengine.org/en/4.8/classes/class_hingejoint3d.html)\n\n## 3. openOMSI 성능 표본: 같은 입력을 줬는데 다른 장면을 렌더링했다\n\n게임 개발 · 2026-12-14 · 심층\n\n### 핵심 요약\n\nopenOMSI 기여자는 같은 가속 스크립트를 쓴 두 빌드에서 702.2 FPS와 606.2 FPS를 기록했다. 하지만 버스가 멈추는 곳이 달랐고, 정지 상태에서 다시 맞춰 비교한 값은 596.5 FPS와 604.1 FPS였다.\n\n### 쉽게 이해하기\n\n버스가 같은 길을 달리는 테스트 같아도 한쪽은 탁 트인 곳을 보고, 다른 쪽은 건물 옆에 서면 GPU에 그려 달라고 요청하는 장면부터 달라진다. 이때는 FPS 차이만으로 렌더러가 느려졌다고 말할 수 없다.\n\n### 작동 원리와 배경\n\n보고자는 앞선 연석 물리 변경 이후 스크립트를 그대로 재생해도 버스가 다른 곳에서 멈춘다고 설명했다. 정지 비교에서 두 측정값의 차이는 약 1.3%였다. 이슈 한 건의 특정 PC·장면 측정이며, 두 빌드 사이에 다른 변경도 있어 개별 원인의 비중을 확정할 수 없다.\n\n### 왜 중요한가\n\n렌더링 성능과 입력부터 보이는 결과까지의 성능은 다른 질문이다. 전자는 동일한 카메라 자세와 부하가 필요하고, 후자는 버전별 게임플레이·물리 차이 자체를 함께 관찰해야 한다.\n\n### 개발자 관점\n\n렌더러 비교에서는 카메라 자세를 프레임별로 저장해 강제 재생하고, 해상도·그래픽 API·옵션을 고정한다. 게임 전체 비교라면 원래 입력 리플레이도 별도로 남기고, 평균 외에 긴 프레임과 카메라 위치가 바뀐 구간을 함께 표시한다.\n\n### 출처\n\n- [openOMSI 측정 보고](https://github.com/openOMSI-org/openOMSI/issues/4854) (2026-12-14)\n- [연석 물리 변경 PR](https://github.com/openOMSI-org/openOMSI/pull/4763) (2026-12-13)\n\n## 4. 팰월드 1.1 Side by Side: 탑 보스 영입과 일부 보스의 극한 난이도\n\n게임 전반 · 2026-12-15 · 빠른 요약\n\nPocketpair가 정식 출시 뒤 첫 대형 업데이트 1.1을 공개했다. 일부 탑 보스 영입과 신규 스토리, 펠 스킨 22종이 추가됐고, 일부 보스에는 어려움 위 난이도인 Extreme이 생겼다. 보스별 해금 조건은 패치 노트에서 확인할 수 있다.\n\n### 출처\n\n- [Pocketpair 공식 발표](https://www.pocketpair.jp/en/game-news/palworld-side-by-side-is-out-now/) (2026-12-15)\n- [Steam 공식 패치 노트](https://store.steampowered.com/news/app/1623730/view/674013973523203753) (2026-12-15)\n\n## 5. 헤일로 캠페인 이볼브드: 무료 파이어파이트와 시어터 추가\n\n게임 전반 · 2026-12-16 03:00 KST 배포 · 빠른 요약\n\n최대 4명이 적 웨이브를 상대하는 파이어파이트가 Xbox Series X·S, PC, PS5에 추가됐다. 변형 규칙 9종과 전장 10곳을 제공하며, 파이어파이트는 플랫폼 간 매치메이킹과 전용 서버를 지원한다. 시어터는 캠페인·리믹스·파이어파이트 플레이를 다시 볼 수 있게 한다.\n\n### 출처\n\n- [Halo Waypoint 업데이트](https://www.halowaypoint.com/news/firefight-winter-update-firefight-theater-and-more) (2026-12-15)\n- [Xbox Wire 배포 시간](https://news.xbox.com/en-us/2026/12/14/halo-campaign-evolved-firefight-release-date/) (2026-12-14)\n\n## 6. PoE2 1.0.0b: 엔드게임 지도 정복자 전투를 부활 후 재도전\n\n게임 전반 · 2026-12-15 KST · 빠른 요약\n\n1.0.0b는 정복자 관련 포털·임무 문제와 일부 충돌을 고쳤다. 후속 핫픽스는 엔드게임 지도에서 정복자 전투를 부활 뒤 다시 시도할 수 있게 바꿨다. 모든 보스에 적용되는 것은 아니며, 후속 핫픽스의 클라이언트 수정은 게임을 다시 시작해야 적용된다. 협동 충돌 수정이 PS5 두 계정 로그인 기능 복구를 뜻한다고 확인되지는 않았다.\n\n### 출처\n\n- [GGG 1.0.0b 패치](https://pathofexile2.com/community/post/8442) (2026-12-15)\n- [GGG 후속 핫픽스](https://pathofexile2.com/community/post/8957) (2026-12-15)\n\n## 7. After Hours 무료 데모: 분실물의 서류를 대조하는 심리 공포\n\n게임 전반 · 2026-12-15 07:48 KST 데모 출시 · 빠른 요약\n\nWindows용 무료 데모가 공개됐다. 분실물 데스크에서 물건과 문서를 맞춰 보고 반환·보고·보관 중 하나를 고르는 방식이다. 한국어 인터페이스와 자막이 등록돼 있으나 번역 품질은 직접 확인하지 않았다. 점프 스케어가 있으며 본편 출시와는 별개다.\n\n### 출처\n\n- [Steam 공식 데모 다운로드](https://store.steampowered.com/app/5333040/) (2026-12-15)\n- [SteamDB 데모 시각과 언어 기록](https://steamdb.info/app/5558110/) (2026-12-15)\n\n## 8. Domino Tinkerer 무료 데모: 배치와 물리 연쇄를 나눈 퍼즐\n\n게임 전반 · 2026-12-15 Steam 표기 · 빠른 요약\n\nSteam에서 무료 데모를 받을 수 있다. 먼저 도미노를 배치하고 실행한 뒤, 연쇄가 체크포인트까지 도달하는지 확인하는 물리 퍼즐이다. 데모 공개이며 본편은 스토어 기준 2027년 1분기 예정이다.\n\n### 출처\n\n- [GoatFish Studios Steam 페이지](https://store.steampowered.com/app/5440570/) (2026-12-15)\n\n## 9. DeepSeek V4.1 Flash 1214: 기존 호출 경로에서 모델 갱신\n\nAI · 2026-12-14 · 빠른 요약\n\nDeepSeek가 웹·앱·API의 V4.1 Flash를 1214 버전으로 갱신하고 모델 가중치를 공개했다. API 호출 방식은 유지되지만, 같은 요청의 도구 호출 순서나 결과가 같다고 보장되지는 않는다. 개발사는 병렬 도구 호출로 긴 작업 시간이 줄었다고 보고했다. 기존 자동화가 있다면 대표 작업을 다시 돌려 결과, 실패율, 완료 시간을 나눠 보는 편이 좋다.\n\n### 출처\n\n- [DeepSeek 출시 공지](https://api-docs.deepseek.com/news/news261214/) (2026-12-14)\n- [DeepSeek 모델 카드](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214) (2026-12-14)\n\n## 10. OpenAI API: 셀프서비스 파인튜닝 신규 작업 접수 종료\n\nAI · 2026-12-15 적용일 · 빠른 요약\n\nOpenAI 공식 일정상 12월 15일부터 셀프서비스 파인튜닝 신규 작업 접수가 끝나고 대시보드 탭이 사라진다. 이미 접근할 수 있는 파인튜닝 모델은 기반 모델 종료 전까지 기존 ID로 추론에 사용할 수 있다. 새 문체를 학습시키려던 도구라면 이 경로를 전제로 하지 말고, 문체 예시를 검색해 요청에 붙이는 방식을 별도로 평가할 수 있다.\n\n### 출처\n\n- [OpenAI API 종료 일정](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning) (2026-12-15 적용)\n"
+}
