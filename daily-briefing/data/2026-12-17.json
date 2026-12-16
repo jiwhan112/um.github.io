@@ -1,0 +1,361 @@
+{
+  "date": "2026-12-17",
+  "title": "게임·AI 데일리 브리핑",
+  "intro": "12월 17일 목요일 오전 5시 한국시간 기준. Unity용 AMD FSR이 어떤 환경에서 어떤 방식으로 동작하는지, Dust가 3D 소품 수정을 어떻게 다르게 만드는지 살펴봤다. 인왕 3과 프로스트펑크 2의 무료 패치·유료 콘텐츠를 나눠 보고, 새 데모와 출시 일정을 정리했다.",
+  "items": [
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "Unity용 AMD FSR 플러그인: 같은 패키지라도 GPU와 API에 따라 업스케일러가 달라진다",
+      "published": "2026-12-15 AMD 공개",
+      "tags": [
+        "Unity",
+        "렌더링",
+        "FSR"
+      ],
+      "short_summary": "AMD가 Windows용 Unity FSR 업스케일링 플러그인 소스를 MIT로 공개했다. 첫 지원 조합은 Unity 2022.3 LTS와 수정된 URP 또는 HDRP 14.0.12다. Unity 6 LTS는 이후 지원 예정이며, Built-in Render Pipeline과 프레임 생성은 이 플러그인의 범위가 아니다.",
+      "easy_explainer": "게임을 낮은 내부 해상도로 그린 뒤 화면 크기에 맞게 복원한다. 한 장을 단순 확대하는 대신 현재 프레임과 지난 프레임의 정보를 함께 쓰므로, 움직이는 물체나 투명 파티클에서 이전 정보가 얼마나 남는지에 따라 결과가 달라진다.",
+      "technical_context": "DX12·Vulkan에서는 지원 Radeon과 일부 Ryzen APU가 ML 기반 FSR 4.1.2를, 그 외 호환 GPU는 비 ML FSR 3.1.6을 사용한다. DX11 경로는 FSR 2.2.1이며 AMD가 명시한 지원 하드웨어는 RDNA 1 이상이다. RTX 5070 Ti에서 ML 경로가 열린다는 뜻이 아니다.",
+      "why_it_matters": "프로젝트 문서에 FSR만 적어 두면 품질을 재현하기 어렵다. 테스트 결과에 Unity·렌더 파이프라인 버전, 그래픽 API, GPU와 실제 활성 경로를 함께 남기는 게 좋다.",
+      "developer_view": "지원 조합의 별도 프로젝트에서 카메라 경로, 렌더 스케일과 파티클 시드를 고정해 보자. 네이티브 해상도를 기준으로 삼고, 반응 마스크를 끈 경우와 켠 경우에 작은 불꽃이 사라지거나 연기 뒤에 잔상이 남는지 비교한다. AMD의 샘플은 검증 방법 참고용이며 실제 Unity 성능 측정은 아니다.",
+      "summary": "AMD가 Windows용 Unity FSR 업스케일링 플러그인 소스를 MIT로 공개했다. 첫 지원 조합은 Unity 2022.3 LTS와 수정된 URP 또는 HDRP 14.0.12다. Unity 6 LTS는 이후 지원 예정이며, Built-in Render Pipeline과 프레임 생성은 이 플러그인의 범위가 아니다.",
+      "checked": "2026-12-17",
+      "source": "AMD GPUOpen 발표",
+      "url": "https://gpuopen.com/learn/unity-fsr/",
+      "sources": [
+        {
+          "label": "AMD GPUOpen 발표",
+          "url": "https://gpuopen.com/learn/unity-fsr/",
+          "accessed": "2026-12-17",
+          "published": "2026-12-15"
+        },
+        {
+          "label": "AMD 플러그인 소스",
+          "url": "https://github.com/GPUOpen-LibrariesAndSDKs/AMD-FSR-Unity",
+          "accessed": "2026-12-17"
+        },
+        {
+          "label": "AMD 업스케일링 샘플",
+          "url": "https://gpuopen.com/manuals/fsr_sdk/samples/super-resolution/",
+          "accessed": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "Dust: 3D 소품을 다시 생성하지 않고 코드에서 부품 하나를 바꾼다",
+      "published": "2026-12-15 Sandflow 공개",
+      "tags": [
+        "ComfyUI",
+        "GLB",
+        "3D 소품"
+      ],
+      "short_summary": "Sandflow의 Dust는 설명문 또는 같은 물체의 이미지 1~4장을 받아 편집 가능한 Sand3D 코드로 바꾼다. 공식 ComfyUI 확장은 그 코드에서 GLB를 내보낸다. 강점은 단단한 형태의 소품이며 인물이나 생물용으로 권하지 않는다.",
+      "easy_explainer": "랜턴을 만들었다면 손잡이 폭만 바꾼 뒤 같은 소스에서 다시 내보내는 방식이다. 모든 픽셀이나 폴리곤을 다시 생성하지 않으므로 원하는 부분이 어디서 바뀌었는지 확인하기 쉽다.",
+      "technical_context": "텍스트와 이미지는 별도 입력 노드다. 모델은 이미지 텍스처 없이 형상과 색·재질 속성을 표현한다. 확장과 라이브러리 코드의 Apache-2.0 라이선스와 모델 가중치의 CC BY-NC 4.0은 별개다. 상업 제작이나 산출물 권리가 자동으로 해결되지는 않는다.",
+      "why_it_matters": "첫 렌더가 멋진지보다 수정 비용이 얼마나 드는지를 볼 만하다. GLB 생성 성공만으로 엔진의 스케일, 피벗, 메시 구조나 텍스처 요구를 충족했다고 볼 수 없다.",
+      "developer_view": "테스트한다면 몸통·손잡이·걸쇠를 갖춘 소품 하나를 고른다. 첫 GLB를 가져온 뒤 손잡이만 넓혀 재출력하고 다른 부품의 위치·실루엣, 엔진 재가져오기 결과와 Blender 정리 시간을 비교한다. 생성 코드가 실행되는 경로이므로 격리된 테스트 환경을 쓰고, 실제 GPU 측정 전에는 추정치를 실측처럼 쓰지 않는다.",
+      "summary": "Sandflow의 Dust는 설명문 또는 같은 물체의 이미지 1~4장을 받아 편집 가능한 Sand3D 코드로 바꾼다. 공식 ComfyUI 확장은 그 코드에서 GLB를 내보낸다. 강점은 단단한 형태의 소품이며 인물이나 생물용으로 권하지 않는다.",
+      "checked": "2026-12-17",
+      "source": "Sandflow 공개 발표",
+      "url": "https://sandflow.ai/press/dust-9b/",
+      "sources": [
+        {
+          "label": "Sandflow 공개 발표",
+          "url": "https://sandflow.ai/press/dust-9b/",
+          "accessed": "2026-12-17",
+          "published": "2026-12-15"
+        },
+        {
+          "label": "공식 ComfyUI 확장",
+          "url": "https://github.com/Sandflow-ai/comfyui-dust",
+          "accessed": "2026-12-17"
+        },
+        {
+          "label": "Dust 가중치 컬렉션",
+          "url": "https://huggingface.co/collections/Sandflow/dust",
+          "accessed": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "brief",
+      "title": "Blender 5.2.6: meshopt로 압축한 glTF의 색상 가져오기 수정",
+      "published": "2026-12-15 Blender 릴리스 공지",
+      "tags": [
+        "Blender",
+        "glTF",
+        "에셋 파이프라인"
+      ],
+      "short_summary": "Blender 5.2.6 LTS는 KHR_meshopt_compression의 COLOR 필터를 쓴 glTF를 가져올 때 색이 틀어지는 문제를 수정했다. 일반 GLB 내보내기 수정은 아니다. 확인할 때는 Khronos의 Meshopt Cube Test에서 원본 행과 8·16비트 필터 행을 비교하면 압축 경로를 분리할 수 있다. 필수 확장 버전을 써야 비압축 대체 데이터를 불러온 것과 구분된다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "Blender 5.2.6 LTS는 KHR_meshopt_compression의 COLOR 필터를 쓴 glTF를 가져올 때 색이 틀어지는 문제를 수정했다. 일반 GLB 내보내기 수정은 아니다. 확인할 때는 Khronos의 Meshopt Cube Test에서 원본 행과 8·16비트 필터 행을 비교하면 압축 경로를 분리할 수 있다. 필수 확장 버전을 써야 비압축 대체 데이터를 불러온 것과 구분된다.",
+      "checked": "2026-12-17",
+      "source": "Blender 공식 패치 노트",
+      "url": "https://steamcommunity.com/app/365670/announcements/?l=english",
+      "sources": [
+        {
+          "label": "Blender 공식 패치 노트",
+          "url": "https://steamcommunity.com/app/365670/announcements/?l=english",
+          "accessed": "2026-12-17",
+          "published": "2026-12-15"
+        },
+        {
+          "label": "Khronos Meshopt Cube Test",
+          "url": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/MeshoptCubeTest",
+          "accessed": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "brief",
+      "title": "테이블탑 시뮬레이터 2.0: 원본 XML을 두고 플레이어별 UI를 미리 본다",
+      "published": "2026-12-15 KST 기본 버전 배포",
+      "tags": [
+        "모딩",
+        "UI",
+        "제작 도구"
+      ],
+      "short_summary": "테이블탑 시뮬레이터 2.0의 베타 시각 편집기는 플레이어마다 무엇이 보이는지 미리 볼 수 있다. 지원하는 기존 XML을 변환할 때는 원본을 덮어쓰지 않고 별도의 시각 편집용 초안을 만든다. 현행 UI를 유지하면서 새 도구에서 화면을 검토할 수 있다는 점이 핵심이다. 저장 및 모드 번역 편집기의 누락 검사는 게임 자체의 한국어 지원이나 자동 번역을 뜻하지 않는다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "테이블탑 시뮬레이터 2.0의 베타 시각 편집기는 플레이어마다 무엇이 보이는지 미리 볼 수 있다. 지원하는 기존 XML을 변환할 때는 원본을 덮어쓰지 않고 별도의 시각 편집용 초안을 만든다. 현행 UI를 유지하면서 새 도구에서 화면을 검토할 수 있다는 점이 핵심이다. 저장 및 모드 번역 편집기의 누락 검사는 게임 자체의 한국어 지원이나 자동 번역을 뜻하지 않는다.",
+      "checked": "2026-12-17",
+      "source": "Berserk Games 공식 패치 노트",
+      "url": "https://store.steampowered.com/oldnews/?appgroupname=Tabletop+Simulator&appids=286160&feed=steam_community_announcements&headlines=0&l=koreana",
+      "sources": [
+        {
+          "label": "Berserk Games 공식 패치 노트",
+          "url": "https://store.steampowered.com/oldnews/?appgroupname=Tabletop+Simulator&appids=286160&feed=steam_community_announcements&headlines=0&l=koreana",
+          "accessed": "2026-12-17",
+          "published": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "인왕 3: 3.00.01 안내와 유료 DLC의 수라의 전장을 구분",
+      "published": "2026-12-16 패치 공지 · 12-17 DLC 예정",
+      "tags": [
+        "인왕 3",
+        "PS5",
+        "Steam"
+      ],
+      "short_summary": "Team NINJA는 12월 16일 3.00.01 패치 노트를 게시했고 유료 DLC 2는 PS5·Steam에서 12월 17일 출시로 안내했다. DLC 2의 수라의 전장에서는 층 보스에 바로 도전하거나 다른 보스를 먼저 잡아 자신에게 맞는 강화 효과를 가져갈 수 있다. 5층 이후와 심층에는 두 DLC가 모두 필요하며, 층 도달 기록은 남지만 나가면 층 내부 진행은 초기화된다고 제작진이 설명했다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "Team NINJA는 12월 16일 3.00.01 패치 노트를 게시했고 유료 DLC 2는 PS5·Steam에서 12월 17일 출시로 안내했다. DLC 2의 수라의 전장에서는 층 보스에 바로 도전하거나 다른 보스를 먼저 잡아 자신에게 맞는 강화 효과를 가져갈 수 있다. 5층 이후와 심층에는 두 DLC가 모두 필요하며, 층 도달 기록은 남지만 나가면 층 내부 진행은 초기화된다고 제작진이 설명했다.",
+      "checked": "2026-12-17",
+      "source": "Team NINJA DLC 안내",
+      "url": "https://teamninja-studio.com/nioh3/us/dlc/",
+      "sources": [
+        {
+          "label": "Team NINJA DLC 안내",
+          "url": "https://teamninja-studio.com/nioh3/us/dlc/",
+          "accessed": "2026-12-17"
+        },
+        {
+          "label": "Team NINJA 패치 노트 사본",
+          "url": "https://steamdb.info/patchnotes/27377563/",
+          "accessed": "2026-12-17",
+          "published": "2026-12-16"
+        },
+        {
+          "label": "4Gamer 제작진 인터뷰",
+          "url": "https://www.4gamer.net/games/060/G106063/20261209023/",
+          "accessed": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "프로스트펑크 2: 무료 전기 발전과 유료 돔 맵, 이어진 PC 핫픽스",
+      "published": "2026-12-15 핫픽스 공지",
+      "tags": [
+        "프로스트펑크 2",
+        "시뮬레이션",
+        "업데이트"
+      ],
+      "short_summary": "1.7.0 핫픽스는 프레임 생성 관련 충돌과 특정 도시 배치에서 테슬라 금고를 개척할 때의 충돌 등 구체적인 문제를 다룬다. 기본 게임의 유토피아 건설에는 테슬라 발전기 모드, 구리와 The Anomaly 지도가 추가됐다. 신규 이야기와 돔 건설을 쓰는 Hollow Crown 지도는 유료 The Surge에 속한다. 특정 충돌을 고친 것이 전체 성능 개선을 뜻하지는 않는다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "1.7.0 핫픽스는 프레임 생성 관련 충돌과 특정 도시 배치에서 테슬라 금고를 개척할 때의 충돌 등 구체적인 문제를 다룬다. 기본 게임의 유토피아 건설에는 테슬라 발전기 모드, 구리와 The Anomaly 지도가 추가됐다. 신규 이야기와 돔 건설을 쓰는 Hollow Crown 지도는 유료 The Surge에 속한다. 특정 충돌을 고친 것이 전체 성능 개선을 뜻하지는 않는다.",
+      "checked": "2026-12-17",
+      "source": "11 bit studios 공식 핫픽스 공지 목록",
+      "url": "https://steamcommunity.com/app/1601580/announcements/?l=english",
+      "sources": [
+        {
+          "label": "11 bit studios 공식 핫픽스 공지 목록",
+          "url": "https://steamcommunity.com/app/1601580/announcements/?l=english",
+          "accessed": "2026-12-17",
+          "published": "2026-12-15"
+        },
+        {
+          "label": "11 bit studios 1.7.0 업데이트 안내",
+          "url": "https://steamcommunity.com/games/1601580/announcements/detail/711168758665709584",
+          "accessed": "2026-12-17",
+          "published": "2026-12-14"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "파이어 엠블렘 Fortune’s Weave 1.2.0: 안나 영입과 위협 범위 표시 개선",
+      "published": "2026-12-16 무료 패치 배포",
+      "tags": [
+        "Switch 2",
+        "전략",
+        "업데이트"
+      ],
+      "short_summary": "무료 1.2.0에서 안나 영입, 카르마 조각 3,000개 지급, 전투 예측과 위협 범위 표시 조정이 추가됐다. 적이 서 있는 칸에서의 공격 범위도 위협 표시에 포함되며 기존 세이브는 그대로 쓸 수 있다. 함께 나온 확장 패스 2탄의 지원 콘텐츠는 이 무료 변경과 별개다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "무료 1.2.0에서 안나 영입, 카르마 조각 3,000개 지급, 전투 예측과 위협 범위 표시 조정이 추가됐다. 적이 서 있는 칸에서의 공격 범위도 위협 표시에 포함되며 기존 세이브는 그대로 쓸 수 있다. 함께 나온 확장 패스 2탄의 지원 콘텐츠는 이 무료 변경과 별개다.",
+      "checked": "2026-12-17",
+      "source": "닌텐도 공식 1.2.0 변경 기록",
+      "url": "https://www.nintendo.com/en-gb/Support/Purchases-Subscriptions/Games/How-to-Update-Fire-Emblem-Fortune-s-Weave-3198923.html",
+      "sources": [
+        {
+          "label": "닌텐도 공식 1.2.0 변경 기록",
+          "url": "https://www.nintendo.com/en-gb/Support/Purchases-Subscriptions/Games/How-to-Update-Fire-Emblem-Fortune-s-Weave-3198923.html",
+          "accessed": "2026-12-17",
+          "published": "2026-12-16"
+        },
+        {
+          "label": "닌텐도 확장 패스 2탄 안내",
+          "url": "https://www.nintendo.com/sg/news/article/6rSkiAMFwxqlZ11Ldm1H2t",
+          "accessed": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "빌린 빛: 손전등으로 기억을 조사하는 2.5D 퍼즐, 12월 28일 출시 예정",
+      "published": "2026-12-16 출시일 공지",
+      "tags": [
+        "인디",
+        "미스터리",
+        "Steam"
+      ],
+      "short_summary": "플루비룸이 미스터리 퍼즐 어드벤처 빌린 빛의 Steam 출시를 한국시간 12월 28일 17시 58분으로 예고했다. 눈에 고립된 철거 직전의 기숙사를 조사하며, 아버지의 손전등으로 오래된 기억의 단서를 살피는 구조다. 개발팀이 공개한 출시 일정이지 지금 정식판을 내려받을 수 있다는 뜻은 아니다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "플루비룸이 미스터리 퍼즐 어드벤처 빌린 빛의 Steam 출시를 한국시간 12월 28일 17시 58분으로 예고했다. 눈에 고립된 철거 직전의 기숙사를 조사하며, 아버지의 손전등으로 오래된 기억의 단서를 살피는 구조다. 개발팀이 공개한 출시 일정이지 지금 정식판을 내려받을 수 있다는 뜻은 아니다.",
+      "checked": "2026-12-17",
+      "source": "플루비룸 Steam 발표",
+      "url": "https://store.steampowered.com/oldnews/?appgroupname=I-Fluid&feed=steam_community_announcements&headlines=0",
+      "sources": [
+        {
+          "label": "플루비룸 Steam 발표",
+          "url": "https://store.steampowered.com/oldnews/?appgroupname=I-Fluid&feed=steam_community_announcements&headlines=0",
+          "accessed": "2026-12-17",
+          "published": "2026-12-16"
+        },
+        {
+          "label": "게임메카 한국어 소개",
+          "url": "https://m.gamemeca.com/view.php?gid=1785758",
+          "accessed": "2026-12-17",
+          "published": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "Kitchen Crew: Seoul 무료 PC 데모: 재료 구매부터 임대료까지",
+      "published": "2026-12-16 KST 데모 공개",
+      "tags": [
+        "Steam",
+        "무료 데모",
+        "협동"
+      ],
+      "short_summary": "서울 골목 식당을 운영하는 Kitchen Crew: Seoul의 무료 Windows 데모가 공개됐다. 재료를 사고 주문을 받아 요리한 뒤 임대료를 내는 구조로, 당장 주문을 처리하는 속도와 다음 날까지 버틸 재고 판단이 다르다. 데모는 한국어 UI와 온라인·LAN 협동을 표기한다. 한 화면 로컬 협동이나 정식판 출시는 확인되지 않았다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "서울 골목 식당을 운영하는 Kitchen Crew: Seoul의 무료 Windows 데모가 공개됐다. 재료를 사고 주문을 받아 요리한 뒤 임대료를 내는 구조로, 당장 주문을 처리하는 속도와 다음 날까지 버틸 재고 판단이 다르다. 데모는 한국어 UI와 온라인·LAN 협동을 표기한다. 한 화면 로컬 협동이나 정식판 출시는 확인되지 않았다.",
+      "checked": "2026-12-17",
+      "source": "Steam 데모 메타데이터",
+      "url": "https://steamdb.info/app/5822480/info/",
+      "sources": [
+        {
+          "label": "Steam 데모 메타데이터",
+          "url": "https://steamdb.info/app/5822480/info/",
+          "accessed": "2026-12-17",
+          "published": "2026-12-16"
+        },
+        {
+          "label": "게임 설명",
+          "url": "https://steamdb.info/app/5665810/",
+          "accessed": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "domain": "ai",
+      "category": "ai",
+      "depth": "brief",
+      "title": "Google Lyria 4: 곡 전체 대신 특정 구간과 악기 파트를 편집",
+      "published": "2026-12-15 Google 공개",
+      "tags": [
+        "생성 음악",
+        "오디오",
+        "게임 제작"
+      ],
+      "short_summary": "Google은 Lyria 4에 시간대별 곡 구성 안내와 특정 구간 재작성, 악기 파트 교체를 추가하고 Flow Music·AI Studio·Gemini API 등에서 접근할 수 있다고 발표했다. 게임에서는 탐색과 전투 음악의 전환 구간만 바꿔 보는 식의 시안 작업에 활용할 만하다. 완성 게임에 사용하기 전에는 이용 조건과 루프 이음새, 실제 런타임의 음량 균형을 별도로 확인해야 한다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "Google은 Lyria 4에 시간대별 곡 구성 안내와 특정 구간 재작성, 악기 파트 교체를 추가하고 Flow Music·AI Studio·Gemini API 등에서 접근할 수 있다고 발표했다. 게임에서는 탐색과 전투 음악의 전환 구간만 바꿔 보는 식의 시안 작업에 활용할 만하다. 완성 게임에 사용하기 전에는 이용 조건과 루프 이음새, 실제 런타임의 음량 균형을 별도로 확인해야 한다.",
+      "checked": "2026-12-17",
+      "source": "Google DeepMind Lyria 4 공개",
+      "url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/lyria-4/",
+      "sources": [
+        {
+          "label": "Google DeepMind Lyria 4 공개",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/lyria-4/",
+          "accessed": "2026-12-17",
+          "published": "2026-12-15"
+        },
+        {
+          "label": "Google Flow Music 안내",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/google-labs/introducing-lyria-4/",
+          "accessed": "2026-12-17",
+          "published": "2026-12-15"
+        }
+      ]
+    }
+  ],
+  "original_markdown": "# 2026-12-17 게임·AI 데일리 브리핑\n\n12월 17일 목요일 오전 5시 한국시간 기준. Unity용 AMD FSR이 어떤 환경에서 어떤 방식으로 동작하는지, Dust가 3D 소품 수정을 어떻게 다르게 만드는지 살펴봤다. 인왕 3과 프로스트펑크 2의 무료 패치·유료 콘텐츠를 나눠 보고, 새 데모와 출시 일정을 정리했다.\n\n## 1. Unity용 AMD FSR 플러그인: 같은 패키지라도 GPU와 API에 따라 업스케일러가 달라진다\n\n게임 개발 · 2026-12-15 AMD 공개 · 심층\n\n### 핵심 요약\n\nAMD가 Windows용 Unity FSR 업스케일링 플러그인 소스를 MIT로 공개했다. 첫 지원 조합은 Unity 2022.3 LTS와 수정된 URP 또는 HDRP 14.0.12다. Unity 6 LTS는 이후 지원 예정이며, Built-in Render Pipeline과 프레임 생성은 이 플러그인의 범위가 아니다.\n\n### 쉽게 이해하기\n\n게임을 낮은 내부 해상도로 그린 뒤 화면 크기에 맞게 복원한다. 한 장을 단순 확대하는 대신 현재 프레임과 지난 프레임의 정보를 함께 쓰므로, 움직이는 물체나 투명 파티클에서 이전 정보가 얼마나 남는지에 따라 결과가 달라진다.\n\n### 작동 원리와 배경\n\nDX12·Vulkan에서는 지원 Radeon과 일부 Ryzen APU가 ML 기반 FSR 4.1.2를, 그 외 호환 GPU는 비 ML FSR 3.1.6을 사용한다. DX11 경로는 FSR 2.2.1이며 AMD가 명시한 지원 하드웨어는 RDNA 1 이상이다. RTX 5070 Ti에서 ML 경로가 열린다는 뜻이 아니다.\n\n### 왜 중요한가\n\n프로젝트 문서에 FSR만 적어 두면 품질을 재현하기 어렵다. 테스트 결과에 Unity·렌더 파이프라인 버전, 그래픽 API, GPU와 실제 활성 경로를 함께 남기는 게 좋다.\n\n### 개발자 관점\n\n지원 조합의 별도 프로젝트에서 카메라 경로, 렌더 스케일과 파티클 시드를 고정해 보자. 네이티브 해상도를 기준으로 삼고, 반응 마스크를 끈 경우와 켠 경우에 작은 불꽃이 사라지거나 연기 뒤에 잔상이 남는지 비교한다. AMD의 샘플은 검증 방법 참고용이며 실제 Unity 성능 측정은 아니다.\n\n### 출처\n\n- [AMD GPUOpen 발표](https://gpuopen.com/learn/unity-fsr/) (2026-12-15)\n- [AMD 플러그인 소스](https://github.com/GPUOpen-LibrariesAndSDKs/AMD-FSR-Unity)\n- [AMD 업스케일링 샘플](https://gpuopen.com/manuals/fsr_sdk/samples/super-resolution/)\n\n## 2. Dust: 3D 소품을 다시 생성하지 않고 코드에서 부품 하나를 바꾼다\n\n게임 개발 · 2026-12-15 Sandflow 공개 · 심층\n\n### 핵심 요약\n\nSandflow의 Dust는 설명문 또는 같은 물체의 이미지 1~4장을 받아 편집 가능한 Sand3D 코드로 바꾼다. 공식 ComfyUI 확장은 그 코드에서 GLB를 내보낸다. 강점은 단단한 형태의 소품이며 인물이나 생물용으로 권하지 않는다.\n\n### 쉽게 이해하기\n\n랜턴을 만들었다면 손잡이 폭만 바꾼 뒤 같은 소스에서 다시 내보내는 방식이다. 모든 픽셀이나 폴리곤을 다시 생성하지 않으므로 원하는 부분이 어디서 바뀌었는지 확인하기 쉽다.\n\n### 작동 원리와 배경\n\n텍스트와 이미지는 별도 입력 노드다. 모델은 이미지 텍스처 없이 형상과 색·재질 속성을 표현한다. 확장과 라이브러리 코드의 Apache-2.0 라이선스와 모델 가중치의 CC BY-NC 4.0은 별개다. 상업 제작이나 산출물 권리가 자동으로 해결되지는 않는다.\n\n### 왜 중요한가\n\n첫 렌더가 멋진지보다 수정 비용이 얼마나 드는지를 볼 만하다. GLB 생성 성공만으로 엔진의 스케일, 피벗, 메시 구조나 텍스처 요구를 충족했다고 볼 수 없다.\n\n### 개발자 관점\n\n테스트한다면 몸통·손잡이·걸쇠를 갖춘 소품 하나를 고른다. 첫 GLB를 가져온 뒤 손잡이만 넓혀 재출력하고 다른 부품의 위치·실루엣, 엔진 재가져오기 결과와 Blender 정리 시간을 비교한다. 생성 코드가 실행되는 경로이므로 격리된 테스트 환경을 쓰고, 실제 GPU 측정 전에는 추정치를 실측처럼 쓰지 않는다.\n\n### 출처\n\n- [Sandflow 공개 발표](https://sandflow.ai/press/dust-9b/) (2026-12-15)\n- [공식 ComfyUI 확장](https://github.com/Sandflow-ai/comfyui-dust)\n- [Dust 가중치 컬렉션](https://huggingface.co/collections/Sandflow/dust)\n\n## 3. Blender 5.2.6: meshopt로 압축한 glTF의 색상 가져오기 수정\n\n게임 개발 · 2026-12-15 Blender 릴리스 공지 · 빠른 요약\n\nBlender 5.2.6 LTS는 KHR_meshopt_compression의 COLOR 필터를 쓴 glTF를 가져올 때 색이 틀어지는 문제를 수정했다. 일반 GLB 내보내기 수정은 아니다. 확인할 때는 Khronos의 Meshopt Cube Test에서 원본 행과 8·16비트 필터 행을 비교하면 압축 경로를 분리할 수 있다. 필수 확장 버전을 써야 비압축 대체 데이터를 불러온 것과 구분된다.\n\n### 출처\n\n- [Blender 공식 패치 노트](https://steamcommunity.com/app/365670/announcements/?l=english) (2026-12-15)\n- [Khronos Meshopt Cube Test](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/MeshoptCubeTest)\n\n## 4. 테이블탑 시뮬레이터 2.0: 원본 XML을 두고 플레이어별 UI를 미리 본다\n\n게임 개발 · 2026-12-15 KST 기본 버전 배포 · 빠른 요약\n\n테이블탑 시뮬레이터 2.0의 베타 시각 편집기는 플레이어마다 무엇이 보이는지 미리 볼 수 있다. 지원하는 기존 XML을 변환할 때는 원본을 덮어쓰지 않고 별도의 시각 편집용 초안을 만든다. 현행 UI를 유지하면서 새 도구에서 화면을 검토할 수 있다는 점이 핵심이다. 저장 및 모드 번역 편집기의 누락 검사는 게임 자체의 한국어 지원이나 자동 번역을 뜻하지 않는다.\n\n### 출처\n\n- [Berserk Games 공식 패치 노트](https://store.steampowered.com/oldnews/?appgroupname=Tabletop+Simulator&appids=286160&feed=steam_community_announcements&headlines=0&l=koreana) (2026-12-14)\n\n## 5. 인왕 3: 3.00.01 안내와 유료 DLC의 수라의 전장을 구분\n\n게임 전반 · 2026-12-16 패치 공지 · 12-17 DLC 예정 · 빠른 요약\n\nTeam NINJA는 12월 16일 3.00.01 패치 노트를 게시했고 유료 DLC 2는 PS5·Steam에서 12월 17일 출시로 안내했다. DLC 2의 수라의 전장에서는 층 보스에 바로 도전하거나 다른 보스를 먼저 잡아 자신에게 맞는 강화 효과를 가져갈 수 있다. 5층 이후와 심층에는 두 DLC가 모두 필요하며, 층 도달 기록은 남지만 나가면 층 내부 진행은 초기화된다고 제작진이 설명했다.\n\n### 출처\n\n- [Team NINJA DLC 안내](https://teamninja-studio.com/nioh3/us/dlc/)\n- [Team NINJA 패치 노트 사본](https://steamdb.info/patchnotes/27377563/) (2026-12-16)\n- [4Gamer 제작진 인터뷰](https://www.4gamer.net/games/060/G106063/20261209023/)\n\n## 6. 프로스트펑크 2: 무료 전기 발전과 유료 돔 맵, 이어진 PC 핫픽스\n\n게임 전반 · 2026-12-15 핫픽스 공지 · 빠른 요약\n\n1.7.0 핫픽스는 프레임 생성 관련 충돌과 특정 도시 배치에서 테슬라 금고를 개척할 때의 충돌 등 구체적인 문제를 다룬다. 기본 게임의 유토피아 건설에는 테슬라 발전기 모드, 구리와 The Anomaly 지도가 추가됐다. 신규 이야기와 돔 건설을 쓰는 Hollow Crown 지도는 유료 The Surge에 속한다. 특정 충돌을 고친 것이 전체 성능 개선을 뜻하지는 않는다.\n\n### 출처\n\n- [11 bit studios 공식 핫픽스 공지 목록](https://steamcommunity.com/app/1601580/announcements/?l=english) (2026-12-15)\n- [11 bit studios 1.7.0 업데이트 안내](https://steamcommunity.com/games/1601580/announcements/detail/711168758665709584) (2026-12-14)\n\n## 7. 파이어 엠블렘 Fortune’s Weave 1.2.0: 안나 영입과 위협 범위 표시 개선\n\n게임 전반 · 2026-12-16 무료 패치 배포 · 빠른 요약\n\n무료 1.2.0에서 안나 영입, 카르마 조각 3,000개 지급, 전투 예측과 위협 범위 표시 조정이 추가됐다. 적이 서 있는 칸에서의 공격 범위도 위협 표시에 포함되며 기존 세이브는 그대로 쓸 수 있다. 함께 나온 확장 패스 2탄의 지원 콘텐츠는 이 무료 변경과 별개다.\n\n### 출처\n\n- [닌텐도 공식 1.2.0 변경 기록](https://www.nintendo.com/en-gb/Support/Purchases-Subscriptions/Games/How-to-Update-Fire-Emblem-Fortune-s-Weave-3198923.html) (2026-12-16)\n- [닌텐도 확장 패스 2탄 안내](https://www.nintendo.com/sg/news/article/6rSkiAMFwxqlZ11Ldm1H2t)\n\n## 8. 빌린 빛: 손전등으로 기억을 조사하는 2.5D 퍼즐, 12월 28일 출시 예정\n\n게임 전반 · 2026-12-16 출시일 공지 · 빠른 요약\n\n플루비룸이 미스터리 퍼즐 어드벤처 빌린 빛의 Steam 출시를 한국시간 12월 28일 17시 58분으로 예고했다. 눈에 고립된 철거 직전의 기숙사를 조사하며, 아버지의 손전등으로 오래된 기억의 단서를 살피는 구조다. 개발팀이 공개한 출시 일정이지 지금 정식판을 내려받을 수 있다는 뜻은 아니다.\n\n### 출처\n\n- [플루비룸 Steam 발표](https://store.steampowered.com/oldnews/?appgroupname=I-Fluid&feed=steam_community_announcements&headlines=0) (2026-12-16)\n- [게임메카 한국어 소개](https://m.gamemeca.com/view.php?gid=1785758) (2026-12-16)\n\n## 9. Kitchen Crew: Seoul 무료 PC 데모: 재료 구매부터 임대료까지\n\n게임 전반 · 2026-12-16 KST 데모 공개 · 빠른 요약\n\n서울 골목 식당을 운영하는 Kitchen Crew: Seoul의 무료 Windows 데모가 공개됐다. 재료를 사고 주문을 받아 요리한 뒤 임대료를 내는 구조로, 당장 주문을 처리하는 속도와 다음 날까지 버틸 재고 판단이 다르다. 데모는 한국어 UI와 온라인·LAN 협동을 표기한다. 한 화면 로컬 협동이나 정식판 출시는 확인되지 않았다.\n\n### 출처\n\n- [Steam 데모 메타데이터](https://steamdb.info/app/5822480/info/) (2026-12-16)\n- [게임 설명](https://steamdb.info/app/5665810/)\n\n## 10. Google Lyria 4: 곡 전체 대신 특정 구간과 악기 파트를 편집\n\nAI · 2026-12-15 Google 공개 · 빠른 요약\n\nGoogle은 Lyria 4에 시간대별 곡 구성 안내와 특정 구간 재작성, 악기 파트 교체를 추가하고 Flow Music·AI Studio·Gemini API 등에서 접근할 수 있다고 발표했다. 게임에서는 탐색과 전투 음악의 전환 구간만 바꿔 보는 식의 시안 작업에 활용할 만하다. 완성 게임에 사용하기 전에는 이용 조건과 루프 이음새, 실제 런타임의 음량 균형을 별도로 확인해야 한다.\n\n### 출처\n\n- [Google DeepMind Lyria 4 공개](https://blog.google/innovation-and-ai/models-and-research/google-deepmind/lyria-4/) (2026-12-15)\n- [Google Flow Music 안내](https://blog.google/innovation-and-ai/models-and-research/google-labs/introducing-lyria-4/) (2026-12-15)\n"
+}
