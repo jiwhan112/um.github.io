@@ -1,0 +1,321 @@
+{
+  "date": "2026-12-18",
+  "title": "게임·AI 데일리 브리핑",
+  "intro": "12월 18일 금요일 오전 5시 한국시간 기준. PIX와 Godot으로 성능 문제를 구분하는 법, 한국어 현지화에서 실제로 고친 세 가지를 살폈다. 도깨비 새 영상, PoE2의 플레이스테이션 협동 복구, 스텔라리스 다음 패치 계획과 오늘부터 열리는 체험판을 정리했다.",
+  "items": [
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "Microsoft PIX 2612.15: AMD 레이 트레이싱 구조를 캡처에서 꺼내 보고, 셰이더 행렬을 읽는다",
+      "published": "2026-12-16",
+      "tags": [
+        "PIX",
+        "D3D12",
+        "레이 트레이싱",
+        "셰이더 디버깅"
+      ],
+      "short_summary": "Microsoft가 AMD GPU 캡처의 가속 구조를 Radeon Raytracing Analyzer(RRA)에서 볼 수 있도록 내보내기를 추가했다. 셰이더 디버거에서는 LinAlg 행렬 변수의 실제 원소를 확인할 수 있다. Intel GPU 덤프는 별도 조건을 확인해야 한다.",
+      "easy_explainer": "레이 트레이싱은 광선이 모든 삼각형을 일일이 검사하지 않도록, 물체를 감싸는 상자를 나무처럼 묶는다. 이 구조(BVH)를 열어 보면 의도한 오브젝트가 가속 구조에 실제로 들어갔는지, 상자가 지나치게 넓거나 겹치는지 살펴볼 수 있다.",
+      "technical_context": "AMD 쪽은 PIX GPU 캡처에서 DispatchRays를 선택해 해당 가속 구조를 RRA로 내보내는 작업이다. LinAlg 행렬 원소 표시는 별개의 셰이더 디버깅 기능이며 스레드 스코프 행렬은 대상이 아니다. Intel 덤프를 생성하려면 지원 GPU와 드라이버가 필요하고, 같은 공지의 상세 요구 조건은 덤프를 여는 버전으로 PIX 2612.16 이상을 적고 있다.",
+      "why_it_matters": "GPU가 중단되거나 결과가 깨진 경우, 프레임 캡처에서 보던 구조 문제와 실제 크래시 덤프에서 확인하는 작업 상태는 다른 증거다. 한쪽에서 이상을 찾았다고 다른 쪽 원인까지 확정할 수는 없다.",
+      "developer_view": "D3D12에서 물체 하나만 누락되는 장면이라면 우선 같은 입력으로 캡처를 고정하고, 객체가 가속 구조에 들어갔는지와 셰이더가 올바른 값을 읽는지를 별개로 확인한다. 이번 공지는 DX11 지원 추가나 RTX 성능 개선을 뜻하지 않는다.",
+      "summary": "Microsoft가 AMD GPU 캡처의 가속 구조를 Radeon Raytracing Analyzer(RRA)에서 볼 수 있도록 내보내기를 추가했다. 셰이더 디버거에서는 LinAlg 행렬 변수의 실제 원소를 확인할 수 있다. Intel GPU 덤프는 별도 조건을 확인해야 한다.",
+      "checked": "2026-12-18",
+      "source": "Microsoft PIX 2612.15 릴리스",
+      "url": "https://devblogs.microsoft.com/pix/pix-2612-15/",
+      "sources": [
+        {
+          "label": "Microsoft PIX 2612.15 릴리스",
+          "url": "https://devblogs.microsoft.com/pix/pix-2612-15/",
+          "accessed": "2026-12-18",
+          "published": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "Godot AI 4.6.2: 새 프로파일러가 아니라 기존 측정값을 비교 가능한 데이터로",
+      "published": "2026-12-16",
+      "tags": [
+        "Godot",
+        "프로파일링",
+        "프레임 타임",
+        "에디터 도구"
+      ],
+      "short_summary": "서드파티 Godot AI 애드온이 에디터 디버거에 연결된 게임에서 스크립트 타이밍, 렌더 CPU·GPU 타이밍, 모니터 값을 읽는 기능을 추가했다. 4.6.2는 애드온 버전이지 Godot 엔진 버전이 아니다.",
+      "easy_explainer": "오래 걸리는 일이 게임 규칙 계산인지 그림을 그리는 일인지부터 나누면 어디를 고칠지 빨리 정할 수 있다. 화면 효과를 끄더라도 물리·스크립트가 원인이라면 빨라지지 않을 수 있다.",
+      "technical_context": "Godot 기본 Profiler는 스크립트와 물리 쪽을, Visual Profiler는 렌더링 CPU·GPU 쪽을 보는 도구다. 이 애드온은 기존 디버거 세션을 통해 측정값을 가져온다. GPU와 CPU는 겹쳐 일하므로 각각의 시간을 단순 합산해 프레임 시간으로 해석하면 안 된다.",
+      "why_it_matters": "144Hz 수직동기화에 걸린 결과가 약 6.9ms라고 해서 GPU가 6.9ms를 다 썼다는 뜻은 아니다. 화면 갱신 제한 아래에서 서로 다른 두 빌드가 같은 프레임 간격에 묶일 수 있다.",
+      "developer_view": "한 번만 확인할 때는 설치 없이 기본 패널로 충분하다. 같은 장면, 해상도, 렌더러, VSync, 입력 순서와 측정 길이를 맞추고 효과 하나만 바꿔 본다. 여러 빌드를 반복 비교해야 할 때 파일로 수치를 남기는 기능이 유용하다.",
+      "summary": "서드파티 Godot AI 애드온이 에디터 디버거에 연결된 게임에서 스크립트 타이밍, 렌더 CPU·GPU 타이밍, 모니터 값을 읽는 기능을 추가했다. 4.6.2는 애드온 버전이지 Godot 엔진 버전이 아니다.",
+      "checked": "2026-12-18",
+      "source": "Godot AI 릴리스",
+      "url": "https://github.com/hi-godot/godot-ai/releases/tag/v4.6.2",
+      "sources": [
+        {
+          "label": "Godot AI 릴리스",
+          "url": "https://github.com/hi-godot/godot-ai/releases/tag/v4.6.2",
+          "accessed": "2026-12-18",
+          "published": "2026-12-15"
+        },
+        {
+          "label": "프로파일러 변경 PR",
+          "url": "https://github.com/hi-godot/godot-ai/pull/1234",
+          "accessed": "2026-12-18"
+        },
+        {
+          "label": "Godot 디버거 공식 문서",
+          "url": "https://docs.godotengine.org/en/stable/tutorials/scripting/debug/debugger_panel.html",
+          "accessed": "2026-12-18"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "brief",
+      "title": "The Usual, Please의 한국어 패치: 자막과 간판, 단서까지 따로 점검했다",
+      "published": "2026-12-16",
+      "tags": [
+        "현지화",
+        "자막",
+        "인디",
+        "한국어"
+      ],
+      "short_summary": "Hadwa Games의 1.0.26 업데이트로 한국어 UI와 자막이 추가됐다. 한국어 음성은 지원 표에 없다. 제작진은 한국어 자막의 타이밍·줄바꿈, 간판 글자 넘침, 언어마다 다르게 전달되던 단서를 각각 수정했다고 밝혔다. 번역 파일이 정상으로 읽혀도 화면에서 읽히는지, 퍼즐의 사실 관계가 같은지는 따로 검증해야 한다는 사례다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "Hadwa Games의 1.0.26 업데이트로 한국어 UI와 자막이 추가됐다. 한국어 음성은 지원 표에 없다. 제작진은 한국어 자막의 타이밍·줄바꿈, 간판 글자 넘침, 언어마다 다르게 전달되던 단서를 각각 수정했다고 밝혔다. 번역 파일이 정상으로 읽혀도 화면에서 읽히는지, 퍼즐의 사실 관계가 같은지는 따로 검증해야 한다는 사례다.",
+      "checked": "2026-12-18",
+      "source": "Hadwa Games 개발자 공지",
+      "url": "https://steamcommunity.com/games/5394070/announcements/detail/695406706088215023",
+      "sources": [
+        {
+          "label": "Hadwa Games 개발자 공지",
+          "url": "https://steamcommunity.com/games/5394070/announcements/detail/695406706088215023",
+          "accessed": "2026-12-18",
+          "published": "2026-12-16"
+        },
+        {
+          "label": "Steam 패치 원문 미러",
+          "url": "https://steamdb.info/patchnotes/27443567/",
+          "accessed": "2026-12-18",
+          "published": "2026-12-16"
+        },
+        {
+          "label": "Steam 언어 지원 표",
+          "url": "https://store.steampowered.com/app/5394070/",
+          "accessed": "2026-12-18"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "도깨비 새 플레이 영상: 한국풍 해안 도시와 도깨비 모험, 2028년 목표",
+      "published": "2026-12-16",
+      "tags": [
+        "도깨비",
+        "펄어비스",
+        "오픈월드",
+        "한국 게임"
+      ],
+      "short_summary": "펄어비스가 12월 16일 새 플레이 영상을 공개하고 17일 국내 보도자료를 냈다. 영상은 한국의 현대 도시와 전통 풍경을 섞은 공간에서 주인공이 탐색하고 도깨비들과 활동하는 모습을 담았다. 자체 블랙스페이스 엔진으로 제작 중이며, PC와 콘솔의 2028년 세계 동시 출시가 목표다. 영상 공개가 체험판 배포나 확정 출시일 발표를 뜻하진 않는다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "펄어비스가 12월 16일 새 플레이 영상을 공개하고 17일 국내 보도자료를 냈다. 영상은 한국의 현대 도시와 전통 풍경을 섞은 공간에서 주인공이 탐색하고 도깨비들과 활동하는 모습을 담았다. 자체 블랙스페이스 엔진으로 제작 중이며, PC와 콘솔의 2028년 세계 동시 출시가 목표다. 영상 공개가 체험판 배포나 확정 출시일 발표를 뜻하진 않는다.",
+      "checked": "2026-12-18",
+      "source": "펄어비스 국내 보도자료",
+      "url": "https://www.pearlabyss.com/ko-KR/Board/Detail?_boardNo=15401",
+      "sources": [
+        {
+          "label": "펄어비스 국내 보도자료",
+          "url": "https://www.pearlabyss.com/ko-KR/Board/Detail?_boardNo=15401",
+          "accessed": "2026-12-18",
+          "published": "2026-12-17"
+        },
+        {
+          "label": "도깨비 공식 게임플레이 영상",
+          "url": "https://www.youtube.com/watch?v=wFZ0w9mhCec",
+          "accessed": "2026-12-18",
+          "published": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "PoE2 1.0.0c: 플레이스테이션 두 계정 로컬 협동 복구",
+      "published": "2026-12-17",
+      "tags": [
+        "PoE2",
+        "PS5",
+        "로컬 협동",
+        "정복자"
+      ],
+      "short_summary": "GGG가 플레이스테이션에서 두 계정으로 로그인해 한 기기에서 함께 플레이하는 기능을 다시 켰다. 출시 직후 꺼진 콘솔 기능을 복구한 것으로, PC 로컬 협동 추가나 모든 콘솔 크래시 해결은 아니다. 이번 패치는 정복자 고용·업그레이드 골드 비용도 절반으로 줄였고, 방혈에 의도치 않게 붙었던 지능 요구치를 제거했다. 방혈 변경은 요구 능력치 수정이지 피해량 상향이 아니다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "GGG가 플레이스테이션에서 두 계정으로 로그인해 한 기기에서 함께 플레이하는 기능을 다시 켰다. 출시 직후 꺼진 콘솔 기능을 복구한 것으로, PC 로컬 협동 추가나 모든 콘솔 크래시 해결은 아니다. 이번 패치는 정복자 고용·업그레이드 골드 비용도 절반으로 줄였고, 방혈에 의도치 않게 붙었던 지능 요구치를 제거했다. 방혈 변경은 요구 능력치 수정이지 피해량 상향이 아니다.",
+      "checked": "2026-12-18",
+      "source": "GGG 1.0.0c 공식 패치 노트",
+      "url": "https://pathofexile2.com/en/community/post/12865",
+      "sources": [
+        {
+          "label": "GGG 1.0.0c 공식 패치 노트",
+          "url": "https://pathofexile2.com/en/community/post/12865",
+          "accessed": "2026-12-18",
+          "published": "2026-12-17"
+        },
+        {
+          "label": "GGG 출시 라이브 업데이트",
+          "url": "https://pathofexile2.com/en/community/post/1758",
+          "accessed": "2026-12-18"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "스텔라리스: 4.7은 시나리오·안정성, 무기 조정은 4.8 공개 베타로",
+      "published": "2026-12-17",
+      "tags": [
+        "스텔라리스",
+        "Paradox",
+        "전략 게임",
+        "로드맵"
+      ],
+      "short_summary": "개발일지 445호에 따르면 4.7은 안정성 개선과 시나리오 시스템, 4.6에서 밀린 시나리오를 다룬다. 무기 밸런스 개편은 정식 적용이 아니라 내년 초봄 4.8 공개 베타에서 시험한다는 계획으로 넘어갔다. 현재 공개 PC 패치는 4.6.2다. 올해 본편에 편입된 유토피아·신스의 여명·인간형 종족 팩과 4.6과 함께 나온 별도 확장팩 Willpower도 구분하면 복귀할 때 헷갈리지 않는다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "개발일지 445호에 따르면 4.7은 안정성 개선과 시나리오 시스템, 4.6에서 밀린 시나리오를 다룬다. 무기 밸런스 개편은 정식 적용이 아니라 내년 초봄 4.8 공개 베타에서 시험한다는 계획으로 넘어갔다. 현재 공개 PC 패치는 4.6.2다. 올해 본편에 편입된 유토피아·신스의 여명·인간형 종족 팩과 4.6과 함께 나온 별도 확장팩 Willpower도 구분하면 복귀할 때 헷갈리지 않는다.",
+      "checked": "2026-12-18",
+      "source": "Paradox 개발일지 445호와 4.6.2 공지",
+      "url": "https://steamcommunity.com/app/281990/allnews/#:~:text=Stellaris%20Dev%20Diary%20%23445",
+      "sources": [
+        {
+          "label": "Paradox 개발일지 445호와 4.6.2 공지",
+          "url": "https://steamcommunity.com/app/281990/allnews/#:~:text=Stellaris%20Dev%20Diary%20%23445",
+          "accessed": "2026-12-18",
+          "published": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "페이트 엑스트라 레코드: 콘솔 체험판 배포, Steam은 오늘 17시 예정",
+      "published": "2026-12-18",
+      "tags": [
+        "Fate",
+        "체험판",
+        "PS5",
+        "Switch 2",
+        "Steam"
+      ],
+      "short_summary": "Aniplex는 12월 18일 0시 콘솔 체험판 배포를 알렸다. 지원 플랫폼은 PS5·PS4·Switch 2·Switch이며, Steam 체험판은 같은 날 한국시간 17시 배포 예정이다. 오늘 공개되는 것은 체험판으로, 본편 출시 예정일은 2027년 1월 28일이다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "Aniplex는 12월 18일 0시 콘솔 체험판 배포를 알렸다. 지원 플랫폼은 PS5·PS4·Switch 2·Switch이며, Steam 체험판은 같은 날 한국시간 17시 배포 예정이다. 오늘 공개되는 것은 체험판으로, 본편 출시 예정일은 2027년 1월 28일이다.",
+      "checked": "2026-12-18",
+      "source": "Aniplex 배포 공지",
+      "url": "https://www.aniplex.co.jp/news/detail/?id=71947",
+      "sources": [
+        {
+          "label": "Aniplex 배포 공지",
+          "url": "https://www.aniplex.co.jp/news/detail/?id=71947",
+          "accessed": "2026-12-18",
+          "published": "2026-12-18"
+        },
+        {
+          "label": "아크시스템웍스아시아 국내 안내",
+          "url": "https://www.arcsystemworks.asia/bbs/board.php?bo_table=notice&wr_id=1013",
+          "accessed": "2026-12-18",
+          "published": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "Steam 겨울 할인 시작: 한국시간 1월 5일 오전 3시 종료",
+      "published": "2026-12-18",
+      "tags": [
+        "Steam",
+        "겨울 할인",
+        "플랫폼"
+      ],
+      "short_summary": "Valve 일정 기준 겨울 할인은 한국시간 12월 18일 오전 3시에 시작해 2027년 1월 5일 오전 3시까지다. 기간 중 Steam 어워드 최종 투표도 열린다. 할인 참여 여부와 국내 가격은 게임마다 다르므로, 이 일정만으로 특정 타이틀 할인을 보장하지 않는다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "Valve 일정 기준 겨울 할인은 한국시간 12월 18일 오전 3시에 시작해 2027년 1월 5일 오전 3시까지다. 기간 중 Steam 어워드 최종 투표도 열린다. 할인 참여 여부와 국내 가격은 게임마다 다르므로, 이 일정만으로 특정 타이틀 할인을 보장하지 않는다.",
+      "checked": "2026-12-18",
+      "source": "Valve Steamworks 행사 일정",
+      "url": "https://partner.steamgames.com/doc/marketing/upcoming_events/2026_winter_sale",
+      "sources": [
+        {
+          "label": "Valve Steamworks 행사 일정",
+          "url": "https://partner.steamgames.com/doc/marketing/upcoming_events/2026_winter_sale",
+          "accessed": "2026-12-18"
+        }
+      ]
+    },
+    {
+      "domain": "ai",
+      "category": "ai",
+      "depth": "brief",
+      "title": "Google Gemini Live 1과 Duplex 1: 다국어 실시간 대화와 동시 듣기·말하기를 구분",
+      "published": "2026-12-16",
+      "tags": [
+        "Gemini",
+        "실시간 음성",
+        "NPC",
+        "멀티모달"
+      ],
+      "short_summary": "Google은 다국어 실시간 대화용 Live 1과, 상대의 말과 화면을 받으면서 말을 이어갈 수 있는 Duplex 1을 AI Studio와 Live Interactions API에 공개했다. Google은 Live 1이 70개 이상의 언어를 다룬다고 밝히며, Duplex 1은 주로 영어에 최적화됐다. 플레이어의 말에 실시간으로 반응하는 NPC를 실험할 때 의미가 있지만, 확정 대사 파일을 뽑는 TTS나 한국어·일본어 연기 품질 검증을 대신하진 않는다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "Google은 다국어 실시간 대화용 Live 1과, 상대의 말과 화면을 받으면서 말을 이어갈 수 있는 Duplex 1을 AI Studio와 Live Interactions API에 공개했다. Google은 Live 1이 70개 이상의 언어를 다룬다고 밝히며, Duplex 1은 주로 영어에 최적화됐다. 플레이어의 말에 실시간으로 반응하는 NPC를 실험할 때 의미가 있지만, 확정 대사 파일을 뽑는 TTS나 한국어·일본어 연기 품질 검증을 대신하진 않는다.",
+      "checked": "2026-12-18",
+      "source": "Google DeepMind 발표",
+      "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/",
+      "sources": [
+        {
+          "label": "Google DeepMind 발표",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/",
+          "accessed": "2026-12-18",
+          "published": "2026-12-16"
+        },
+        {
+          "label": "Gemini Live 1 모델 카드",
+          "url": "https://deepmind.google/models/model-cards/gemini-live-1/",
+          "accessed": "2026-12-18",
+          "published": "2026-12-16"
+        }
+      ]
+    }
+  ],
+  "original_markdown": "# 2026-12-18 게임·AI 데일리 브리핑\n\n12월 18일 금요일 오전 5시 한국시간 기준. PIX와 Godot으로 성능 문제를 구분하는 법, 한국어 현지화에서 실제로 고친 세 가지를 살폈다. 도깨비 새 영상, PoE2의 플레이스테이션 협동 복구, 스텔라리스 다음 패치 계획과 오늘부터 열리는 체험판을 정리했다.\n\n## 1. Microsoft PIX 2612.15: AMD 레이 트레이싱 구조를 캡처에서 꺼내 보고, 셰이더 행렬을 읽는다\n\n게임 개발 · 2026-12-16 · 심층\n\n### 핵심 요약\n\nMicrosoft가 AMD GPU 캡처의 가속 구조를 Radeon Raytracing Analyzer(RRA)에서 볼 수 있도록 내보내기를 추가했다. 셰이더 디버거에서는 LinAlg 행렬 변수의 실제 원소를 확인할 수 있다. Intel GPU 덤프는 별도 조건을 확인해야 한다.\n\n### 쉽게 이해하기\n\n레이 트레이싱은 광선이 모든 삼각형을 일일이 검사하지 않도록, 물체를 감싸는 상자를 나무처럼 묶는다. 이 구조(BVH)를 열어 보면 의도한 오브젝트가 가속 구조에 실제로 들어갔는지, 상자가 지나치게 넓거나 겹치는지 살펴볼 수 있다.\n\n### 작동 원리와 배경\n\nAMD 쪽은 PIX GPU 캡처에서 DispatchRays를 선택해 해당 가속 구조를 RRA로 내보내는 작업이다. LinAlg 행렬 원소 표시는 별개의 셰이더 디버깅 기능이며 스레드 스코프 행렬은 대상이 아니다. Intel 덤프를 생성하려면 지원 GPU와 드라이버가 필요하고, 같은 공지의 상세 요구 조건은 덤프를 여는 버전으로 PIX 2612.16 이상을 적고 있다.\n\n### 왜 중요한가\n\nGPU가 중단되거나 결과가 깨진 경우, 프레임 캡처에서 보던 구조 문제와 실제 크래시 덤프에서 확인하는 작업 상태는 다른 증거다. 한쪽에서 이상을 찾았다고 다른 쪽 원인까지 확정할 수는 없다.\n\n### 개발자 관점\n\nD3D12에서 물체 하나만 누락되는 장면이라면 우선 같은 입력으로 캡처를 고정하고, 객체가 가속 구조에 들어갔는지와 셰이더가 올바른 값을 읽는지를 별개로 확인한다. 이번 공지는 DX11 지원 추가나 RTX 성능 개선을 뜻하지 않는다.\n\n### 출처\n\n- [Microsoft PIX 2612.15 릴리스](https://devblogs.microsoft.com/pix/pix-2612-15/) (2026-12-16)\n\n## 2. Godot AI 4.6.2: 새 프로파일러가 아니라 기존 측정값을 비교 가능한 데이터로\n\n게임 개발 · 2026-12-16 · 심층\n\n### 핵심 요약\n\n서드파티 Godot AI 애드온이 에디터 디버거에 연결된 게임에서 스크립트 타이밍, 렌더 CPU·GPU 타이밍, 모니터 값을 읽는 기능을 추가했다. 4.6.2는 애드온 버전이지 Godot 엔진 버전이 아니다.\n\n### 쉽게 이해하기\n\n오래 걸리는 일이 게임 규칙 계산인지 그림을 그리는 일인지부터 나누면 어디를 고칠지 빨리 정할 수 있다. 화면 효과를 끄더라도 물리·스크립트가 원인이라면 빨라지지 않을 수 있다.\n\n### 작동 원리와 배경\n\nGodot 기본 Profiler는 스크립트와 물리 쪽을, Visual Profiler는 렌더링 CPU·GPU 쪽을 보는 도구다. 이 애드온은 기존 디버거 세션을 통해 측정값을 가져온다. GPU와 CPU는 겹쳐 일하므로 각각의 시간을 단순 합산해 프레임 시간으로 해석하면 안 된다.\n\n### 왜 중요한가\n\n144Hz 수직동기화에 걸린 결과가 약 6.9ms라고 해서 GPU가 6.9ms를 다 썼다는 뜻은 아니다. 화면 갱신 제한 아래에서 서로 다른 두 빌드가 같은 프레임 간격에 묶일 수 있다.\n\n### 개발자 관점\n\n한 번만 확인할 때는 설치 없이 기본 패널로 충분하다. 같은 장면, 해상도, 렌더러, VSync, 입력 순서와 측정 길이를 맞추고 효과 하나만 바꿔 본다. 여러 빌드를 반복 비교해야 할 때 파일로 수치를 남기는 기능이 유용하다.\n\n### 출처\n\n- [Godot AI 릴리스](https://github.com/hi-godot/godot-ai/releases/tag/v4.6.2) (2026-12-15)\n- [프로파일러 변경 PR](https://github.com/hi-godot/godot-ai/pull/1234)\n- [Godot 디버거 공식 문서](https://docs.godotengine.org/en/stable/tutorials/scripting/debug/debugger_panel.html)\n\n## 3. The Usual, Please의 한국어 패치: 자막과 간판, 단서까지 따로 점검했다\n\n게임 개발 · 2026-12-16 · 빠른 요약\n\nHadwa Games의 1.0.26 업데이트로 한국어 UI와 자막이 추가됐다. 한국어 음성은 지원 표에 없다. 제작진은 한국어 자막의 타이밍·줄바꿈, 간판 글자 넘침, 언어마다 다르게 전달되던 단서를 각각 수정했다고 밝혔다. 번역 파일이 정상으로 읽혀도 화면에서 읽히는지, 퍼즐의 사실 관계가 같은지는 따로 검증해야 한다는 사례다.\n\n### 출처\n\n- [Hadwa Games 개발자 공지](https://steamcommunity.com/games/5394070/announcements/detail/695406706088215023) (2026-12-16)\n- [Steam 패치 원문 미러](https://steamdb.info/patchnotes/27443567/) (2026-12-16)\n- [Steam 언어 지원 표](https://store.steampowered.com/app/5394070/)\n\n## 4. 도깨비 새 플레이 영상: 한국풍 해안 도시와 도깨비 모험, 2028년 목표\n\n게임 전반 · 2026-12-16 · 빠른 요약\n\n펄어비스가 12월 16일 새 플레이 영상을 공개하고 17일 국내 보도자료를 냈다. 영상은 한국의 현대 도시와 전통 풍경을 섞은 공간에서 주인공이 탐색하고 도깨비들과 활동하는 모습을 담았다. 자체 블랙스페이스 엔진으로 제작 중이며, PC와 콘솔의 2028년 세계 동시 출시가 목표다. 영상 공개가 체험판 배포나 확정 출시일 발표를 뜻하진 않는다.\n\n### 출처\n\n- [펄어비스 국내 보도자료](https://www.pearlabyss.com/ko-KR/Board/Detail?_boardNo=15401) (2026-12-17)\n- [도깨비 공식 게임플레이 영상](https://www.youtube.com/watch?v=wFZ0w9mhCec) (2026-12-16)\n\n## 5. PoE2 1.0.0c: 플레이스테이션 두 계정 로컬 협동 복구\n\n게임 전반 · 2026-12-17 · 빠른 요약\n\nGGG가 플레이스테이션에서 두 계정으로 로그인해 한 기기에서 함께 플레이하는 기능을 다시 켰다. 출시 직후 꺼진 콘솔 기능을 복구한 것으로, PC 로컬 협동 추가나 모든 콘솔 크래시 해결은 아니다. 이번 패치는 정복자 고용·업그레이드 골드 비용도 절반으로 줄였고, 방혈에 의도치 않게 붙었던 지능 요구치를 제거했다. 방혈 변경은 요구 능력치 수정이지 피해량 상향이 아니다.\n\n### 출처\n\n- [GGG 1.0.0c 공식 패치 노트](https://pathofexile2.com/en/community/post/12865) (2026-12-17)\n- [GGG 출시 라이브 업데이트](https://pathofexile2.com/en/community/post/1758)\n\n## 6. 스텔라리스: 4.7은 시나리오·안정성, 무기 조정은 4.8 공개 베타로\n\n게임 전반 · 2026-12-17 · 빠른 요약\n\n개발일지 445호에 따르면 4.7은 안정성 개선과 시나리오 시스템, 4.6에서 밀린 시나리오를 다룬다. 무기 밸런스 개편은 정식 적용이 아니라 내년 초봄 4.8 공개 베타에서 시험한다는 계획으로 넘어갔다. 현재 공개 PC 패치는 4.6.2다. 올해 본편에 편입된 유토피아·신스의 여명·인간형 종족 팩과 4.6과 함께 나온 별도 확장팩 Willpower도 구분하면 복귀할 때 헷갈리지 않는다.\n\n### 출처\n\n- [Paradox 개발일지 445호와 4.6.2 공지](https://steamcommunity.com/app/281990/allnews/#:~:text=Stellaris%20Dev%20Diary%20%23445) (2026-12-17)\n\n## 7. 페이트 엑스트라 레코드: 콘솔 체험판 배포, Steam은 오늘 17시 예정\n\n게임 전반 · 2026-12-18 · 빠른 요약\n\nAniplex는 12월 18일 0시 콘솔 체험판 배포를 알렸다. 지원 플랫폼은 PS5·PS4·Switch 2·Switch이며, Steam 체험판은 같은 날 한국시간 17시 배포 예정이다. 오늘 공개되는 것은 체험판으로, 본편 출시 예정일은 2027년 1월 28일이다.\n\n### 출처\n\n- [Aniplex 배포 공지](https://www.aniplex.co.jp/news/detail/?id=71947) (2026-12-18)\n- [아크시스템웍스아시아 국내 안내](https://www.arcsystemworks.asia/bbs/board.php?bo_table=notice&wr_id=1013) (2026-12-04)\n\n## 8. Steam 겨울 할인 시작: 한국시간 1월 5일 오전 3시 종료\n\n게임 전반 · 2026-12-18 · 빠른 요약\n\nValve 일정 기준 겨울 할인은 한국시간 12월 18일 오전 3시에 시작해 2027년 1월 5일 오전 3시까지다. 기간 중 Steam 어워드 최종 투표도 열린다. 할인 참여 여부와 국내 가격은 게임마다 다르므로, 이 일정만으로 특정 타이틀 할인을 보장하지 않는다.\n\n### 출처\n\n- [Valve Steamworks 행사 일정](https://partner.steamgames.com/doc/marketing/upcoming_events/2026_winter_sale)\n\n## 9. Google Gemini Live 1과 Duplex 1: 다국어 실시간 대화와 동시 듣기·말하기를 구분\n\nAI · 2026-12-16 · 빠른 요약\n\nGoogle은 다국어 실시간 대화용 Live 1과, 상대의 말과 화면을 받으면서 말을 이어갈 수 있는 Duplex 1을 AI Studio와 Live Interactions API에 공개했다. Google은 Live 1이 70개 이상의 언어를 다룬다고 밝히며, Duplex 1은 주로 영어에 최적화됐다. 플레이어의 말에 실시간으로 반응하는 NPC를 실험할 때 의미가 있지만, 확정 대사 파일을 뽑는 TTS나 한국어·일본어 연기 품질 검증을 대신하진 않는다.\n\n### 출처\n\n- [Google DeepMind 발표](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/) (2026-12-16)\n- [Gemini Live 1 모델 카드](https://deepmind.google/models/model-cards/gemini-live-1/) (2026-12-16)\n"
+}
