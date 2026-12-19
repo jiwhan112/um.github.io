@@ -1,0 +1,260 @@
+{
+  "date": "2026-12-20",
+  "title": "게임·AI 데일리 브리핑",
+  "intro": "12월 20일 일요일 오전 5시 한국시간 기준. GLB를 실제 비행에서 검증하는 법, 다중 편집을 한 번에 되돌리는 UX, Unity의 대형 월드 좌표를 살펴봤다. 비버롹스 한국 인디 무료 체험판 두 편과 PEAK, 한국어로 즐길 수 있는 퍼즐·사운드 노벨 업데이트도 담았다.",
+  "items": [
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "Galaxy Unwritten: GLB로 가져온 우주선을 실제 비행까지 검증하는 법",
+      "published": "2026-12-18",
+      "tags": [
+        "GLB",
+        "3D 에셋",
+        "파티클"
+      ],
+      "short_summary": "12월 18일 출시된 Galaxy Unwritten의 개발일지는 GLB 우주선 두 대를 가져와 기능 지점을 배치하고 시험 비행하는 과정을 보여 준다. 정적 모델을 띄우는 것과 게임에서 의도한 모양으로 작동하는 것을 따로 확인한 사례다.",
+      "easy_explainer": "모델이 보인다고 엔진 불빛 위치까지 맞는 건 아니다. 개발진은 선미가 휘어진 배에 큰 원형 효과 하나를 붙이는 대신 작은 효과 여러 개를 곡선을 따라 배치했다. 뒤에서 보는 모습과 조종석 시점도 각각 살폈다.",
+      "technical_context": "이 작업에서 메시와 기능 지점은 역할이 다르다. 메시는 화면에 보이는 형상을 만들고, 기능 지점은 효과를 붙일 위치와 방향을 지정한다. 이 지점을 해당 파츠의 로컬 좌표에 두면 배 전체나 파츠가 움직일 때 함께 따라가게 만들 수 있다. 이는 일반적인 구현 원리이며 개발진이 해당 변환을 어떻게 저장하는지는 공개되지 않았다.",
+      "why_it_matters": "같은 GLB가 에디터에서 정상으로 보여도 실제 렌더링 거리, 움직임, 다른 시점에서는 효과가 형상을 뚫거나 어긋날 수 있다. 이 때문에 제작 파이프라인에서는 가져오기 성공과 플레이 중 부착 검증을 통과 기준으로 분리할 만하다.",
+      "developer_view": "첫 검증은 모델 하나면 충분하다. 원점에 놓인 모델뿐 아니라 회전·이동한 복제본에서도 효과가 같은 파츠를 따라오는지 확인하고, 교체한 GLB에서 기능 지점이 누락됐을 때 조용히 원점에 붙지 않는지도 본다. 이 항목은 개발일지에서 가져온 검수 아이디어이며 별도 엔진 테스트 결과가 아니다.",
+      "summary": "12월 18일 출시된 Galaxy Unwritten의 개발일지는 GLB 우주선 두 대를 가져와 기능 지점을 배치하고 시험 비행하는 과정을 보여 준다. 정적 모델을 띄우는 것과 게임에서 의도한 모양으로 작동하는 것을 따로 확인한 사례다.",
+      "checked": "2026-12-20",
+      "source": "Galaxy Unwritten Steam 출시 페이지",
+      "url": "https://store.steampowered.com/app/5489350/Galaxy_Unwritten/",
+      "sources": [
+        {
+          "label": "Galaxy Unwritten Steam 출시 페이지",
+          "url": "https://store.steampowered.com/app/5489350/Galaxy_Unwritten/",
+          "accessed": "2026-12-20",
+          "published": "2026-12-18"
+        },
+        {
+          "label": "개발일지 07: 모델에서 첫 비행까지",
+          "url": "https://steamcommunity.com/app/5489350/#:~:text=Developer%20Diary%20%2307",
+          "accessed": "2026-12-20",
+          "published": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "Roving Rovers 편집기: 여러 파츠를 옮겨도 되돌리기는 한 번",
+      "published": "2026-12-18",
+      "tags": [
+        "편집기",
+        "Undo",
+        "미리보기"
+      ],
+      "short_summary": "Roving Rovers의 12월 18일 업데이트는 여러 부품을 함께 이동·회전·크기 조절할 수 있게 하고, Undo 한 번으로 전체 작업을 되돌린다. 반투명 모형으로 부품을 어디에 붙일지도 배치 전에 보여 준다.",
+      "easy_explainer": "바퀴 두 개를 한꺼번에 옮겼다면 플레이어가 한 일은 두 번의 개별 편집이 아니라 한 번의 이동이다. 처음 바퀴만 되돌아가거나 드래그 중간 위치로 거슬러 올라가면 사용자의 예상과 맞지 않는다.",
+      "technical_context": "유사한 편집기를 만든다면 드래그 시작 때 선택한 대상과 원래 변환을 기록하고, 드래그 중에는 표시만 갱신한다. 확정할 때 변경 전과 후를 묶은 작업 하나를 이력에 넣는다. 부품 배치의 반투명 미리보기는 이와 별개의 표현 기능이다. 패치 노트는 내부 이력 구현이나 취소 동작을 설명하지 않는다.",
+      "why_it_matters": "편집 이력을 대상 개수가 아니라 사용자의 행동 단위로 쌓으면 여러 파츠를 크게 바꿔 보기가 쉬워진다. 미리보기는 결과를 확정하기 전에 부착 위치를 확인하게 해 잘못된 편집 자체를 줄인다.",
+      "developer_view": "검수는 파츠 A와 B를 한 번 끌어 놓고 다른 파츠를 선택한 다음 Undo와 Redo를 해 보면 된다. 두 파츠만 함께 원위치와 변경 위치로 돌아가야 한다. 취소하거나 제자리에 놓으면 이력이 쌓이지 않는지는 따로 검사한다.",
+      "summary": "Roving Rovers의 12월 18일 업데이트는 여러 부품을 함께 이동·회전·크기 조절할 수 있게 하고, Undo 한 번으로 전체 작업을 되돌린다. 반투명 모형으로 부품을 어디에 붙일지도 배치 전에 보여 준다.",
+      "checked": "2026-12-20",
+      "source": "개발사 Steam 패치 공지",
+      "url": "https://steamcommunity.com/games/2447240/announcements/detail/761834895844573645",
+      "sources": [
+        {
+          "label": "개발사 Steam 패치 공지",
+          "url": "https://steamcommunity.com/games/2447240/announcements/detail/761834895844573645",
+          "accessed": "2026-12-20",
+          "published": "2026-12-18"
+        },
+        {
+          "label": "SteamDB 패치 원문 미러",
+          "url": "https://steamdb.info/patchnotes/27494010/",
+          "accessed": "2026-12-20",
+          "published": "2026-12-18"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "뒤늦게 확인한 소식: Falling Frontier가 URP 전환과 월드 좌표 재설계를 나눠 진행했다",
+      "published": "2026-12-17",
+      "tags": [
+        "Unity",
+        "URP",
+        "좌표 정밀도"
+      ],
+      "short_summary": "Stutter Fox Studios는 12월 17일 개발 소식에서 Unity Built-in에서 URP로 옮기는 작업과, 떠다니는 원점으로 플레이 공간을 넓히는 작업을 각각 공개했다. 개발사는 성능이 좋아졌다고 밝혔지만 동일 조건의 전후 프레임 시간은 공개하지 않았다. 체험판은 준비 중이다.",
+      "easy_explainer": "원점에서 아주 멀리 떨어지면 32비트 실수 좌표로는 서로 가까운 두 물체를 같은 위치로 반올림할 수 있다. 떠다니는 원점은 플레이어 주변을 새 기준점으로 잡아 화면과 물리 계산에서 쓰는 수를 작게 유지하는 방식이다.",
+      "technical_context": "예를 들어 10,000,000.125와 10,000,000.375를 각각 float32로 저장하면 둘 다 10,000,000이 된다. 정밀도가 더 높은 상태에서 먼저 10,000,000을 빼면 0.125와 0.375가 되어 0.25 간격이 살아남는다. 이 값은 산술 예제이며 게임의 좌표 구현이나 Unity 성능을 측정한 것은 아니다.",
+      "why_it_matters": "URP 전환은 화면을 그리는 파이프라인을 바꾸는 일이고, 원점 이동은 거대한 공간에서 좌표 정밀도를 다루는 일이다. 개발진은 여러 프레임에 작업을 나누고 일부 작업을 GPU로 옮겼다고도 밝혔다. 모든 결과를 URP 하나에 돌리면 다음 프로젝트의 최적화 우선순위를 잘못 잡기 쉽다.",
+      "developer_view": "자체 프로젝트라면 같은 카메라 경로에서 렌더링 변경 전후의 CPU·GPU 프레임 시간을 측정한다. 원점 이동은 별도로 가까운 두 표식의 간격과 카메라·물리 오브젝트가 이동 순간에 튀지 않는지 점검한다.",
+      "summary": "Stutter Fox Studios는 12월 17일 개발 소식에서 Unity Built-in에서 URP로 옮기는 작업과, 떠다니는 원점으로 플레이 공간을 넓히는 작업을 각각 공개했다. 개발사는 성능이 좋아졌다고 밝혔지만 동일 조건의 전후 프레임 시간은 공개하지 않았다. 체험판은 준비 중이다.",
+      "checked": "2026-12-20",
+      "source": "Falling Frontier 개발사 12월 17일 업데이트",
+      "url": "https://steamcommunity.com/app/1280190/allnews/",
+      "sources": [
+        {
+          "label": "Falling Frontier 개발사 12월 17일 업데이트",
+          "url": "https://steamcommunity.com/app/1280190/allnews/",
+          "accessed": "2026-12-20",
+          "published": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "비버롹스 주말 전시: 집에서 해볼 수 있는 한국 인디 데모 두 편",
+      "published": "2026-12-18",
+      "tags": [
+        "한국 인디",
+        "무료 데모",
+        "비버롹스"
+      ],
+      "short_summary": "비버롹스가 12월 18~20일 SETEC에서 열리며, 스토브 온라인 전시는 31일까지 이어진다. 현장 전시작 래토칼립스는 스킬이 발동할 조건을 정하고 턴제 전투가 어떻게 바뀌는지 보는 전략 RPG이고, 보존계는 추론한 키워드로 훼손된 기록을 복원해 다음 단서를 찾는 추리 게임이다. 두 무료 Steam 체험판 모두 한국어 인터페이스와 자막을 지원하며, 이번 주에 새로 나온 체험판은 아니다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "비버롹스가 12월 18~20일 SETEC에서 열리며, 스토브 온라인 전시는 31일까지 이어진다. 현장 전시작 래토칼립스는 스킬이 발동할 조건을 정하고 턴제 전투가 어떻게 바뀌는지 보는 전략 RPG이고, 보존계는 추론한 키워드로 훼손된 기록을 복원해 다음 단서를 찾는 추리 게임이다. 두 무료 Steam 체험판 모두 한국어 인터페이스와 자막을 지원하며, 이번 주에 새로 나온 체험판은 아니다.",
+      "checked": "2026-12-20",
+      "source": "비버롹스 공식 전시작",
+      "url": "https://beaverrocks.com/visitor/games",
+      "sources": [
+        {
+          "label": "비버롹스 공식 전시작",
+          "url": "https://beaverrocks.com/visitor/games",
+          "accessed": "2026-12-20"
+        },
+        {
+          "label": "비버롹스 공식 행사 일정",
+          "url": "https://beaverrocks.com/visitor/ticket",
+          "accessed": "2026-12-20"
+        },
+        {
+          "label": "스토브 온라인 전시관",
+          "url": "https://store.onstove.com/ko/store/beaverrocks2026",
+          "accessed": "2026-12-20"
+        },
+        {
+          "label": "래토칼립스 Steam 무료 체험판",
+          "url": "https://store.steampowered.com/app/5344520/Ratocalypse_Demo/",
+          "accessed": "2026-12-20",
+          "published": "2026-10-12"
+        },
+        {
+          "label": "보존계 Steam 무료 체험판",
+          "url": "https://store.steampowered.com/app/5459540/Cold_Case_Unfinished_Sentences_Demo/",
+          "accessed": "2026-12-20",
+          "published": "2026-11-30"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "PEAK 3.2.0: 방향키로 소지품 칸을 고르고 예전 조작도 유지",
+      "published": "2026-12-18",
+      "tags": [
+        "PEAK",
+        "협동",
+        "컨트롤러"
+      ],
+      "short_summary": "PEAK의 3.2.0 패치는 컨트롤러의 상하좌우 입력을 각각 소지품 칸에 대응시킨다. 예전 조작이 익숙하다면 설정에서 그대로 쓸 수 있고, 입력 데드존 조정과 일부 지형 끼임 수정도 들어갔다. 개발사는 파티클 최적화를 언급했지만 이 공지에 프레임 개선 수치는 없다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "PEAK의 3.2.0 패치는 컨트롤러의 상하좌우 입력을 각각 소지품 칸에 대응시킨다. 예전 조작이 익숙하다면 설정에서 그대로 쓸 수 있고, 입력 데드존 조정과 일부 지형 끼임 수정도 들어갔다. 개발사는 파티클 최적화를 언급했지만 이 공지에 프레임 개선 수치는 없다.",
+      "checked": "2026-12-20",
+      "source": "PEAK 개발사 Steam 공지",
+      "url": "https://steamcommunity.com/app/3527290/homecontent/",
+      "sources": [
+        {
+          "label": "PEAK 개발사 Steam 공지",
+          "url": "https://steamcommunity.com/app/3527290/homecontent/",
+          "accessed": "2026-12-20",
+          "published": "2026-12-18"
+        },
+        {
+          "label": "SteamDB 패치 시각 및 원문",
+          "url": "https://steamdb.info/patchnotes/27441198/",
+          "accessed": "2026-12-20",
+          "published": "2026-12-18"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "Chill with You 2.1.1: 새 이야기 무료 업데이트와 유료 DLC 구분",
+      "published": "2026-12-18",
+      "tags": [
+        "인디",
+        "사운드 노벨",
+        "Steam"
+      ],
+      "short_summary": "Chill with You: Lo-Fi Story 2.1.1은 본편에 특별 이야기 2부와 신규 음악을 추가했다. 1부를 마치고 계속 작업하면 2부가 열린다. 사토네와 각자 쉬거나 지내는 모드와 새 공간은 별도 유료 DLC이며, Steam 본편은 한국어 인터페이스와 자막을 지원한다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "Chill with You: Lo-Fi Story 2.1.1은 본편에 특별 이야기 2부와 신규 음악을 추가했다. 1부를 마치고 계속 작업하면 2부가 열린다. 사토네와 각자 쉬거나 지내는 모드와 새 공간은 별도 유료 DLC이며, Steam 본편은 한국어 인터페이스와 자막을 지원한다.",
+      "checked": "2026-12-20",
+      "source": "개발사 2.1.1 업데이트 공개",
+      "url": "https://steamcommunity.com/app/3548580?l=english",
+      "sources": [
+        {
+          "label": "개발사 2.1.1 업데이트 공개",
+          "url": "https://steamcommunity.com/app/3548580?l=english",
+          "accessed": "2026-12-20",
+          "published": "2026-12-17"
+        },
+        {
+          "label": "Steam 본편 언어 및 구성",
+          "url": "https://store.steampowered.com/app/3548580/LoFi/",
+          "accessed": "2026-12-20"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "스완송 본편 한국어 추가: 악보로 움직이는 발판을 설계하는 퍼즐",
+      "published": "2026-12-18",
+      "tags": [
+        "스완송",
+        "한국어",
+        "퍼즐"
+      ],
+      "short_summary": "오르골 퍼즐 스완송의 1.1.2가 한국시간 12월 18일 본편에 한국어 인터페이스와 자막을 추가했다. 악보에 음표를 놓고 태엽을 감으면 연주에 맞춰 발판이 움직여 작은 백조의 길이 열린다. 한국어 음성은 지원하지 않으며, 별도 무료 체험판의 한국어 지원은 확인되지 않았다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "오르골 퍼즐 스완송의 1.1.2가 한국시간 12월 18일 본편에 한국어 인터페이스와 자막을 추가했다. 악보에 음표를 놓고 태엽을 감으면 연주에 맞춰 발판이 움직여 작은 백조의 길이 열린다. 한국어 음성은 지원하지 않으며, 별도 무료 체험판의 한국어 지원은 확인되지 않았다.",
+      "checked": "2026-12-20",
+      "source": "스완송 Steam 본편 언어표",
+      "url": "https://store.steampowered.com/app/3265290/Swan_Song/?curator_clanid=45385564&l=koreana",
+      "sources": [
+        {
+          "label": "스완송 Steam 본편 언어표",
+          "url": "https://store.steampowered.com/app/3265290/Swan_Song/?curator_clanid=45385564&l=koreana",
+          "accessed": "2026-12-20"
+        },
+        {
+          "label": "개발사 1.1.2 업데이트 공지",
+          "url": "https://steamcommunity.com/app/3265290/allnews/",
+          "accessed": "2026-12-20",
+          "published": "2026-12-17"
+        }
+      ]
+    }
+  ],
+  "original_markdown": "# 2026-12-20 게임·AI 데일리 브리핑\n\n12월 20일 일요일 오전 5시 한국시간 기준. GLB를 실제 비행에서 검증하는 법, 다중 편집을 한 번에 되돌리는 UX, Unity의 대형 월드 좌표를 살펴봤다. 비버롹스 한국 인디 무료 체험판 두 편과 PEAK, 한국어로 즐길 수 있는 퍼즐·사운드 노벨 업데이트도 담았다.\n\n## 1. Galaxy Unwritten: GLB로 가져온 우주선을 실제 비행까지 검증하는 법\n\n게임 개발 · 2026-12-18 · 심층\n\n### 핵심 요약\n\n12월 18일 출시된 Galaxy Unwritten의 개발일지는 GLB 우주선 두 대를 가져와 기능 지점을 배치하고 시험 비행하는 과정을 보여 준다. 정적 모델을 띄우는 것과 게임에서 의도한 모양으로 작동하는 것을 따로 확인한 사례다.\n\n### 쉽게 이해하기\n\n모델이 보인다고 엔진 불빛 위치까지 맞는 건 아니다. 개발진은 선미가 휘어진 배에 큰 원형 효과 하나를 붙이는 대신 작은 효과 여러 개를 곡선을 따라 배치했다. 뒤에서 보는 모습과 조종석 시점도 각각 살폈다.\n\n### 작동 원리와 배경\n\n이 작업에서 메시와 기능 지점은 역할이 다르다. 메시는 화면에 보이는 형상을 만들고, 기능 지점은 효과를 붙일 위치와 방향을 지정한다. 이 지점을 해당 파츠의 로컬 좌표에 두면 배 전체나 파츠가 움직일 때 함께 따라가게 만들 수 있다. 이는 일반적인 구현 원리이며 개발진이 해당 변환을 어떻게 저장하는지는 공개되지 않았다.\n\n### 왜 중요한가\n\n같은 GLB가 에디터에서 정상으로 보여도 실제 렌더링 거리, 움직임, 다른 시점에서는 효과가 형상을 뚫거나 어긋날 수 있다. 이 때문에 제작 파이프라인에서는 가져오기 성공과 플레이 중 부착 검증을 통과 기준으로 분리할 만하다.\n\n### 개발자 관점\n\n첫 검증은 모델 하나면 충분하다. 원점에 놓인 모델뿐 아니라 회전·이동한 복제본에서도 효과가 같은 파츠를 따라오는지 확인하고, 교체한 GLB에서 기능 지점이 누락됐을 때 조용히 원점에 붙지 않는지도 본다. 이 항목은 개발일지에서 가져온 검수 아이디어이며 별도 엔진 테스트 결과가 아니다.\n\n### 출처\n\n- [Galaxy Unwritten Steam 출시 페이지](https://store.steampowered.com/app/5489350/Galaxy_Unwritten/) (2026-12-18)\n- [개발일지 07: 모델에서 첫 비행까지](https://steamcommunity.com/app/5489350/#:~:text=Developer%20Diary%20%2307) (2026-12-17)\n\n## 2. Roving Rovers 편집기: 여러 파츠를 옮겨도 되돌리기는 한 번\n\n게임 개발 · 2026-12-18 · 심층\n\n### 핵심 요약\n\nRoving Rovers의 12월 18일 업데이트는 여러 부품을 함께 이동·회전·크기 조절할 수 있게 하고, Undo 한 번으로 전체 작업을 되돌린다. 반투명 모형으로 부품을 어디에 붙일지도 배치 전에 보여 준다.\n\n### 쉽게 이해하기\n\n바퀴 두 개를 한꺼번에 옮겼다면 플레이어가 한 일은 두 번의 개별 편집이 아니라 한 번의 이동이다. 처음 바퀴만 되돌아가거나 드래그 중간 위치로 거슬러 올라가면 사용자의 예상과 맞지 않는다.\n\n### 작동 원리와 배경\n\n유사한 편집기를 만든다면 드래그 시작 때 선택한 대상과 원래 변환을 기록하고, 드래그 중에는 표시만 갱신한다. 확정할 때 변경 전과 후를 묶은 작업 하나를 이력에 넣는다. 부품 배치의 반투명 미리보기는 이와 별개의 표현 기능이다. 패치 노트는 내부 이력 구현이나 취소 동작을 설명하지 않는다.\n\n### 왜 중요한가\n\n편집 이력을 대상 개수가 아니라 사용자의 행동 단위로 쌓으면 여러 파츠를 크게 바꿔 보기가 쉬워진다. 미리보기는 결과를 확정하기 전에 부착 위치를 확인하게 해 잘못된 편집 자체를 줄인다.\n\n### 개발자 관점\n\n검수는 파츠 A와 B를 한 번 끌어 놓고 다른 파츠를 선택한 다음 Undo와 Redo를 해 보면 된다. 두 파츠만 함께 원위치와 변경 위치로 돌아가야 한다. 취소하거나 제자리에 놓으면 이력이 쌓이지 않는지는 따로 검사한다.\n\n### 출처\n\n- [개발사 Steam 패치 공지](https://steamcommunity.com/games/2447240/announcements/detail/761834895844573645) (2026-12-18)\n- [SteamDB 패치 원문 미러](https://steamdb.info/patchnotes/27494010/) (2026-12-18)\n\n## 3. 뒤늦게 확인한 소식: Falling Frontier가 URP 전환과 월드 좌표 재설계를 나눠 진행했다\n\n게임 개발 · 2026-12-17 · 심층\n\n### 핵심 요약\n\nStutter Fox Studios는 12월 17일 개발 소식에서 Unity Built-in에서 URP로 옮기는 작업과, 떠다니는 원점으로 플레이 공간을 넓히는 작업을 각각 공개했다. 개발사는 성능이 좋아졌다고 밝혔지만 동일 조건의 전후 프레임 시간은 공개하지 않았다. 체험판은 준비 중이다.\n\n### 쉽게 이해하기\n\n원점에서 아주 멀리 떨어지면 32비트 실수 좌표로는 서로 가까운 두 물체를 같은 위치로 반올림할 수 있다. 떠다니는 원점은 플레이어 주변을 새 기준점으로 잡아 화면과 물리 계산에서 쓰는 수를 작게 유지하는 방식이다.\n\n### 작동 원리와 배경\n\n예를 들어 10,000,000.125와 10,000,000.375를 각각 float32로 저장하면 둘 다 10,000,000이 된다. 정밀도가 더 높은 상태에서 먼저 10,000,000을 빼면 0.125와 0.375가 되어 0.25 간격이 살아남는다. 이 값은 산술 예제이며 게임의 좌표 구현이나 Unity 성능을 측정한 것은 아니다.\n\n### 왜 중요한가\n\nURP 전환은 화면을 그리는 파이프라인을 바꾸는 일이고, 원점 이동은 거대한 공간에서 좌표 정밀도를 다루는 일이다. 개발진은 여러 프레임에 작업을 나누고 일부 작업을 GPU로 옮겼다고도 밝혔다. 모든 결과를 URP 하나에 돌리면 다음 프로젝트의 최적화 우선순위를 잘못 잡기 쉽다.\n\n### 개발자 관점\n\n자체 프로젝트라면 같은 카메라 경로에서 렌더링 변경 전후의 CPU·GPU 프레임 시간을 측정한다. 원점 이동은 별도로 가까운 두 표식의 간격과 카메라·물리 오브젝트가 이동 순간에 튀지 않는지 점검한다.\n\n### 출처\n\n- [Falling Frontier 개발사 12월 17일 업데이트](https://steamcommunity.com/app/1280190/allnews/) (2026-12-17)\n\n## 4. 비버롹스 주말 전시: 집에서 해볼 수 있는 한국 인디 데모 두 편\n\n게임 전반 · 2026-12-18 · 빠른 요약\n\n비버롹스가 12월 18~20일 SETEC에서 열리며, 스토브 온라인 전시는 31일까지 이어진다. 현장 전시작 래토칼립스는 스킬이 발동할 조건을 정하고 턴제 전투가 어떻게 바뀌는지 보는 전략 RPG이고, 보존계는 추론한 키워드로 훼손된 기록을 복원해 다음 단서를 찾는 추리 게임이다. 두 무료 Steam 체험판 모두 한국어 인터페이스와 자막을 지원하며, 이번 주에 새로 나온 체험판은 아니다.\n\n### 출처\n\n- [비버롹스 공식 전시작](https://beaverrocks.com/visitor/games)\n- [비버롹스 공식 행사 일정](https://beaverrocks.com/visitor/ticket)\n- [스토브 온라인 전시관](https://store.onstove.com/ko/store/beaverrocks2026)\n- [래토칼립스 Steam 무료 체험판](https://store.steampowered.com/app/5344520/Ratocalypse_Demo/) (2026-10-12)\n- [보존계 Steam 무료 체험판](https://store.steampowered.com/app/5459540/Cold_Case_Unfinished_Sentences_Demo/) (2026-11-30)\n\n## 5. PEAK 3.2.0: 방향키로 소지품 칸을 고르고 예전 조작도 유지\n\n게임 전반 · 2026-12-18 · 빠른 요약\n\nPEAK의 3.2.0 패치는 컨트롤러의 상하좌우 입력을 각각 소지품 칸에 대응시킨다. 예전 조작이 익숙하다면 설정에서 그대로 쓸 수 있고, 입력 데드존 조정과 일부 지형 끼임 수정도 들어갔다. 개발사는 파티클 최적화를 언급했지만 이 공지에 프레임 개선 수치는 없다.\n\n### 출처\n\n- [PEAK 개발사 Steam 공지](https://steamcommunity.com/app/3527290/homecontent/) (2026-12-18)\n- [SteamDB 패치 시각 및 원문](https://steamdb.info/patchnotes/27441198/) (2026-12-18)\n\n## 6. Chill with You 2.1.1: 새 이야기 무료 업데이트와 유료 DLC 구분\n\n게임 전반 · 2026-12-18 · 빠른 요약\n\nChill with You: Lo-Fi Story 2.1.1은 본편에 특별 이야기 2부와 신규 음악을 추가했다. 1부를 마치고 계속 작업하면 2부가 열린다. 사토네와 각자 쉬거나 지내는 모드와 새 공간은 별도 유료 DLC이며, Steam 본편은 한국어 인터페이스와 자막을 지원한다.\n\n### 출처\n\n- [개발사 2.1.1 업데이트 공개](https://steamcommunity.com/app/3548580?l=english) (2026-12-17)\n- [Steam 본편 언어 및 구성](https://store.steampowered.com/app/3548580/LoFi/)\n\n## 7. 스완송 본편 한국어 추가: 악보로 움직이는 발판을 설계하는 퍼즐\n\n게임 전반 · 2026-12-18 · 빠른 요약\n\n오르골 퍼즐 스완송의 1.1.2가 한국시간 12월 18일 본편에 한국어 인터페이스와 자막을 추가했다. 악보에 음표를 놓고 태엽을 감으면 연주에 맞춰 발판이 움직여 작은 백조의 길이 열린다. 한국어 음성은 지원하지 않으며, 별도 무료 체험판의 한국어 지원은 확인되지 않았다.\n\n### 출처\n\n- [스완송 Steam 본편 언어표](https://store.steampowered.com/app/3265290/Swan_Song/?curator_clanid=45385564&l=koreana)\n- [개발사 1.1.2 업데이트 공지](https://steamcommunity.com/app/3265290/allnews/) (2026-12-17)\n"
+}
