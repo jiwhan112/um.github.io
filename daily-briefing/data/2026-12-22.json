@@ -1,0 +1,228 @@
+{
+  "date": "2026-12-22",
+  "title": "게임·AI 데일리 브리핑",
+  "intro": "12월 22일 화요일 오전 5시 한국시간 기준. Godot 전략 지도에서 지역 번호를 다루는 법과 턴제 전투의 결과 표시를 짚었다. 한국어 무료 RPG 체험판과 콘솔 신작, Claude 5.6 및 연말 한도 혜택도 정리했다.",
+  "items": [
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "Dynasturn의 8K Godot 지도: 색은 섞어도 지역 번호는 섞으면 안 된다",
+      "published": "2026-12-20",
+      "tags": [
+        "Godot",
+        "셰이더",
+        "ID 맵",
+        "텍스처"
+      ],
+      "short_summary": "Dynasturn Studio가 12월 20일 Godot 포럼에 2,787개 지역을 그리는 전략 지도 구현을 공유했다. 12월 8일 개발일지를 다시 소개한 것으로, Godot 자체 업데이트는 아니다. 큰 지도에는 지역 번호만 저장하고 표시 색과 상태는 작은 조회용 텍스처에서 읽는다.",
+      "easy_explainer": "지도에서 12번 지역과 100번 지역의 경계를 선형 필터로 섞으면 중간값 56이 나올 수 있다. 56번은 이 경계에 없는 지역이다. 색이 매끄럽게 이어져야 하는 곳과 어느 지역인지 정확히 판별해야 하는 곳에는 서로 다른 샘플링 기준이 필요하다.",
+      "technical_context": "개발진은 8192×3584 RG8 이미지의 두 채널에 16비트 번호를 나눠 담는다. 최근접 샘플링으로 번호를 그대로 읽고 밉맵은 쓰지 않는다. 색과 상태를 담는 4096×1 RGBA8 조회 표 두 개는 각각 16 KiB이고, 원본 ID 맵의 기본 레벨 픽셀 데이터는 56 MiB다. 이 값은 형식과 크기로 계산한 원시 데이터 양으로, 총 VRAM이나 전송 시간은 아니다.",
+      "why_it_matters": "정치 지도에서 한 지역의 나라가 바뀌면 8K 지도나 메시 전체를 다시 만들지 않고 그 지역의 조회 값을 바꿀 수 있다. 개발자가 언급한 0.3ms 미만은 조회용 텍스처 업데이트 수치이며 전체 프레임 시간이나 다른 GPU에서의 성능은 아니다.",
+      "developer_view": "유사한 지도를 검수한다면 먼저 두 지역을 붙여 놓고 확대와 축소에서 경계에 제3의 번호가 생기지 않는지 본다. 이후 표시 색만 바꿔도 선택과 판정이 계속 같은 지역을 가리키는지 따로 확인한다. 일반 색상 이미지까지 최근접이나 밉맵 끄기로 통일하라는 뜻은 아니다.",
+      "summary": "Dynasturn Studio가 12월 20일 Godot 포럼에 2,787개 지역을 그리는 전략 지도 구현을 공유했다. 12월 8일 개발일지를 다시 소개한 것으로, Godot 자체 업데이트는 아니다. 큰 지도에는 지역 번호만 저장하고 표시 색과 상태는 작은 조회용 텍스처에서 읽는다.",
+      "checked": "2026-12-22",
+      "source": "Dynasturn의 12월 20일 Godot 포럼 게시물",
+      "url": "https://forum.godotengine.org/t/devlog-01-rendering-an-8k-2-787-province-grand-strategy-map-in-godot-4-8-forward-16-bit-id-map-dual-1d-luts/148909",
+      "sources": [
+        {
+          "label": "Dynasturn의 12월 20일 Godot 포럼 게시물",
+          "url": "https://forum.godotengine.org/t/devlog-01-rendering-an-8k-2-787-province-grand-strategy-map-in-godot-4-8-forward-16-bit-id-map-dual-1d-luts/148909",
+          "accessed": "2026-12-22",
+          "published": "2026-12-20"
+        },
+        {
+          "label": "그림이 포함된 Dynasturn 원본 개발일지",
+          "url": "https://devlog.dynasturn.com/en/01/",
+          "accessed": "2026-12-22",
+          "published": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "Rune Coliseum: 빗나간 공격과 아예 실행되지 않은 공격을 구분한다",
+      "published": "2026-12-20",
+      "tags": [
+        "전투 UI",
+        "턴제",
+        "상태 표시"
+      ],
+      "short_summary": "Rune Coliseum의 12월 20일 패치는 적이 기절에서 벗어나는 턴에 방어와 회복만 할 수 있게 했다. 그 턴에는 공격하지 않는다. 한국어 인터페이스와 자막을 지원하는 PC 앞서 해보기 게임이다.",
+      "easy_explainer": "공격이 빗나가 피해가 없는 것과, 적이 기절 회복 중이라 공격 자체가 막힌 것은 화면의 숫자만 보면 비슷하다. 앞선 타격으로 상대가 쓰러져 뒤의 기술이 실행되지 않는 경우도 따로 있다.",
+      "technical_context": "12월 18일 V6 Foresight는 확정 전에 행동 결과를 미리 보여 준다. 충돌에서 진 공격과 빗나간 공격을 구분하고, 먼저 상대를 쓰러뜨리는 공격이 들어가 실행될 수 없는 뒤쪽 행동을 회색으로 표시한다. 12월 20일 패치는 이 미리보기 기능의 첫 출시가 아니라 기절 회복 규칙을 따로 바꾼 것이다.",
+      "why_it_matters": "플레이어가 피해량만 보는 대신 행동이 왜 사라졌는지 알면 다음 턴 계획을 바꿀 근거가 생긴다. 공격 시도, 실제 피해, 전투 종료를 한 상태로 합치지 않는 것이 핵심이다.",
+      "developer_view": "예를 들어 합치면 공격하는 퍼즐 전투라면 병합 없음은 공격 이벤트 없음, 2+2 병합은 피해 4, 남은 체력이 4일 때 같은 병합은 피해 4와 전투 종료다. 마지막 경우 종료 뒤 예정됐던 행동을 빗나감으로 표시하지 않는다. 이 예는 구현과 검수 기준이며 해당 게임의 내부 코드를 설명한 것이 아니다.",
+      "summary": "Rune Coliseum의 12월 20일 패치는 적이 기절에서 벗어나는 턴에 방어와 회복만 할 수 있게 했다. 그 턴에는 공격하지 않는다. 한국어 인터페이스와 자막을 지원하는 PC 앞서 해보기 게임이다.",
+      "checked": "2026-12-22",
+      "source": "Rune Coliseum 12월 20일 개발사 공지",
+      "url": "https://steamcommunity.com/games/2360210/announcements/detail/777597495540712550",
+      "sources": [
+        {
+          "label": "Rune Coliseum 12월 20일 개발사 공지",
+          "url": "https://steamcommunity.com/games/2360210/announcements/detail/777597495540712550",
+          "accessed": "2026-12-22",
+          "published": "2026-12-20"
+        },
+        {
+          "label": "12월 20일 패치 원문 미러",
+          "url": "https://steamdb.info/patchnotes/27544225/",
+          "accessed": "2026-12-22",
+          "published": "2026-12-20"
+        },
+        {
+          "label": "V6 Foresight 전투 미리보기 설명",
+          "url": "https://steamdb.info/patchnotes/27495874/#:~:text=Clashes%2C%20Misses%2C%20and%20Lethal%20Hits",
+          "accessed": "2026-12-22",
+          "published": "2026-12-18"
+        },
+        {
+          "label": "Steam 한국어 지원",
+          "url": "https://store.steampowered.com/app/2360210/Rune_Coliseum/",
+          "accessed": "2026-12-22"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "Crescent Tower: RISING, 한국어 무료 PC 체험판 공개",
+      "published": "2026-12-21",
+      "tags": [
+        "Steam",
+        "한국어",
+        "턴제 RPG"
+      ],
+      "short_summary": "Crescent Tower: RISING의 무료 Windows 체험판이 한국시간 12월 21일 오후 2시 37분에 공개됐다. Steam 본편 페이지에서 체험판을 받을 수 있고 별도 체험판 기록에 한국어 인터페이스와 자막이 표시된다. 본편 출시일은 미정이며, 본편이 소개하는 스킬 블록 배치나 직업의 전체 범위를 체험판에서 그대로 제공한다고 확인된 것은 아니다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "Crescent Tower: RISING의 무료 Windows 체험판이 한국시간 12월 21일 오후 2시 37분에 공개됐다. Steam 본편 페이지에서 체험판을 받을 수 있고 별도 체험판 기록에 한국어 인터페이스와 자막이 표시된다. 본편 출시일은 미정이며, 본편이 소개하는 스킬 블록 배치나 직업의 전체 범위를 체험판에서 그대로 제공한다고 확인된 것은 아니다.",
+      "checked": "2026-12-22",
+      "source": "Steam 체험판 다운로드",
+      "url": "https://store.steampowered.com/app/5019630",
+      "sources": [
+        {
+          "label": "Steam 체험판 다운로드",
+          "url": "https://store.steampowered.com/app/5019630",
+          "accessed": "2026-12-22"
+        },
+        {
+          "label": "SteamDB 체험판 출시 시각 및 언어",
+          "url": "https://steamdb.info/app/5735780/",
+          "accessed": "2026-12-22",
+          "published": "2026-12-21"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "Cast n Chill PS5·Xbox판: 직접 낚거나 느긋하게 맡기는 픽셀 낚시",
+      "published": "2026-12-21",
+      "tags": [
+        "PS5",
+        "Xbox",
+        "낚시"
+      ],
+      "short_summary": "픽셀 낚시 게임 Cast n Chill의 PS5·Xbox판이 미국 스토어 기준 12월 21일 출시됐다. 직접 낚싯대를 던지고 감는 모드와 느긋하게 물고기를 모으는 모드를 나눴다. 미국 PS5 페이지의 화면 언어에는 한국어가 포함되며, 한국 스토어 판매 여부와 Xbox 한국어는 이 자료로 확인되지 않았다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "픽셀 낚시 게임 Cast n Chill의 PS5·Xbox판이 미국 스토어 기준 12월 21일 출시됐다. 직접 낚싯대를 던지고 감는 모드와 느긋하게 물고기를 모으는 모드를 나눴다. 미국 PS5 페이지의 화면 언어에는 한국어가 포함되며, 한국 스토어 판매 여부와 Xbox 한국어는 이 자료로 확인되지 않았다.",
+      "checked": "2026-12-22",
+      "source": "PlayStation 미국 스토어",
+      "url": "https://store.playstation.com/en-us/concept/10018507/",
+      "sources": [
+        {
+          "label": "PlayStation 미국 스토어",
+          "url": "https://store.playstation.com/en-us/concept/10018507/",
+          "accessed": "2026-12-22",
+          "published": "2026-12-21"
+        },
+        {
+          "label": "Xbox Wire 출시 안내",
+          "url": "https://news.xbox.com/en-us/2026/12/18/next-week-on-xbox-new-games-for-december-21-to-25/",
+          "accessed": "2026-12-22",
+          "published": "2026-12-18"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "Just Dig 체험판 패치: 퀘스트를 받기 전에 한 업그레이드도 인정",
+      "published": "2026-12-20",
+      "tags": [
+        "무료 데모",
+        "Steam",
+        "퀘스트"
+      ],
+      "short_summary": "Just Dig의 12월 20일 체험판 패치는 퀘스트를 받기 전에 완료한 상점 구매나 장비 업그레이드도 해당 목표에 반영한다. 새 제안 목록에서는 목표가 이미 충족된 퀘스트를 위로 올려 보상을 받을 수 있음을 표시한다. 체험판 자체는 이전에 나왔고, 무료 Windows 버전은 한국어 인터페이스와 온라인 협동을 표시한다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "Just Dig의 12월 20일 체험판 패치는 퀘스트를 받기 전에 완료한 상점 구매나 장비 업그레이드도 해당 목표에 반영한다. 새 제안 목록에서는 목표가 이미 충족된 퀘스트를 위로 올려 보상을 받을 수 있음을 표시한다. 체험판 자체는 이전에 나왔고, 무료 Windows 버전은 한국어 인터페이스와 온라인 협동을 표시한다.",
+      "checked": "2026-12-22",
+      "source": "Steam 개발사 12월 20일 패치가 실린 공지 피드",
+      "url": "https://store.steampowered.com/oldnews/?appgroupname=Subject+9&feed=steam_community_announcements&l=koreana",
+      "sources": [
+        {
+          "label": "Steam 개발사 12월 20일 패치가 실린 공지 피드",
+          "url": "https://store.steampowered.com/oldnews/?appgroupname=Subject+9&feed=steam_community_announcements&l=koreana",
+          "accessed": "2026-12-22",
+          "published": "2026-12-20"
+        },
+        {
+          "label": "Just Dig Steam 무료 체험판",
+          "url": "https://store.steampowered.com/app/5500770/Just_Dig_Demo/",
+          "accessed": "2026-12-22"
+        }
+      ]
+    },
+    {
+      "domain": "ai",
+      "category": "ai",
+      "depth": "deep",
+      "title": "Claude 5.6 공개: API 단가는 그대로, 연말 한도 혜택과 무료 초기화는 별도",
+      "published": "2026-12-21",
+      "tags": [
+        "Claude",
+        "Opus",
+        "Sonnet",
+        "사용 한도"
+      ],
+      "short_summary": "Anthropic이 Opus 5.6과 Sonnet 5.6을 공개했다. 별도로 대상 유료 구독의 연말 사용량 차감을 절반으로 낮추고, 조건을 충족한 기존 가입자에게는 한도 초기화 1회를 제공한다. 사용량 완화가 시작돼도 이미 쓴 한도가 자동 초기화되지는 않는다.",
+      "easy_explainer": "사용량 완화는 지금부터 같은 작업을 해도 한도가 덜 차는 혜택이다. 한 번 쓰는 초기화는 차 있는 5시간·주간 한도를 직접 비우는 기능이다. 해당 계정이라면 Claude 설정의 Usage에서 보이며, 한국시간 12월 25일 오후 4시 59분까지 사용할 수 있다.",
+      "technical_context": "Claude Platform의 백만 토큰당 입력·출력 단가는 Opus 5.6이 4달러·20달러, Sonnet 5.6이 2달러·10달러로 전작과 같다. 단가가 같아도 한 작업에 쓰는 토큰이 같다는 뜻은 아니다. 연말 혜택은 계정 플랜 한도가 적용되는 Claude Code에도 해당하지만 API나 별도 사용 크레딧에는 적용되지 않는다.",
+      "why_it_matters": "한도 완화는 한국시간 1월 4일 오전 9시까지다. 무료 초기화는 별도 조건으로, 한국시간 12월 22일 오전 3시 전에 대상 플랜을 시작한 가입자 등이 해당한다. 개별 계정의 자격이나 이미 사용했는지는 공지로 확인할 수 없다.",
+      "developer_view": "지금 한도에 걸려 있다면 결제하기 전에 설정에서 초기화 항목이 보이는지 먼저 확인하는 편이 낫다. 모델을 비교할 때는 같은 작업에 걸린 시간, 도구 호출과 토큰 수를 함께 본다. 새 모델 출시에 맞춰 별도 요금을 내거나 무조건 Opus로 바꿔야 하는 것은 아니다.",
+      "summary": "Anthropic이 Opus 5.6과 Sonnet 5.6을 공개했다. 별도로 대상 유료 구독의 연말 사용량 차감을 절반으로 낮추고, 조건을 충족한 기존 가입자에게는 한도 초기화 1회를 제공한다. 사용량 완화가 시작돼도 이미 쓴 한도가 자동 초기화되지는 않는다.",
+      "checked": "2026-12-22",
+      "source": "Anthropic Claude Opus 5.6 및 Sonnet 5.6 발표",
+      "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+      "sources": [
+        {
+          "label": "Anthropic Claude Opus 5.6 및 Sonnet 5.6 발표",
+          "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+          "accessed": "2026-12-22",
+          "published": "2026-12-21"
+        },
+        {
+          "label": "Claude 도움말 연말 한도 및 무료 초기화 조건",
+          "url": "https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion",
+          "accessed": "2026-12-22"
+        }
+      ]
+    }
+  ],
+  "original_markdown": "# 2026-12-22 게임·AI 데일리 브리핑\n\n12월 22일 화요일 오전 5시 한국시간 기준. Godot 전략 지도에서 지역 번호를 다루는 법과 턴제 전투의 결과 표시를 짚었다. 한국어 무료 RPG 체험판과 콘솔 신작, Claude 5.6 및 연말 한도 혜택도 정리했다.\n\n## 1. Dynasturn의 8K Godot 지도: 색은 섞어도 지역 번호는 섞으면 안 된다\n\n게임 개발 · 2026-12-20 · 심층\n\n### 핵심 요약\n\nDynasturn Studio가 12월 20일 Godot 포럼에 2,787개 지역을 그리는 전략 지도 구현을 공유했다. 12월 8일 개발일지를 다시 소개한 것으로, Godot 자체 업데이트는 아니다. 큰 지도에는 지역 번호만 저장하고 표시 색과 상태는 작은 조회용 텍스처에서 읽는다.\n\n### 쉽게 이해하기\n\n지도에서 12번 지역과 100번 지역의 경계를 선형 필터로 섞으면 중간값 56이 나올 수 있다. 56번은 이 경계에 없는 지역이다. 색이 매끄럽게 이어져야 하는 곳과 어느 지역인지 정확히 판별해야 하는 곳에는 서로 다른 샘플링 기준이 필요하다.\n\n### 작동 원리와 배경\n\n개발진은 8192×3584 RG8 이미지의 두 채널에 16비트 번호를 나눠 담는다. 최근접 샘플링으로 번호를 그대로 읽고 밉맵은 쓰지 않는다. 색과 상태를 담는 4096×1 RGBA8 조회 표 두 개는 각각 16 KiB이고, 원본 ID 맵의 기본 레벨 픽셀 데이터는 56 MiB다. 이 값은 형식과 크기로 계산한 원시 데이터 양으로, 총 VRAM이나 전송 시간은 아니다.\n\n### 왜 중요한가\n\n정치 지도에서 한 지역의 나라가 바뀌면 8K 지도나 메시 전체를 다시 만들지 않고 그 지역의 조회 값을 바꿀 수 있다. 개발자가 언급한 0.3ms 미만은 조회용 텍스처 업데이트 수치이며 전체 프레임 시간이나 다른 GPU에서의 성능은 아니다.\n\n### 개발자 관점\n\n유사한 지도를 검수한다면 먼저 두 지역을 붙여 놓고 확대와 축소에서 경계에 제3의 번호가 생기지 않는지 본다. 이후 표시 색만 바꿔도 선택과 판정이 계속 같은 지역을 가리키는지 따로 확인한다. 일반 색상 이미지까지 최근접이나 밉맵 끄기로 통일하라는 뜻은 아니다.\n\n### 출처\n\n- [Dynasturn의 12월 20일 Godot 포럼 게시물](https://forum.godotengine.org/t/devlog-01-rendering-an-8k-2-787-province-grand-strategy-map-in-godot-4-8-forward-16-bit-id-map-dual-1d-luts/148909) (2026-12-20)\n- [그림이 포함된 Dynasturn 원본 개발일지](https://devlog.dynasturn.com/en/01/) (2026-12-08)\n\n## 2. Rune Coliseum: 빗나간 공격과 아예 실행되지 않은 공격을 구분한다\n\n게임 개발 · 2026-12-20 · 심층\n\n### 핵심 요약\n\nRune Coliseum의 12월 20일 패치는 적이 기절에서 벗어나는 턴에 방어와 회복만 할 수 있게 했다. 그 턴에는 공격하지 않는다. 한국어 인터페이스와 자막을 지원하는 PC 앞서 해보기 게임이다.\n\n### 쉽게 이해하기\n\n공격이 빗나가 피해가 없는 것과, 적이 기절 회복 중이라 공격 자체가 막힌 것은 화면의 숫자만 보면 비슷하다. 앞선 타격으로 상대가 쓰러져 뒤의 기술이 실행되지 않는 경우도 따로 있다.\n\n### 작동 원리와 배경\n\n12월 18일 V6 Foresight는 확정 전에 행동 결과를 미리 보여 준다. 충돌에서 진 공격과 빗나간 공격을 구분하고, 먼저 상대를 쓰러뜨리는 공격이 들어가 실행될 수 없는 뒤쪽 행동을 회색으로 표시한다. 12월 20일 패치는 이 미리보기 기능의 첫 출시가 아니라 기절 회복 규칙을 따로 바꾼 것이다.\n\n### 왜 중요한가\n\n플레이어가 피해량만 보는 대신 행동이 왜 사라졌는지 알면 다음 턴 계획을 바꿀 근거가 생긴다. 공격 시도, 실제 피해, 전투 종료를 한 상태로 합치지 않는 것이 핵심이다.\n\n### 개발자 관점\n\n예를 들어 합치면 공격하는 퍼즐 전투라면 병합 없음은 공격 이벤트 없음, 2+2 병합은 피해 4, 남은 체력이 4일 때 같은 병합은 피해 4와 전투 종료다. 마지막 경우 종료 뒤 예정됐던 행동을 빗나감으로 표시하지 않는다. 이 예는 구현과 검수 기준이며 해당 게임의 내부 코드를 설명한 것이 아니다.\n\n### 출처\n\n- [Rune Coliseum 12월 20일 개발사 공지](https://steamcommunity.com/games/2360210/announcements/detail/777597495540712550) (2026-12-20)\n- [12월 20일 패치 원문 미러](https://steamdb.info/patchnotes/27544225/) (2026-12-20)\n- [V6 Foresight 전투 미리보기 설명](https://steamdb.info/patchnotes/27495874/#:~:text=Clashes%2C%20Misses%2C%20and%20Lethal%20Hits) (2026-12-18)\n- [Steam 한국어 지원](https://store.steampowered.com/app/2360210/Rune_Coliseum/)\n\n## 3. Crescent Tower: RISING, 한국어 무료 PC 체험판 공개\n\n게임 전반 · 2026-12-21 · 빠른 요약\n\nCrescent Tower: RISING의 무료 Windows 체험판이 한국시간 12월 21일 오후 2시 37분에 공개됐다. Steam 본편 페이지에서 체험판을 받을 수 있고 별도 체험판 기록에 한국어 인터페이스와 자막이 표시된다. 본편 출시일은 미정이며, 본편이 소개하는 스킬 블록 배치나 직업의 전체 범위를 체험판에서 그대로 제공한다고 확인된 것은 아니다.\n\n### 출처\n\n- [Steam 체험판 다운로드](https://store.steampowered.com/app/5019630)\n- [SteamDB 체험판 출시 시각 및 언어](https://steamdb.info/app/5735780/) (2026-12-21)\n\n## 4. Cast n Chill PS5·Xbox판: 직접 낚거나 느긋하게 맡기는 픽셀 낚시\n\n게임 전반 · 2026-12-21 · 빠른 요약\n\n픽셀 낚시 게임 Cast n Chill의 PS5·Xbox판이 미국 스토어 기준 12월 21일 출시됐다. 직접 낚싯대를 던지고 감는 모드와 느긋하게 물고기를 모으는 모드를 나눴다. 미국 PS5 페이지의 화면 언어에는 한국어가 포함되며, 한국 스토어 판매 여부와 Xbox 한국어는 이 자료로 확인되지 않았다.\n\n### 출처\n\n- [PlayStation 미국 스토어](https://store.playstation.com/en-us/concept/10018507/) (2026-12-21)\n- [Xbox Wire 출시 안내](https://news.xbox.com/en-us/2026/12/18/next-week-on-xbox-new-games-for-december-21-to-25/) (2026-12-18)\n\n## 5. Just Dig 체험판 패치: 퀘스트를 받기 전에 한 업그레이드도 인정\n\n게임 전반 · 2026-12-20 · 빠른 요약\n\nJust Dig의 12월 20일 체험판 패치는 퀘스트를 받기 전에 완료한 상점 구매나 장비 업그레이드도 해당 목표에 반영한다. 새 제안 목록에서는 목표가 이미 충족된 퀘스트를 위로 올려 보상을 받을 수 있음을 표시한다. 체험판 자체는 이전에 나왔고, 무료 Windows 버전은 한국어 인터페이스와 온라인 협동을 표시한다.\n\n### 출처\n\n- [Steam 개발사 12월 20일 패치가 실린 공지 피드](https://store.steampowered.com/oldnews/?appgroupname=Subject+9&feed=steam_community_announcements&l=koreana) (2026-12-20)\n- [Just Dig Steam 무료 체험판](https://store.steampowered.com/app/5500770/Just_Dig_Demo/)\n\n## 6. Claude 5.6 공개: API 단가는 그대로, 연말 한도 혜택과 무료 초기화는 별도\n\nAI · 2026-12-21 · 심층\n\n### 핵심 요약\n\nAnthropic이 Opus 5.6과 Sonnet 5.6을 공개했다. 별도로 대상 유료 구독의 연말 사용량 차감을 절반으로 낮추고, 조건을 충족한 기존 가입자에게는 한도 초기화 1회를 제공한다. 사용량 완화가 시작돼도 이미 쓴 한도가 자동 초기화되지는 않는다.\n\n### 쉽게 이해하기\n\n사용량 완화는 지금부터 같은 작업을 해도 한도가 덜 차는 혜택이다. 한 번 쓰는 초기화는 차 있는 5시간·주간 한도를 직접 비우는 기능이다. 해당 계정이라면 Claude 설정의 Usage에서 보이며, 한국시간 12월 25일 오후 4시 59분까지 사용할 수 있다.\n\n### 작동 원리와 배경\n\nClaude Platform의 백만 토큰당 입력·출력 단가는 Opus 5.6이 4달러·20달러, Sonnet 5.6이 2달러·10달러로 전작과 같다. 단가가 같아도 한 작업에 쓰는 토큰이 같다는 뜻은 아니다. 연말 혜택은 계정 플랜 한도가 적용되는 Claude Code에도 해당하지만 API나 별도 사용 크레딧에는 적용되지 않는다.\n\n### 왜 중요한가\n\n한도 완화는 한국시간 1월 4일 오전 9시까지다. 무료 초기화는 별도 조건으로, 한국시간 12월 22일 오전 3시 전에 대상 플랜을 시작한 가입자 등이 해당한다. 개별 계정의 자격이나 이미 사용했는지는 공지로 확인할 수 없다.\n\n### 개발자 관점\n\n지금 한도에 걸려 있다면 결제하기 전에 설정에서 초기화 항목이 보이는지 먼저 확인하는 편이 낫다. 모델을 비교할 때는 같은 작업에 걸린 시간, 도구 호출과 토큰 수를 함께 본다. 새 모델 출시에 맞춰 별도 요금을 내거나 무조건 Opus로 바꿔야 하는 것은 아니다.\n\n### 출처\n\n- [Anthropic Claude Opus 5.6 및 Sonnet 5.6 발표](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6) (2026-12-21)\n- [Claude 도움말 연말 한도 및 무료 초기화 조건](https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion)\n"
+}
