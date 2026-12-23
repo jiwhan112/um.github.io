@@ -1,0 +1,324 @@
+{
+  "date": "2026-12-23",
+  "title": "게임·AI 데일리 브리핑",
+  "intro": "12월 23일 수요일 오전 5시 기준, 오후에 출시 상태를 재확인했다. 편집기와 GPU 인스턴싱, DX12 글꼴 회귀, 픽셀 효과 도구를 살폈다. 콘솔 모드 지원과 PC 신작, 편집 가능한 AI 3D 자산 연구도 정리했다.",
+  "items": [
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "GDevelop 5.7: 2D 편집 화면도 실제 게임 렌더러로 그린다",
+      "published": "2026-12-21",
+      "tags": [
+        "GDevelop",
+        "2D",
+        "에디터"
+      ],
+      "short_summary": "GDevelop 5.7.290이 12월 21일 공개됐다. 이전에는 실시간 3D 편집기가 중심이었지만, 이제 2D에서도 실제 게임 엔진이 장면을 그려 오브젝트와 레이어의 효과를 편집 화면에서 확인할 수 있다.",
+      "easy_explainer": "가령 캐릭터 뒤에 흐림 효과를 넣고 색과 크기를 바꾸면, 매번 별도 플레이 미리보기를 시작하지 않고 편집 중 결과를 볼 수 있다. 그 결과가 버튼 입력이나 게임 규칙까지 검증했다는 뜻은 아니다.",
+      "technical_context": "릴리스 노트는 자식 배치 이벤트가 있는 커스텀 오브젝트를 편집기에서 더 정확히 보여 주고, 여러 씬이 렌더링 자원을 공유하게 됐다고 설명한다. 같은 날 연간 결산에는 이름을 붙인 사용자 정의 트윈 곡선 재사용 기능도 소개했다. 이는 이동이나 투명도 변화의 가감속을 베지어 곡선으로 조절하는 기능이다.",
+      "why_it_matters": "편집 화면과 런타임 렌더링 경로의 차이가 작아지면 효과 수정과 확인 사이의 반복 비용을 줄일 수 있다. 다만 실제 모바일 GPU, 입력 타이밍, 프레임 유지 여부는 별도로 확인해야 한다.",
+      "developer_view": "자체 UI 도구를 만든다면 편집기의 색상·크기·효과 표시와 게임 실행 중의 상태 전이를 구분해 검사하는 편이 좋다. 예를 들어 같은 팝업을 열기, 중간에 닫기, 빠르게 다시 열기로 반복해 최종 위치와 클릭 가능 상태를 확인한다. GDevelop으로 엔진을 변경하라는 추천은 아니다.",
+      "summary": "GDevelop 5.7.290이 12월 21일 공개됐다. 이전에는 실시간 3D 편집기가 중심이었지만, 이제 2D에서도 실제 게임 엔진이 장면을 그려 오브젝트와 레이어의 효과를 편집 화면에서 확인할 수 있다.",
+      "checked": "2026-12-23",
+      "source": "공식 5.7.290 릴리스",
+      "url": "https://github.com/4ian/GDevelop/releases/tag/v5.7.290",
+      "sources": [
+        {
+          "label": "공식 5.7.290 릴리스",
+          "url": "https://github.com/4ian/GDevelop/releases/tag/v5.7.290",
+          "accessed": "2026-12-23",
+          "published": "2026-12-21"
+        },
+        {
+          "label": "공식 연간 결산 및 5.7 소개",
+          "url": "https://gdevelop.io/blog/gdevelop-2027-5-7-update",
+          "accessed": "2026-12-23",
+          "published": "2026-12-21"
+        },
+        {
+          "label": "트윈 동작 공식 문서",
+          "url": "https://wiki.gdevelop.io/gdevelop5/behaviors/tween/",
+          "accessed": "2026-12-23"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "Godot 모바일 개발 사례: MultiMesh는 첫 렌더링 전에 데이터를 채운다",
+      "published": "2026-12-21",
+      "tags": [
+        "Godot",
+        "인스턴싱",
+        "모바일"
+      ],
+      "short_summary": "Space Fighter의 1인 개발자가 12월 21일 Godot 포럼에 Android용 Compatibility 렌더러 개발 경험을 공유했다. PC에서는 눈에 띄지 않았던 미완성 소행성 인스턴스 버퍼가 개발자의 Adreno 환경에서는 큰 색상 덩어리처럼 보였다고 한다.",
+      "easy_explainer": "같은 모델을 수백 번 그릴 경우 모델마다 독립적인 메시 노드를 만들기보다 인스턴스별 위치와 색을 하나의 버퍼에 저장할 수 있다. 하지만 그리도록 허용된 슬롯에 아직 유효한 변환 데이터가 없다면 화면이 올바른 결과를 보장하지 않는다.",
+      "technical_context": "Godot MultiMesh의 instance_count는 버퍼의 크기를 결정하고 visible_instance_count는 그리는 인스턴스의 수를 제한한다. 개발자는 모든 필요한 변환과 색상 값을 기록한 다음 노드를 보여 주는 순서로 자신의 문제를 해결했다. 순서가 문제였다는 개발자 경험이지 특정 GPU나 Godot의 공통 결함으로 확정된 것은 아니다.",
+      "why_it_matters": "PC에서 우연히 빈 값이 눈에 띄지 않더라도 다른 렌더러에서 같은 결과가 나온다고 가정할 수 없다. 생성 직후부터 모든 데이터를 채울 때까지 보이는 상태와 데이터 준비 상태를 분리하면 최초 표시 순간의 오류를 줄일 수 있다.",
+      "developer_view": "예로 4개 슬롯을 2, 0, 1, 3 순서로 채웠다면 처음부터 연속으로 준비된 슬롯 수는 0, 1, 3, 4이다. 단순히 채운 총개수를 표시 개수로 쓰지 않는다. 이 예시는 설계 설명이며 개발자의 코드나 모바일 성능을 재현한 결과는 아니다.",
+      "summary": "Space Fighter의 1인 개발자가 12월 21일 Godot 포럼에 Android용 Compatibility 렌더러 개발 경험을 공유했다. PC에서는 눈에 띄지 않았던 미완성 소행성 인스턴스 버퍼가 개발자의 Adreno 환경에서는 큰 색상 덩어리처럼 보였다고 한다.",
+      "checked": "2026-12-23",
+      "source": "Space Fighter 개발자 게시물",
+      "url": "https://forum.godotengine.org/t/space-fighter-a-3d-mobile-space-shooter-made-solo-in-godot-4-11-worlds-100-missions-online-pvp/148947",
+      "sources": [
+        {
+          "label": "Space Fighter 개발자 게시물",
+          "url": "https://forum.godotengine.org/t/space-fighter-a-3d-mobile-space-shooter-made-solo-in-godot-4-11-worlds-100-missions-online-pvp/148947",
+          "accessed": "2026-12-23",
+          "published": "2026-12-21"
+        },
+        {
+          "label": "Godot 4.8 MultiMesh 공식 문서",
+          "url": "https://docs.godotengine.org/en/4.8/classes/class_multimesh.html",
+          "accessed": "2026-12-23"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "Defold 1.14.3 베타: DX12 전환 뒤 벡터 글꼴 로딩 회귀 수정",
+      "published": "2026-12-21",
+      "tags": [
+        "Defold",
+        "DirectX 12",
+        "회귀 테스트"
+      ],
+      "short_summary": "Defold 1.14.3 베타가 12월 21일 나왔다. 공식 릴리스 노트는 1.14.2에서 DirectX 12가 기본값으로 바뀐 뒤 Windows에서 기본 font-vector 머티리얼을 사용하는 프로젝트의 로딩 문제가 생겼고, 이번 베타에서 수정했다고 밝혔다.",
+      "easy_explainer": "그래픽 백엔드를 변경할 때는 모델이 그려지는지만 확인하기 쉽다. 하지만 글꼴도 GPU에 텍스처를 만들고 셰이더를 연결하는 렌더링 자원이다. 게임 UI 로딩은 월드의 3D 렌더링과 별개의 회귀 검사 대상이다.",
+      "technical_context": "같은 베타에서 셰이더 빌드 도구 Bob은 셰이더 단계별 샘플러를 합쳐진 텍스처 목록에서 찾아 연결하고, 단계의 병합 순서를 고정하도록 수정했다. 릴리스 노트는 수정 적용을 위해 셰이더를 다시 빌드하라고 안내한다.",
+      "why_it_matters": "한 그래픽 API에서만 성공했다고 공통 자원 경로가 검증된 것은 아니다. 빈 씬에서도 글꼴이나 머티리얼의 로딩이 실패할 수 있으며, 엔진 버전이나 빌드 단계를 분리해야 어느 변경에서 회귀가 시작됐는지 좁힐 수 있다.",
+      "developer_view": "엔진 전환 회귀를 점검할 때는 최소 씬에서 텍스처 글꼴과 벡터 글꼴을 각기 표시하고 동일한 빌드 설정에서 백엔드만 바꿔 결과를 비교한다. Defold의 특정 베타 변경을 설명한 것으로 Unity 또는 다른 DX 기반 앱의 장애를 진단한 결과는 아니다.",
+      "summary": "Defold 1.14.3 베타가 12월 21일 나왔다. 공식 릴리스 노트는 1.14.2에서 DirectX 12가 기본값으로 바뀐 뒤 Windows에서 기본 font-vector 머티리얼을 사용하는 프로젝트의 로딩 문제가 생겼고, 이번 베타에서 수정했다고 밝혔다.",
+      "checked": "2026-12-23",
+      "source": "Defold 1.14.3 베타 공식 릴리스 노트",
+      "url": "https://forum.defold.com/t/defold-1-14-3-beta/83715",
+      "sources": [
+        {
+          "label": "Defold 1.14.3 베타 공식 릴리스 노트",
+          "url": "https://forum.defold.com/t/defold-1-14-3-beta/83715",
+          "accessed": "2026-12-23",
+          "published": "2026-12-21"
+        },
+        {
+          "label": "GitHub 공식 베타 릴리스",
+          "url": "https://github.com/defold/defold/releases/tag/1.14.3-beta",
+          "accessed": "2026-12-23",
+          "published": "2026-12-21"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "brief",
+      "title": "PixelFX Forge: 브라우저에서 타격 효과를 조절하고 프레임을 확인",
+      "published": "2026-12-21",
+      "tags": [
+        "픽셀 아트",
+        "VFX",
+        "리소스 제작"
+      ],
+      "short_summary": "Hiirokishi가 12월 21일 Godot 포럼에 절차적 픽셀 리소스 제작 도구 3종을 소개했다. PixelFX Forge의 무료 데모는 타격 효과 등을 미리 보고 한 장의 PNG를 내보낼 수 있지만, 전체 스프라이트 시트와 Godot SpriteFrames 내보내기는 유료판 기능이다. 도구 자체는 12월 17일 출시됐으며 생성형 AI가 아니라 규칙에 따라 프레임을 계산한다. 무료 CC0 샘플 묶음은 별도 제공된 리소스이며 전체 생성기의 무료 내보내기를 뜻하지 않는다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "Hiirokishi가 12월 21일 Godot 포럼에 절차적 픽셀 리소스 제작 도구 3종을 소개했다. PixelFX Forge의 무료 데모는 타격 효과 등을 미리 보고 한 장의 PNG를 내보낼 수 있지만, 전체 스프라이트 시트와 Godot SpriteFrames 내보내기는 유료판 기능이다. 도구 자체는 12월 17일 출시됐으며 생성형 AI가 아니라 규칙에 따라 프레임을 계산한다. 무료 CC0 샘플 묶음은 별도 제공된 리소스이며 전체 생성기의 무료 내보내기를 뜻하지 않는다.",
+      "checked": "2026-12-23",
+      "source": "12월 21일 개발자 소개",
+      "url": "https://forum.godotengine.org/t/3-procedural-pixel-art-tools-with-native-godot-4-tres-exports-free-browser-demos/148964",
+      "sources": [
+        {
+          "label": "12월 21일 개발자 소개",
+          "url": "https://forum.godotengine.org/t/3-procedural-pixel-art-tools-with-native-godot-4-tres-exports-free-browser-demos/148964",
+          "accessed": "2026-12-23",
+          "published": "2026-12-21"
+        },
+        {
+          "label": "PixelFX Forge 제작자 설명",
+          "url": "https://hiirokishi.itch.io/pixelfx-forge",
+          "accessed": "2026-12-23",
+          "published": "2026-12-17"
+        },
+        {
+          "label": "별도 CC0 샘플",
+          "url": "https://hiirokishi.itch.io/free-pixel-vfx-normals-tileset-pack",
+          "accessed": "2026-12-23",
+          "published": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "S.T.A.L.K.E.R. 2, PS5 공식 모드 브라우저 개방",
+      "published": "2026-12-21",
+      "tags": [
+        "PS5",
+        "모드",
+        "업데이트"
+      ],
+      "short_summary": "12월 21일 GSC Game World는 2.1.5 업데이트로 PS5용 공식 모드 지원을 시작했다. 메인 메뉴에서 모드를 고르고 다운로드할 수 있으며, 날씨와 퀘스트 보상 등을 변경하는 커뮤니티 콘텐츠를 제공한다. 모드 데이터 공간은 20GB로 확대되고 모드를 사용하면 업적이 비활성화되며, 동일한 시스템을 바꾸는 모드는 충돌할 수 있다. Zone Kit 편집기 내 디버그 도구 제공은 2027년 초 계획이다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "12월 21일 GSC Game World는 2.1.5 업데이트로 PS5용 공식 모드 지원을 시작했다. 메인 메뉴에서 모드를 고르고 다운로드할 수 있으며, 날씨와 퀘스트 보상 등을 변경하는 커뮤니티 콘텐츠를 제공한다. 모드 데이터 공간은 20GB로 확대되고 모드를 사용하면 업적이 비활성화되며, 동일한 시스템을 바꾸는 모드는 충돌할 수 있다. Zone Kit 편집기 내 디버그 도구 제공은 2027년 초 계획이다.",
+      "checked": "2026-12-23",
+      "source": "PlayStation Blog 개발사 공식 설명",
+      "url": "https://blog.playstation.com/2026/12/21/s-t-a-l-k-e-r-2-mods-arrive-on-ps5-ready-to-install-today/",
+      "sources": [
+        {
+          "label": "PlayStation Blog 개발사 공식 설명",
+          "url": "https://blog.playstation.com/2026/12/21/s-t-a-l-k-e-r-2-mods-arrive-on-ps5-ready-to-install-today/",
+          "accessed": "2026-12-23",
+          "published": "2026-12-21"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "OneShot: The Pancake Episode, 10주년 무료 요리 외전 공개",
+      "published": "2026-12-23",
+      "tags": [
+        "Steam",
+        "무료",
+        "한국어"
+      ],
+      "short_summary": "Future Cat Games의 OneShot 10주년 기념 짧은 요리 게임이 한국시간 12월 23일 오전 3시 31분경 공개됐다. 원작과 다른 카페 설정에서 니코의 팬케이크 조리법을 체험하는 독립 무료 게임이며 본편 유료 DLC가 아니다. SteamDB는 출시 상태와 실행 중인 플레이어를 기록했고, Steam은 Windows와 한국어 인터페이스·자막을 표시한다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "Future Cat Games의 OneShot 10주년 기념 짧은 요리 게임이 한국시간 12월 23일 오전 3시 31분경 공개됐다. 원작과 다른 카페 설정에서 니코의 팬케이크 조리법을 체험하는 독립 무료 게임이며 본편 유료 DLC가 아니다. SteamDB는 출시 상태와 실행 중인 플레이어를 기록했고, Steam은 Windows와 한국어 인터페이스·자막을 표시한다.",
+      "checked": "2026-12-23",
+      "source": "Steam 게임 안내",
+      "url": "https://store.steampowered.com/app/5628110/OneShot_The_Pancake_Episode/",
+      "sources": [
+        {
+          "label": "Steam 게임 안내",
+          "url": "https://store.steampowered.com/app/5628110/OneShot_The_Pancake_Episode/",
+          "accessed": "2026-12-23"
+        },
+        {
+          "label": "SteamDB 실제 출시 기록",
+          "url": "https://steamdb.info/app/5628110/",
+          "accessed": "2026-12-23",
+          "published": "2026-12-23"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "재의 원정 출시: 직업별 스킬과 무작위 전리품을 조합하는 2D 액션 RPG",
+      "published": "2026-12-22",
+      "tags": [
+        "Steam",
+        "액션 RPG",
+        "한국어"
+      ],
+      "short_summary": "Cinder Vigil(재의 원정)이 한국시간 12월 22일 오후 6시 8분에 출시됐다. 개발사가 소개한 구성은 7개 직업과 126개 스킬, 5개 막이며 무작위 장비 옵션과 세트·룬워드 등으로 빌드를 구성한다. 최대 4인 온라인 및 LAN 협동과 한국어 인터페이스·자막을 지원한다고 Steam에 표시된다. 게임의 실제 밸런스나 번역 품질을 플레이해 검증한 것은 아니다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "Cinder Vigil(재의 원정)이 한국시간 12월 22일 오후 6시 8분에 출시됐다. 개발사가 소개한 구성은 7개 직업과 126개 스킬, 5개 막이며 무작위 장비 옵션과 세트·룬워드 등으로 빌드를 구성한다. 최대 4인 온라인 및 LAN 협동과 한국어 인터페이스·자막을 지원한다고 Steam에 표시된다. 게임의 실제 밸런스나 번역 품질을 플레이해 검증한 것은 아니다.",
+      "checked": "2026-12-23",
+      "source": "Steam 제품과 체험판 안내",
+      "url": "https://store.steampowered.com/app/5659500/Cinder_Vigil/",
+      "sources": [
+        {
+          "label": "Steam 제품과 체험판 안내",
+          "url": "https://store.steampowered.com/app/5659500/Cinder_Vigil/",
+          "accessed": "2026-12-23"
+        },
+        {
+          "label": "SteamDB 출시 기록",
+          "url": "https://steamdb.info/app/5659500/",
+          "accessed": "2026-12-23",
+          "published": "2026-12-22"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "TASK BAR & DRAGONS: 퍼즐앤드래곤 데스크톱 방치형 외전 출시",
+      "published": "2026-12-23",
+      "tags": [
+        "Steam",
+        "앞서 해보기",
+        "한국어"
+      ],
+      "short_summary": "GungHo의 퍼즐앤드래곤 외전이 한국시간 12월 23일 오전 9시 18분경 Windows 앞서 해보기로 공개됐다. 작업 표시줄 주변에서 자동 전투를 진행하고 모은 알을 합성해 몬스터를 육성하는 게임이다. 무료 플레이에 인앱 구매가 포함되며 한국어 인터페이스를 지원한다. 오전 5시 작성 후 공개 상태를 다시 확인했으며, 실제 자원 사용량이나 다른 앱의 입력 방해 여부는 확인되지 않았다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "GungHo의 퍼즐앤드래곤 외전이 한국시간 12월 23일 오전 9시 18분경 Windows 앞서 해보기로 공개됐다. 작업 표시줄 주변에서 자동 전투를 진행하고 모은 알을 합성해 몬스터를 육성하는 게임이다. 무료 플레이에 인앱 구매가 포함되며 한국어 인터페이스를 지원한다. 오전 5시 작성 후 공개 상태를 다시 확인했으며, 실제 자원 사용량이나 다른 앱의 입력 방해 여부는 확인되지 않았다.",
+      "checked": "2026-12-23",
+      "source": "Steam 제품 안내",
+      "url": "https://store.steampowered.com/app/5099520/TASK_BAR_DRAGONS/",
+      "sources": [
+        {
+          "label": "Steam 제품 안내",
+          "url": "https://store.steampowered.com/app/5099520/TASK_BAR_DRAGONS/",
+          "accessed": "2026-12-23"
+        },
+        {
+          "label": "SteamDB 실제 출시 기록",
+          "url": "https://steamdb.info/app/5099520/",
+          "accessed": "2026-12-23",
+          "published": "2026-12-23"
+        }
+      ]
+    },
+    {
+      "domain": "ai",
+      "category": "ai",
+      "depth": "deep",
+      "title": "GPT-Ada와 Voyager: 이미지에서 편집 가능한 3D 캐릭터와 게임 씬으로",
+      "published": "2026-12-21",
+      "tags": [
+        "OpenAI",
+        "3D 리소스",
+        "Unreal"
+      ],
+      "short_summary": "OpenAI는 12월 21일 일부 기업과 연구기관에 신형 AI 접근을 제공하는 Voyager를 소개했다. 첫 모델 GPT-Ada를 활용해 애니메이션 CRITTERZ를 게임으로 재구현하고 Unreal Engine 기반 오리지널 게임을 만드는 사례를 공개했다.",
+      "easy_explainer": "게임 화면 한 장을 생성하는 것과 실제로 편집 가능한 3D 캐릭터를 만드는 것은 다르다. 이번 사례는 기존 콘셉트와 영상의 움직임을 참조해 지오메트리, 텍스처, 머티리얼과 애니메이션을 함께 제작하는 방향이다.",
+      "technical_context": "공식 글은 참조 이미지에서 캐릭터 모델을 만들고, 12시간 Persistent 실행에서 나온 GLB에 동작 요청을 더해 애니메이션을 만드는 예시를 보여 준다. 이후 이 애니메이션 모델을 바탕으로 VFX를 수정한다. 공개된 사례에는 Unity CLI, Unreal 및 Blender 사용 예시도 있다.",
+      "why_it_matters": "기존 캐릭터를 다른 포즈로 유지하면서 이미 승인된 3D 원본을 재사용하는 방식은 게임 자산 제작에 특히 중요한 변화다. 다만 12시간 실행 사례가 일반적인 작업 시간은 아니며, 일반 사용자의 모델 사용 가능 시점이나 토큰 단가는 발표에서 확인되지 않았다.",
+      "developer_view": "향후 제작 검수는 예쁜 렌더만 보는 데 그치지 않고 동일 캐릭터의 GLB 재가져오기, 손과 의상 파츠 수정, 동일 리그의 걷기와 앉기, 최종 엔진에서 프레임 타임을 따로 확인하는 편이 좋다. 공개 사례는 자체 연구 결과이며 독립적인 생산 비용 검증은 아니다.",
+      "summary": "OpenAI는 12월 21일 일부 기업과 연구기관에 신형 AI 접근을 제공하는 Voyager를 소개했다. 첫 모델 GPT-Ada를 활용해 애니메이션 CRITTERZ를 게임으로 재구현하고 Unreal Engine 기반 오리지널 게임을 만드는 사례를 공개했다.",
+      "checked": "2026-12-23",
+      "source": "OpenAI 실제 게임 제작 연구 소개",
+      "url": "https://openai.com/index/next-generation-game-development/",
+      "sources": [
+        {
+          "label": "OpenAI 실제 게임 제작 연구 소개",
+          "url": "https://openai.com/index/next-generation-game-development/",
+          "accessed": "2026-12-23",
+          "published": "2026-12-21"
+        },
+        {
+          "label": "Voyager 프로그램 및 접근 범위",
+          "url": "https://openai.com/index/voyager/",
+          "accessed": "2026-12-23",
+          "published": "2026-12-21"
+        }
+      ]
+    }
+  ],
+  "original_markdown": "# 2026-12-23 게임·AI 데일리 브리핑\n\n12월 23일 수요일 오전 5시 기준, 오후에 출시 상태를 재확인했다. 편집기와 GPU 인스턴싱, DX12 글꼴 회귀, 픽셀 효과 도구를 살폈다. 콘솔 모드 지원과 PC 신작, 편집 가능한 AI 3D 자산 연구도 정리했다.\n\n## 1. GDevelop 5.7: 2D 편집 화면도 실제 게임 렌더러로 그린다\n\n게임 개발 · 2026-12-21 · 심층\n\n### 핵심 요약\n\nGDevelop 5.7.290이 12월 21일 공개됐다. 이전에는 실시간 3D 편집기가 중심이었지만, 이제 2D에서도 실제 게임 엔진이 장면을 그려 오브젝트와 레이어의 효과를 편집 화면에서 확인할 수 있다.\n\n### 쉽게 이해하기\n\n가령 캐릭터 뒤에 흐림 효과를 넣고 색과 크기를 바꾸면, 매번 별도 플레이 미리보기를 시작하지 않고 편집 중 결과를 볼 수 있다. 그 결과가 버튼 입력이나 게임 규칙까지 검증했다는 뜻은 아니다.\n\n### 작동 원리와 배경\n\n릴리스 노트는 자식 배치 이벤트가 있는 커스텀 오브젝트를 편집기에서 더 정확히 보여 주고, 여러 씬이 렌더링 자원을 공유하게 됐다고 설명한다. 같은 날 연간 결산에는 이름을 붙인 사용자 정의 트윈 곡선 재사용 기능도 소개했다. 이는 이동이나 투명도 변화의 가감속을 베지어 곡선으로 조절하는 기능이다.\n\n### 왜 중요한가\n\n편집 화면과 런타임 렌더링 경로의 차이가 작아지면 효과 수정과 확인 사이의 반복 비용을 줄일 수 있다. 다만 실제 모바일 GPU, 입력 타이밍, 프레임 유지 여부는 별도로 확인해야 한다.\n\n### 개발자 관점\n\n자체 UI 도구를 만든다면 편집기의 색상·크기·효과 표시와 게임 실행 중의 상태 전이를 구분해 검사하는 편이 좋다. 예를 들어 같은 팝업을 열기, 중간에 닫기, 빠르게 다시 열기로 반복해 최종 위치와 클릭 가능 상태를 확인한다. GDevelop으로 엔진을 변경하라는 추천은 아니다.\n\n### 출처\n\n- [공식 5.7.290 릴리스](https://github.com/4ian/GDevelop/releases/tag/v5.7.290) (2026-12-21)\n- [공식 연간 결산 및 5.7 소개](https://gdevelop.io/blog/gdevelop-2027-5-7-update) (2026-12-21)\n- [트윈 동작 공식 문서](https://wiki.gdevelop.io/gdevelop5/behaviors/tween/)\n\n## 2. Godot 모바일 개발 사례: MultiMesh는 첫 렌더링 전에 데이터를 채운다\n\n게임 개발 · 2026-12-21 · 심층\n\n### 핵심 요약\n\nSpace Fighter의 1인 개발자가 12월 21일 Godot 포럼에 Android용 Compatibility 렌더러 개발 경험을 공유했다. PC에서는 눈에 띄지 않았던 미완성 소행성 인스턴스 버퍼가 개발자의 Adreno 환경에서는 큰 색상 덩어리처럼 보였다고 한다.\n\n### 쉽게 이해하기\n\n같은 모델을 수백 번 그릴 경우 모델마다 독립적인 메시 노드를 만들기보다 인스턴스별 위치와 색을 하나의 버퍼에 저장할 수 있다. 하지만 그리도록 허용된 슬롯에 아직 유효한 변환 데이터가 없다면 화면이 올바른 결과를 보장하지 않는다.\n\n### 작동 원리와 배경\n\nGodot MultiMesh의 instance_count는 버퍼의 크기를 결정하고 visible_instance_count는 그리는 인스턴스의 수를 제한한다. 개발자는 모든 필요한 변환과 색상 값을 기록한 다음 노드를 보여 주는 순서로 자신의 문제를 해결했다. 순서가 문제였다는 개발자 경험이지 특정 GPU나 Godot의 공통 결함으로 확정된 것은 아니다.\n\n### 왜 중요한가\n\nPC에서 우연히 빈 값이 눈에 띄지 않더라도 다른 렌더러에서 같은 결과가 나온다고 가정할 수 없다. 생성 직후부터 모든 데이터를 채울 때까지 보이는 상태와 데이터 준비 상태를 분리하면 최초 표시 순간의 오류를 줄일 수 있다.\n\n### 개발자 관점\n\n예로 4개 슬롯을 2, 0, 1, 3 순서로 채웠다면 처음부터 연속으로 준비된 슬롯 수는 0, 1, 3, 4이다. 단순히 채운 총개수를 표시 개수로 쓰지 않는다. 이 예시는 설계 설명이며 개발자의 코드나 모바일 성능을 재현한 결과는 아니다.\n\n### 출처\n\n- [Space Fighter 개발자 게시물](https://forum.godotengine.org/t/space-fighter-a-3d-mobile-space-shooter-made-solo-in-godot-4-11-worlds-100-missions-online-pvp/148947) (2026-12-21)\n- [Godot 4.8 MultiMesh 공식 문서](https://docs.godotengine.org/en/4.8/classes/class_multimesh.html)\n\n## 3. Defold 1.14.3 베타: DX12 전환 뒤 벡터 글꼴 로딩 회귀 수정\n\n게임 개발 · 2026-12-21 · 심층\n\n### 핵심 요약\n\nDefold 1.14.3 베타가 12월 21일 나왔다. 공식 릴리스 노트는 1.14.2에서 DirectX 12가 기본값으로 바뀐 뒤 Windows에서 기본 font-vector 머티리얼을 사용하는 프로젝트의 로딩 문제가 생겼고, 이번 베타에서 수정했다고 밝혔다.\n\n### 쉽게 이해하기\n\n그래픽 백엔드를 변경할 때는 모델이 그려지는지만 확인하기 쉽다. 하지만 글꼴도 GPU에 텍스처를 만들고 셰이더를 연결하는 렌더링 자원이다. 게임 UI 로딩은 월드의 3D 렌더링과 별개의 회귀 검사 대상이다.\n\n### 작동 원리와 배경\n\n같은 베타에서 셰이더 빌드 도구 Bob은 셰이더 단계별 샘플러를 합쳐진 텍스처 목록에서 찾아 연결하고, 단계의 병합 순서를 고정하도록 수정했다. 릴리스 노트는 수정 적용을 위해 셰이더를 다시 빌드하라고 안내한다.\n\n### 왜 중요한가\n\n한 그래픽 API에서만 성공했다고 공통 자원 경로가 검증된 것은 아니다. 빈 씬에서도 글꼴이나 머티리얼의 로딩이 실패할 수 있으며, 엔진 버전이나 빌드 단계를 분리해야 어느 변경에서 회귀가 시작됐는지 좁힐 수 있다.\n\n### 개발자 관점\n\n엔진 전환 회귀를 점검할 때는 최소 씬에서 텍스처 글꼴과 벡터 글꼴을 각기 표시하고 동일한 빌드 설정에서 백엔드만 바꿔 결과를 비교한다. Defold의 특정 베타 변경을 설명한 것으로 Unity 또는 다른 DX 기반 앱의 장애를 진단한 결과는 아니다.\n\n### 출처\n\n- [Defold 1.14.3 베타 공식 릴리스 노트](https://forum.defold.com/t/defold-1-14-3-beta/83715) (2026-12-21)\n- [GitHub 공식 베타 릴리스](https://github.com/defold/defold/releases/tag/1.14.3-beta) (2026-12-21)\n\n## 4. PixelFX Forge: 브라우저에서 타격 효과를 조절하고 프레임을 확인\n\n게임 개발 · 2026-12-21 · 빠른 요약\n\nHiirokishi가 12월 21일 Godot 포럼에 절차적 픽셀 리소스 제작 도구 3종을 소개했다. PixelFX Forge의 무료 데모는 타격 효과 등을 미리 보고 한 장의 PNG를 내보낼 수 있지만, 전체 스프라이트 시트와 Godot SpriteFrames 내보내기는 유료판 기능이다. 도구 자체는 12월 17일 출시됐으며 생성형 AI가 아니라 규칙에 따라 프레임을 계산한다. 무료 CC0 샘플 묶음은 별도 제공된 리소스이며 전체 생성기의 무료 내보내기를 뜻하지 않는다.\n\n### 출처\n\n- [12월 21일 개발자 소개](https://forum.godotengine.org/t/3-procedural-pixel-art-tools-with-native-godot-4-tres-exports-free-browser-demos/148964) (2026-12-21)\n- [PixelFX Forge 제작자 설명](https://hiirokishi.itch.io/pixelfx-forge) (2026-12-17)\n- [별도 CC0 샘플](https://hiirokishi.itch.io/free-pixel-vfx-normals-tileset-pack) (2026-12-17)\n\n## 5. S.T.A.L.K.E.R. 2, PS5 공식 모드 브라우저 개방\n\n게임 전반 · 2026-12-21 · 빠른 요약\n\n12월 21일 GSC Game World는 2.1.5 업데이트로 PS5용 공식 모드 지원을 시작했다. 메인 메뉴에서 모드를 고르고 다운로드할 수 있으며, 날씨와 퀘스트 보상 등을 변경하는 커뮤니티 콘텐츠를 제공한다. 모드 데이터 공간은 20GB로 확대되고 모드를 사용하면 업적이 비활성화되며, 동일한 시스템을 바꾸는 모드는 충돌할 수 있다. Zone Kit 편집기 내 디버그 도구 제공은 2027년 초 계획이다.\n\n### 출처\n\n- [PlayStation Blog 개발사 공식 설명](https://blog.playstation.com/2026/12/21/s-t-a-l-k-e-r-2-mods-arrive-on-ps5-ready-to-install-today/) (2026-12-21)\n\n## 6. OneShot: The Pancake Episode, 10주년 무료 요리 외전 공개\n\n게임 전반 · 2026-12-23 · 빠른 요약\n\nFuture Cat Games의 OneShot 10주년 기념 짧은 요리 게임이 한국시간 12월 23일 오전 3시 31분경 공개됐다. 원작과 다른 카페 설정에서 니코의 팬케이크 조리법을 체험하는 독립 무료 게임이며 본편 유료 DLC가 아니다. SteamDB는 출시 상태와 실행 중인 플레이어를 기록했고, Steam은 Windows와 한국어 인터페이스·자막을 표시한다.\n\n### 출처\n\n- [Steam 게임 안내](https://store.steampowered.com/app/5628110/OneShot_The_Pancake_Episode/)\n- [SteamDB 실제 출시 기록](https://steamdb.info/app/5628110/) (2026-12-23)\n\n## 7. 재의 원정 출시: 직업별 스킬과 무작위 전리품을 조합하는 2D 액션 RPG\n\n게임 전반 · 2026-12-22 · 빠른 요약\n\nCinder Vigil(재의 원정)이 한국시간 12월 22일 오후 6시 8분에 출시됐다. 개발사가 소개한 구성은 7개 직업과 126개 스킬, 5개 막이며 무작위 장비 옵션과 세트·룬워드 등으로 빌드를 구성한다. 최대 4인 온라인 및 LAN 협동과 한국어 인터페이스·자막을 지원한다고 Steam에 표시된다. 게임의 실제 밸런스나 번역 품질을 플레이해 검증한 것은 아니다.\n\n### 출처\n\n- [Steam 제품과 체험판 안내](https://store.steampowered.com/app/5659500/Cinder_Vigil/)\n- [SteamDB 출시 기록](https://steamdb.info/app/5659500/) (2026-12-22)\n\n## 8. TASK BAR & DRAGONS: 퍼즐앤드래곤 데스크톱 방치형 외전 출시\n\n게임 전반 · 2026-12-23 · 빠른 요약\n\nGungHo의 퍼즐앤드래곤 외전이 한국시간 12월 23일 오전 9시 18분경 Windows 앞서 해보기로 공개됐다. 작업 표시줄 주변에서 자동 전투를 진행하고 모은 알을 합성해 몬스터를 육성하는 게임이다. 무료 플레이에 인앱 구매가 포함되며 한국어 인터페이스를 지원한다. 오전 5시 작성 후 공개 상태를 다시 확인했으며, 실제 자원 사용량이나 다른 앱의 입력 방해 여부는 확인되지 않았다.\n\n### 출처\n\n- [Steam 제품 안내](https://store.steampowered.com/app/5099520/TASK_BAR_DRAGONS/)\n- [SteamDB 실제 출시 기록](https://steamdb.info/app/5099520/) (2026-12-23)\n\n## 9. GPT-Ada와 Voyager: 이미지에서 편집 가능한 3D 캐릭터와 게임 씬으로\n\nAI · 2026-12-21 · 심층\n\n### 핵심 요약\n\nOpenAI는 12월 21일 일부 기업과 연구기관에 신형 AI 접근을 제공하는 Voyager를 소개했다. 첫 모델 GPT-Ada를 활용해 애니메이션 CRITTERZ를 게임으로 재구현하고 Unreal Engine 기반 오리지널 게임을 만드는 사례를 공개했다.\n\n### 쉽게 이해하기\n\n게임 화면 한 장을 생성하는 것과 실제로 편집 가능한 3D 캐릭터를 만드는 것은 다르다. 이번 사례는 기존 콘셉트와 영상의 움직임을 참조해 지오메트리, 텍스처, 머티리얼과 애니메이션을 함께 제작하는 방향이다.\n\n### 작동 원리와 배경\n\n공식 글은 참조 이미지에서 캐릭터 모델을 만들고, 12시간 Persistent 실행에서 나온 GLB에 동작 요청을 더해 애니메이션을 만드는 예시를 보여 준다. 이후 이 애니메이션 모델을 바탕으로 VFX를 수정한다. 공개된 사례에는 Unity CLI, Unreal 및 Blender 사용 예시도 있다.\n\n### 왜 중요한가\n\n기존 캐릭터를 다른 포즈로 유지하면서 이미 승인된 3D 원본을 재사용하는 방식은 게임 자산 제작에 특히 중요한 변화다. 다만 12시간 실행 사례가 일반적인 작업 시간은 아니며, 일반 사용자의 모델 사용 가능 시점이나 토큰 단가는 발표에서 확인되지 않았다.\n\n### 개발자 관점\n\n향후 제작 검수는 예쁜 렌더만 보는 데 그치지 않고 동일 캐릭터의 GLB 재가져오기, 손과 의상 파츠 수정, 동일 리그의 걷기와 앉기, 최종 엔진에서 프레임 타임을 따로 확인하는 편이 좋다. 공개 사례는 자체 연구 결과이며 독립적인 생산 비용 검증은 아니다.\n\n### 출처\n\n- [OpenAI 실제 게임 제작 연구 소개](https://openai.com/index/next-generation-game-development/) (2026-12-21)\n- [Voyager 프로그램 및 접근 범위](https://openai.com/index/voyager/) (2026-12-21)\n"
+}
