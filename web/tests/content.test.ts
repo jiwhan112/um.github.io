@@ -953,3 +953,15 @@ test('learning pagination bounds invalid and stale URL values without hiding tai
  const pages=Array.from({length:Math.ceil(docs.length/PAGE_SIZE)},(_,index)=>docs.slice(index*PAGE_SIZE,(index+1)*PAGE_SIZE));
  assert.deepEqual(pages.flat().map(doc=>doc.route),docs.map(doc=>doc.route));assert.ok(pages.every(page=>page.length<=12));
 });
+
+test('patched HTML selector dependencies preserve content traversal and positional selectors',()=>{
+ const $=load('<main><section id="a"><p class="kept">한글 &amp; 日本語</p><p>둘째</p></section><section id="b"><p>셋째</p></section></main>');
+ assert.equal($('main').children('section').length,2);
+ assert.equal($('section#a > p.kept').text(),'한글 & 日本語');
+ assert.equal($('section#a p:eq(1)').text(),'둘째');
+ assert.equal($('section#a p:not(:first)').text(),'둘째');
+ assert.equal($('section#a').find('p').filter('.kept').length,1);
+ assert.equal($('section#a').is('main > section'),true);
+ $('section#a p:eq(1)').remove();
+ assert.equal($('main p').length,2);
+});
