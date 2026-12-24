@@ -1,3 +1,4 @@
+import { gameMath } from '@/lib/game-math';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { BookOpen, FileText, Home, Newspaper, X } from 'lucide-react';
@@ -29,7 +30,7 @@ export function WorkspaceTabs(){
     if(document)return {id:path,href:location.pathname+location.search+location.hash,title:cleanTitle(document.title),kind:'file'};
     const lesson=path.match(/^\/language-study\/(english|japanese)\/(\d+)\/$/);
     const lessonTitle=lesson?catalog.languages[lesson[1] as 'english'|'japanese'].find(m=>Number(m.id)===Number(lesson[2]))?.title:undefined;
-    const fixedTitle=path==='/language-study/foundation/'?'일본어 기초':path.startsWith('/language-study/foundation/')?'일본어 기초 '+path.split('/')[3]:path==='/language-study/notebooks/'?'단어 노트':undefined;
+    const fixedTitle=path===gameMath.to?gameMath.category:path==='/language-study/foundation/'?'일본어 기초':path.startsWith('/language-study/foundation/')?'일본어 기초 '+path.split('/')[3]:path==='/language-study/notebooks/'?'단어 노트':undefined;
     const fixed=pinned.find(t=>t.id===path);
     return {...(fixed||{id:path,title:lessonTitle||fixedTitle||sections[section]||'문서',kind:lessonTitle||fixedTitle?'book':'file'}),href:location.pathname+location.search+location.hash};
   },[location.pathname,location.search,location.hash,catalog,articles]);

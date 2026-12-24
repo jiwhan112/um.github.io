@@ -1,0 +1,36 @@
+import { test, expect } from '@playwright/test';
+
+test('첫 수학 수업의 메뉴와 거리 판정, 연습 문제, 완료 기록',async({page,isMobile})=>{
+  await page.goto('');
+  if(isMobile) await page.getByRole('button',{name:'사이트 메뉴 열기'}).click();
+  const nav=page.getByRole('navigation',{name:isMobile?'사이트 메뉴':'작업 공간 메뉴',exact:true});
+  await nav.getByRole('link',{name:'게임 수학·물리학',exact:true}).click();
+  await expect(page).toHaveURL(/\/game-math\/$/);
+  const lab=page.getByRole('region',{name:'공격 거리 시뮬레이션'});
+  const result=lab.locator('.gm-reading');
+  await expect(result).toContainText(/5 m\s*공격 가능 · 경계선/);
+  await lab.getByRole('slider',{name:'가로 거리'}).press('ArrowRight');
+  await expect(result).toContainText(/5[.]66 m\s*사거리 밖/);
+  await lab.getByRole('slider',{name:'공격 사거리'}).press('ArrowRight');
+  await expect(result).toContainText('공격 가능');
+  const map=lab.getByRole('img');
+  await map.scrollIntoViewIfNeeded();
+  const box=(await map.boundingBox())!;
+  const origin={x:box.width*42/384,y:box.height*338/382};
+  if(isMobile) await map.tap({position:origin});
+  else await map.click({position:origin});
+  await expect(result).toContainText(/0 m\s*공격 가능/);
+  await lab.getByRole('button',{name:'초기화'}).click();
+  await expect(result).toContainText('경계선');
+  await page.getByRole('button',{name:'25 m',exact:true}).click();
+  await expect(page.getByText('25는 거리의 제곱이에요.',{exact:false})).toBeVisible();
+  await page.getByRole('button',{name:'5 m',exact:true}).click();
+  await expect(page.getByText('맞았어요!',{exact:false})).toBeVisible();
+  await page.getByRole('button',{name:'1강 학습 완료'}).click();
+  await page.reload();
+  await expect(page.getByRole('button',{name:'학습 완료 취소'})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.keyboard.press('Control+k');
+  await page.getByLabel('통합 검색').fill('피타고라스');
+  await expect(page.locator('.search-results a[href$="/game-math/"]')).toBeVisible();
+});

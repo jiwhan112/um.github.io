@@ -1,3 +1,4 @@
+import { gameMath } from '../src/lib/game-math';
 /** Build-time compatibility adapter. Never ships the old document DOM, styles or scripts. */
 import { readFile, writeFile, mkdir, readdir, rm, cp, stat } from 'node:fs/promises';
 import { resolve, dirname, relative, extname, join } from 'node:path';
@@ -181,7 +182,7 @@ export async function buildContent(){
  const catalog:Catalog={version:2,revision,documents:docs.map(({sections,starter,...d})=>({...d,file:'data/atlas/docs/'+d.id+'.json',sections:sections.map(({blocks,...s})=>s)})),languages,assets,dates:[...new Set(articles.map(a=>a.date))],articleCount:articles.length,review:progress.review?.due||[]};
  for(const doc of docs)await write(join(out,'data/atlas/docs',doc.id+'.json'),doc);
  await write(join(out,'data/atlas/catalog.json'),catalog);await write(join(out,'data/atlas/articles.json'),articles);
- await write(join(out,'data/atlas/routes.json'),['/','/daily-briefing/','/language-study/','/language-study/notebooks/','/language-study/foundation/',...foundation.units.map(u=>'/language-study/foundation/'+u.id+'/'),'/thinking-lab/','/game-design/','/opensource-lab/','/ai-asset-lab/','/knowledge/','/bookmarks/','/archive/',...docs.map(d=>d.route),...(['english','japanese'] as Language[]).flatMap(lang=>languages[lang].map(m=>'/language-study/'+lang+'/'+m.id+'/'))]);
+ await write(join(out,'data/atlas/routes.json'),['/','/daily-briefing/','/language-study/','/language-study/notebooks/','/language-study/foundation/',...foundation.units.map(u=>'/language-study/foundation/'+u.id+'/'),'/thinking-lab/',gameMath.to,'/game-design/','/opensource-lab/','/ai-asset-lab/','/knowledge/','/bookmarks/','/archive/',...docs.map(d=>d.route),...(['english','japanese'] as Language[]).flatMap(lang=>languages[lang].map(m=>'/language-study/'+lang+'/'+m.id+'/'))]);
  await write(join(out,'favicon.svg'),'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#101319"/><path d="M16 4l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#b8a4ff"/></svg>');
  // Old workers at this exact scope update to a network-only retirement worker. Storage is not cleared.
  await write(join(out,'language-study/sw.js'),`self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(k=>k.startsWith('language-study-')).map(k=>caches.delete(k)));await self.clients.claim();await self.registration.unregister();})()));`);

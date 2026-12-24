@@ -1,0 +1,87 @@
+.page.gm-lesson {
+  --mint:#74e2cf;
+  --coral:#ffad95;
+  max-width:1100px;
+  word-break:keep-all;
+  overflow-wrap:anywhere;
+  font-size:15px;
+  line-height:1.85;
+  container-type:inline-size;
+}
+.gm-kicker,.gm-row,.gm-controls h2,.gm-legend,.gm-legend span,.gm-choices {
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.gm-kicker {color:var(--muted);font-size:13px}
+.gm-kicker span {color:var(--accent);font-weight:650;margin-right:10px}
+.gm-lesson h1 {font-size:clamp(23px,4cqw,31px);margin:8px 0 12px}
+.gm-lesson header p+p,.gm-field p,.gm-controls p {color:var(--muted)}
+.gm-lab {
+  margin:24px 0 32px;
+  display:grid;
+  grid-template-columns:1.15fr 1fr;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:14px;
+  overflow:hidden;
+  font-variant-numeric:tabular-nums;
+}
+.gm-field {
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  background:var(--code);
+  padding:20px 14px;
+  gap:10px;
+}
+.gm-legend {justify-content:center;flex-wrap:wrap;gap:6px 16px}
+.gm-legend,.gm-field p,.gm-controls p {font-size:13px}
+.gm-legend span::before {content:"";background:var(--mint);width:9px;height:9px;border-radius:50%}
+.gm-legend span:nth-child(2)::before {background:var(--coral);border-radius:2px}
+.gm-legend span:last-child::before {background:transparent;border:1.5px solid var(--accent);width:12px;height:12px}
+.gm-map {width:100%;max-width:420px;height:auto;touch-action:none;cursor:crosshair;user-select:none}
+.gm-map text {fill:var(--muted);font-size:16px;text-anchor:middle}
+.gm-controls {padding:clamp(16px,3cqw,32px);align-self:center;min-width:0}
+.gm-row {justify-content:space-between;flex-wrap:wrap}
+.gm-controls h2 {font-size:17px}
+.gm-reading {margin:10px 0 19px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.gm-reading strong {font-size:clamp(23px,3.3cqw,32px);letter-spacing:-.03em}
+.gm-reading span {font-size:14px;color:var(--coral);font-weight:650}
+.gm-reading span[data-hit=true] {color:var(--mint)}
+.gm-controls label {display:block;margin:8px 0;font-size:14px}
+.gm-controls input[type=range] {width:100%;display:block;accent-color:var(--accent);background:transparent;border:0;padding:0;height:32px;cursor:pointer}
+.gm-equation {background:var(--code);padding:13px 16px;border-radius:8px;margin:15px 0 8px}
+.gm-equation div {font-size:13px;color:var(--muted)}
+.gm-equation strong {display:block;font-weight:550;letter-spacing:.02em}
+.gm-equation strong:last-child,.gm-notes b,.gm-notes summary {color:var(--accent)}
+.gm-notes {max-width:780px;margin:auto}
+.gm-notes section {margin:30px 0;border-bottom:1px solid var(--line);padding-bottom:24px}
+.gm-notes h2 {margin-bottom:12px}
+.gm-notes p+p,.gm-notes li+li,.gm-notes details p {margin-top:12px}
+.gm-notes ol {list-style:decimal;padding-left:1.4em}
+.gm-notes li::marker {color:var(--accent);font-weight:650}
+.gm-squares {display:flex;align-items:end;justify-content:center;margin:24px 0;gap:clamp(16px,6cqw,54px)}
+.gm-squares div {position:relative;text-align:center;font-size:14px;font-weight:600}
+.gm-squares i {position:absolute;bottom:50px;left:calc(100% + clamp(8px,3cqw,27px));transform:translateX(-50%);font-size:18px;font-style:normal}
+.gm-squares span {
+  display:block;
+  margin:0 auto 6px;
+  background-color:var(--accent);
+  background-image:linear-gradient(to right,var(--bg) 1px,transparent 1px),linear-gradient(to bottom,var(--bg) 1px,transparent 1px);
+  background-size:17px 17px;
+}
+.gm-squares div:last-child span {background-color:var(--mint)}
+.gm-tip {margin-top:20px;padding:12px 18px;background:var(--surface);border-left:3px solid var(--accent)}
+.gm-choices {margin:16px 0;flex-wrap:wrap}
+.gm-notes pre {padding:16px;border-radius:8px;background:var(--code);overflow-x:auto;margin:14px 0;font-size:14px;line-height:1.75;tab-size:4}
+.gm-notes summary {cursor:pointer}
+.gm-notes footer {padding-bottom:35px}
+@container (max-width:680px) {
+  .gm-lab {grid-template-columns:minmax(0,1fr);margin-top:16px}
+  .gm-field {padding:14px 10px;gap:4px}
+  .gm-controls input[type=range] {height:40px}
+  .gm-reading {margin:5px 0 12px}
+  .gm-notes pre {font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+}
