@@ -17,7 +17,9 @@ npm run check          # all checks including publication links and browser test
 
 ## Source ownership
 
-- `src/components/Shell.tsx`: one site navigation and search implementation.
+- `src/components/Shell.tsx`: one site navigation and search implementation; IDE activity rail and contextual explorer.
+- `src/components/WorkspaceTabs.tsx`: in-session route-backed document tabs, closable without changing study records.
+- `src/components/WorkspaceExplorer.tsx` + `src/workspace.css`: responsive explorer target and IDE shell styling; retains the shared dark design tokens.
 - `src/features/`: distinct dashboard, reader, textbook, problem, gallery and archive layouts.
 - `src/components/ui/`: controlled Radix-based controls; no legacy DOM manipulation.
 - `src/config/supabase.ts`: site-wide public Supabase URL/publishable key; never privileged keys or user tokens.
@@ -76,3 +78,17 @@ Additional ZIP downloads must be explicitly declared in `knowledge/examples/cata
 완료 체크는 기존 `atlas-language-sections-v1` 객체 안의 `japanese-foundation:jf-XX:<section>` 이름공간을 사용하여 기존 레슨 체크와 충돌하지 않고 같은 동기화 어댑터를 사용합니다. 기존 날짜별 001–030, catalog/progress 및 단어 노트 출처는 보존합니다. 교재 어휘는 이 교재 안에 별도로 모으며 기존 단어 노트 숫자를 변경하지 않습니다.
 
 듣기 대본·정답은 기본으로 접고, TTS에는 일본어 원문만 보냅니다. 브라우저 합성 음성은 사람의 녹음이나 JLPT 음원이 아닙니다. 기능 테스트의 합성 API mock 검증은 실제 기기 음질 검증과 구분합니다. 공식 N5 고정 목록·합격 보장을 주장하지 않으며 초급 확장 내용을 명시합니다.
+
+## ATLAS Studio IDE workspace (2026-12-23)
+
+The owner chose final concept 03. The desktop shell separates global area navigation,
+contextual explorer, and the document canvas. The first three tabs (Start, Briefing,
+Programming) are pinned; articles and teaching documents get independently closable
+route-backed tabs for the current SPA session. Tabs are not study completion state.
+Closing/reopening tabs does not delete or reset saved records; refresh reconstructs
+the current route. The left explorer can be collapsed; article controls remain
+available in the main area when collapsed. On phones the existing accessible menu
+and article list/reader navigation remain, with a horizontal document tab strip.
+Existing dark theme, URLs, content catalogs, IDs, cloud settings, and storage keys
+remain unchanged. Explicit article selection (including dashboard/search/archive links)
+marks it read; direct URL preview and reload do not.
