@@ -1,3 +1,4 @@
+import { Compare, EngineCode } from './MathTools';
 import { useEffect, useState } from 'react';
 import { Clock3, RotateCcw, SlidersHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -117,23 +118,25 @@ export function InteractiveLesson({chapter}:{chapter:Chapter}){
   const lesson=lessons[chapter.no];
   return <>
     <header>
-      <div className="gm-kicker"><span>{chapter.part}　/　{chapter.label}강</span><Clock3 size={14}/> 약 10분</div>
+      <div className="gm-kicker"><span>{chapter.part}　/　{chapter.label}강</span><Clock3 size={14}/> 약 {chapter.no>36?'10~15':'10'}분</div>
       <h1>{chapter.title}</h1><p>{lesson.intro}</p>
     </header>
-    <Experiment lesson={lesson}/>
+    <Compare><Experiment lesson={lesson}/></Compare>
     <div className="gm-notes">
       <section>
         <h2>원리부터 살펴보기</h2>
         <p>{lesson.concept}</p>
+        <details className="gm-derivation"><summary>공식 읽기와 계산 원리</summary>
+          <b>{chapter.formula}</b><p>{chapter.reading}</p>
+          <p>{lesson.note}</p>
+        </details>
         <p><b>숫자로 풀어 보면</b>　{lesson.worked}</p>
         <p className="gm-tip"><b>직접 바꿔 보기</b>　{lesson.task}</p>
       </section>
       <Practice quiz={lesson.quiz} seed={chapter.no}/>
       <section>
         <h2>게임 코드에서 찾아보기</h2>
-        <p className="muted">Unity C# · 위 실습의 계산에 필요한 부분만 담았어요.</p>
-        <pre><code>{lesson.code}</code></pre>
-        <details><summary>구현할 때 더 알아둘 점</summary><p>{lesson.note}</p></details>
+        <EngineCode chapter={chapter} unity={lesson.code}/>
       </section>
     </div>
   </>;

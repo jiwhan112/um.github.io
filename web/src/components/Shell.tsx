@@ -22,10 +22,17 @@ export function Sidebar({onNavigate,explorerOnly=false}:{onNavigate?:()=>void;ex
  const language=pathname.includes('/japanese/')||(!pathname.includes('/english/')&&new URLSearchParams(search).get('language')==='japanese')?'japanese':'english';
  return <>{(!explorerOnly||!section||section==='archive')&&<><Link className="brand" to="/" onClick={onNavigate}><Sparkles/><span>ATLAS NOTE<small>LEARN · BUILD · EXPLORE</small></span></Link><div className="nav-label">WORKSPACE</div><nav aria-label="사이트 메뉴" className="site-nav">{navigation.map(({to,name,icon:Icon})=><NavLink key={to} to={to} end={to==='/'} onClick={onNavigate}><Icon size={17}/>{name}</NavLink>)}</nav><div className="nav-divider"/><nav className="site-nav" aria-label="개인 자료"><NavLink to="/bookmarks/" onClick={onNavigate}><Bookmark size={17}/>북마크</NavLink><NavLink to="/archive/" onClick={onNavigate}><Archive size={17}/>전체 아카이브</NavLink></nav></>}
  {section===gameMath.id&&<nav className="chapter-nav gm-explorer" aria-label="게임 수학 강의">
+   <div className="gm-level-menu">
+     {['기초','응용'].map(level=>{
+       const subset=course.filter(ch=>ch.level===level);
+       const resume=subset.find(ch=>!read[ch.key])??subset[0];
+       return <Link key={level} onClick={onNavigate} to={resume.to}>{level} 과정 · {subset.length}강</Link>;
+     })}
+   </div>
    {parts.map((part,index)=>{
      const group=course.filter(ch=>ch.part===part);
      return <details key={part+pathname} open={group.some(ch=>ch.to===pathname.replace(/\/?$/,'/'))}>
-       <summary>{index+1}. {part} <small>{group.filter(ch=>read[ch.key]).length}/{group.length}</small></summary>
+       <summary>{index<5?'기초':'응용'} {index<5?index+1:index-4} · {part} <small>{group.filter(ch=>read[ch.key]).length}/{group.length}</small></summary>
        {group.map(ch=><NavLink key={ch.id} end to={ch.to} onClick={onNavigate}>
          <span className="chapter-number">{ch.label}</span><span>{ch.title}</span>
          {read[ch.key]&&<Check className="chapter-complete" size={13} aria-label="학습 완료"/>}

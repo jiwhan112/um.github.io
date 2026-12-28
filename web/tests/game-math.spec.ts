@@ -67,3 +67,63 @@ test('수학 과정 이동 및 강의별 독립된 기록과 실험', async({pag
   await expect(page.getByRole('progressbar',{name:'게임 수학 진도'})).toHaveAttribute('value','1');
 });
 
+
+test('두 과정과 사전, 선행 강의, 비교 모드, 엔진 선택이 연결된다',async({page})=>{
+  await page.goto('game-math/02/');
+  await page.getByRole('button',{name:'두 설정 비교'}).click();
+  const labs=page.locator('.gm-two .gm-lab');
+  await expect(labs).toHaveCount(2);
+  await labs.nth(1).getByRole('slider',{name:'공격력',exact:true}).press('ArrowRight');
+  await expect(labs.first().locator('.gm-reading strong')).toHaveText('90 피해');
+  await expect(labs.nth(1).locator('.gm-reading strong')).toHaveText('96 피해');
+  await page.getByRole('button',{name:'Godot 4 GDScript'}).click();
+  const code=page.locator('pre[aria-label="엔진 예제"] code');
+  await expect(code).toContainText('func calculate');
+  await page.locator('.gm-levels a').filter({hasText:'응용 과정'}).click();
+  await expect(page).toHaveURL(/\/game-math\/37\/$/);
+  await expect(page.locator('#gm-skip option')).toHaveCount(72);
+  const panel=page.locator('.gm-tool');
+  await page.getByRole('button',{name:'기호 사전'}).click();
+  await panel.getByRole('searchbox').fill('시그마');
+  await expect(panel.locator('.gm-dictionary>div')).toHaveCount(2);
+  await page.getByRole('button',{name:'공식 사전'}).click();
+  await panel.getByRole('searchbox').fill('51강');
+  await panel.getByRole('link',{name:/^51강/}).click();
+  await expect(page).toHaveURL(/\/game-math\/51\/$/);
+  await expect(code).toContainText('func calculate');
+  await page.getByRole('button',{name:'Unity C#'}).click();
+  await expect(code).toContainText('Calculate');
+  await page.locator('.gm-prereq summary').click();
+  await expect(page.locator('.gm-prereq a[href$="/game-math/50/"]')).toBeVisible();
+  await page.locator('#gm-skip').selectOption('/game-math/108/');
+  await expect(page.getByRole('heading',{name:'수치적 안정성으로 물리 폭주 막기'})).toBeVisible();
+  await expect(page.locator('.gm-pager')).not.toContainText('다음 강의');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
+
+test('파트 복습과 오답 재도전, 예측 사격의 비교와 목표 판정',async({page})=>{
+  await page.goto('game-math/51/');
+  const panel=page.locator('.gm-tool');
+  await page.getByRole('button',{name:'파트 복습'}).click();
+  await panel.getByRole('button',{name:'종합 문제'}).click();
+  await panel.getByRole('button',{name:'시야각만 검사'}).click();
+  await expect(panel.getByRole('status')).toContainText('정답은 상대 이동 구간의 충돌 검사');
+  await page.reload();
+  await page.getByRole('button',{name:'파트 복습'}).click();
+  await panel.getByRole('button',{name:'오답 다시 풀기 (1)'}).click();
+  await panel.getByRole('button',{name:'상대 이동 구간의 충돌 검사'}).click();
+  await expect(panel.getByRole('status')).toContainText('정답이에요');
+  await page.getByRole('button',{name:'비교 실습'}).click();
+  await expect(panel.locator('.gm-duo')).toContainText('요격 불가');
+  await page.getByRole('button',{name:'종합 실습'}).click();
+  const speed=panel.getByRole('slider',{name:'적 속력'});
+  await speed.press('Home');
+  await speed.press('ArrowRight');
+  await speed.press('ArrowRight');
+  await panel.getByRole('slider',{name:'탄속'}).press('ArrowRight');
+  await expect(panel.locator('.gm-duo')).toContainText('2초 · 목표 (8, 6)');
+  await expect(panel.getByRole('status')).toContainText('목표 달성');
+  await panel.getByRole('button',{name:'실습 초기화'}).click();
+  await expect(panel.getByRole('status')).toContainText('아직');
+});
+

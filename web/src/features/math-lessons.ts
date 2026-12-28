@@ -1,35 +1,10 @@
-// 수업 모델은 DOM이나 프레임 시간에 의존하지 않는다. 단위는 입력과 그림에 함께 표시한다.
-export type Control = [label:string, unit:string, min:number, max:number, start:number, step?:number];
-export type Point = [number,number];
-type Line = {points:Point[]; color:string; dash:boolean; arrow:boolean};
-export type Drawing =
-  | {kind:'plot'; bounds:[number,number,number,number]; lines:Line[]; axes:string; equal:boolean}
-  | {kind:'bars'; rows:[string,number][]; max:number; unit:string};
-type Result = {value:string; formula:string; caption:string; drawing:Drawing};
-export type Lesson = {
-  intro:string; controls:Control[]; run:(a:number,b:number,c:number)=>Result;
-  concept:string; worked:string; task:string;
-  quiz:[question:string,choices:string[],answer:number,explain:string];
-  code:string; note:string;
-};
-const mint='var(--mint)', coral='var(--coral)', purple='var(--accent)';
-const rad=Math.PI/180;
-const f=(n:number)=>String(+n.toFixed(2));
-const pt=(x:number,y:number):Point=>[x,y];
-const polar=(r:number,a:number):Point=>pt(r*Math.cos(a*rad),r*Math.sin(a*rad));
-const vec=(p:Point)=>'('+p.map(f).join(', ')+')';
-const line=(points:Point[],color=mint,dash=false,arrow=false):Line=>({points,color,dash,arrow});
-const dot=(p:Point,color=mint)=>line([p],color);
-const arrow=(p:Point,q:Point,color=mint)=>line([p,q],color,false,true);
-const O=pt(0,0);
-const curve=(end:number,fn:(t:number)=>Point,color=mint,dash=false)=>line(Array.from({length:101},(_,i)=>fn(end*i/100)),color,dash);
-const plot=(bounds:[number,number,number,number],axes:string,lines:Line[],equal=false):Drawing=>({kind:'plot',bounds,axes,lines,equal});
-const plane=(size:number,lines:Line[],axes='가로 x · 세로 y')=>plot([-size,size,-size,size],axes,lines,true);
-const bars=(unit:string,max:number,...rows:[string,number][]):Drawing=>({kind:'bars',rows,max,unit});
-const show=(value:string,formula:string,caption:string,drawing:Drawing):Result=>({value,formula,caption,drawing});
+import { applied } from './math-applied';
+export type { Drawing, Point, Lesson } from './math-model';
+import { type Control, type Lesson, mint, rad, f, pt, polar, vec, line, dot, arrow, O, curve, plot, plane, bars, show, coral, purple } from './math-model';
 const time:Control=['경과 시간','초',0,4,2,0.1];
 const angle:Control=['방향','°',-180,180,60,5];
 export const lessons:Record<number,Lesson>={
+  ...applied,
   2:{
     intro:'공격력 100에 20% 버프를 받고 방어력 30인 적을 쳐요. 버프와 방어력 중 무엇부터 계산하는지에 따라 피해가 달라질까요?',
     controls:[['공격력','',50,200,100,5],['버프','%',0,100,20,5],['고정 방어력','',0,100,30,5]],

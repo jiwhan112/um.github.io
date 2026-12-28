@@ -118,3 +118,62 @@
   .gm-choices button {min-height:44px}
 }
 
+
+.gm-levels,.gm-level-menu,.gm-duo,.gm-two,.gm-dictionary {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;
+}
+.gm-levels {margin-bottom:14px}
+.gm-levels a,.gm-duo>div,.gm-dictionary>div {
+  display:grid;align-content:start;gap:4px;
+  border:1px solid var(--line);border-radius:10px;padding:12px 16px;
+  background:var(--surface);color:var(--text);
+}
+.gm-levels a {grid-template-columns:auto 1fr;align-items:baseline;gap:2px 12px}
+.gm-levels strong {font-size:16px}
+.gm-levels small {grid-column:1/-1;font-size:12px;color:var(--muted);font-weight:400}
+.gm-levels a[aria-current],.gm-levels a:hover {border-color:var(--accent);background:var(--tint);color:var(--accent)}
+.gm-explorer details,.gm-level-menu {flex-shrink:0}
+.gm-level-menu {gap:5px;margin-bottom:6px}
+.gm-explorer .gm-level-menu a {display:block;text-align:center;font-size:11px;padding:6px 0;background:var(--tint);color:var(--accent)}
+.gm-explorer summary {overflow-wrap:anywhere}
+.gm-actions {display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.gm-actions button[aria-expanded=true],.gm-actions button[aria-pressed=true] {border-color:var(--accent);color:var(--accent)}
+.gm-actions a,.gm-dictionary a {font-size:13px;color:var(--accent)}
+.gm-actions a {padding:4px 10px;background:var(--tint);border-radius:6px}
+.gm-actions a:hover,.gm-dictionary a:hover {text-decoration:underline}
+.gm-toolbar {margin:-5px 0 14px}
+.gm-tool {display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:clamp(12px,3cqw,24px);margin:14px 0 22px;border:1px solid var(--line);border-radius:12px;background:var(--code)}
+.gm-tool .gm-choices {margin:0}
+.gm-tool summary,.gm-prereq summary {cursor:pointer}
+.gm-tool small,.gm-compare-bar small,.gm-prereq {color:var(--muted);font-size:13px}
+.gm-tool [role=status] b,.gm-duo>div:last-child strong {color:var(--mint)}
+.gm-tool svg,.gm-prereq svg {display:inline-block;vertical-align:middle}
+.gm-prereq {margin:0 0 20px}
+.gm-prereq .gm-actions,.gm-tool [role=status] .gm-actions {margin-top:8px}
+.gm-derivation {margin:16px 0;padding:12px 16px;background:var(--surface);border-radius:8px}
+.gm-derivation summary,.gm-prereq summary:hover {color:var(--accent)}
+.gm-derivation b,.gm-dictionary b {display:block;font-family:ui-monospace,monospace;color:var(--mint);font-size:16px}
+.gm-derivation b {margin-top:10px}
+.gm-search {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px}
+.gm-search input {min-width:0;width:100%;font-size:16px}
+.gm-dictionary {max-height:min(50vh,510px);overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain;font-size:14px}
+.gm-dictionary p {color:var(--muted)}
+.gm-compare-bar {margin-top:20px}
+.gm-duo strong,.gm-two>div>b {color:var(--coral)}
+.gm-duo strong {font-size:clamp(16px,2.2cqw,21px);font-variant-numeric:tabular-nums}
+.gm-param {display:block;font-size:14px}
+.gm-param input[type=range] {margin:0;width:100%;height:32px;accent-color:var(--accent);padding:0;display:block;border:0;background:transparent;cursor:pointer}
+.gm-two {margin-top:14px}
+.gm-two>div {min-width:0}
+.gm-two>div:last-child>b {color:var(--mint)}
+.gm-two .gm-lab {grid-template-columns:minmax(0,1fr);margin-top:6px}
+.gm-two .gm-controls {padding:16px}
+.gm-notes pre {white-space:pre-wrap;overflow-wrap:anywhere}
+@container (max-width:680px) {
+  .gm-two,.gm-dictionary {grid-template-columns:minmax(0,1fr)}
+  .gm-tool .gm-actions button,.gm-toolbar button,.gm-param input[type=range] {min-height:40px}
+  .gm-levels,.gm-duo {gap:7px}
+  .gm-levels a,.gm-duo>div {grid-template-columns:minmax(0,1fr);padding:10px 12px}
+  .gm-two .gm-lab {margin-bottom:5px}
+}
+
