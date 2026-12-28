@@ -1,0 +1,350 @@
+{
+  "date": "2026-12-29",
+  "title": "게임·AI 데일리 브리핑",
+  "intro": "12월 29일 화요일 오전 조사 기준. Godot 물리와 디버거 수정 제안, 픽셀 아트 제작 도구, 성장 밸런스 실험을 살폈다. 국내 CBT와 PC·Switch 신작, 어제 미확인 출시 상태의 후속 확인을 정리했다.",
+  "items": [
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "GodotPhysics3D: 충돌체 형상으로 질량 중심과 관성 텐서를 계산하는 수정 제안",
+      "published": "2026-12-27",
+      "tags": [
+        "Godot",
+        "물리",
+        "관성"
+      ],
+      "short_summary": "27일 GodotPhysics3D의 기존 질량 중심과 관성 근사식을 형상에 기반한 계산으로 교체하는 PR #126928이 공개됐다. 작성자가 제공한 10개 비교 장면은 동일한 물체를 서로 다른 충돌체로 구성했을 때의 동작을 비교한다. 현재 열려 있는 제안이며 Godot 4.8 또는 Jolt에 이미 적용된 수정은 아니다.",
+      "easy_explainer": "질량이 같아도 무게가 회전축에서 멀리 분포할수록 돌리기 어렵다. 같은 한 손으로 밀더라도 긴 막대를 가운데에서 돌리는 것과 끝에서 돌리는 것은 다르다. 충돌체를 구성하는 기하학적 중심과 질량이 어디에 있는지 알아야 회전 반응을 계산할 수 있다.",
+      "technical_context": "제안에서는 각 형상의 부피, 무게중심 및 3×3 관성 텐서를 계산하고 합성하는 방식을 손본다. 예를 들어 일정한 밀도를 가진 직육면체가 중심의 X축 주위로 회전할 때 관성은 질량에 Y·Z 방향 길이 제곱의 합을 곱한 뒤 12로 나눈 값이다. 충돌체가 비대칭이거나 로컬 회전이 있으면 축 사이의 관계와 질량 중심 이동도 고려해야 한다.",
+      "why_it_matters": "같은 상자를 기본 BoxShape3D와 동일 꼭짓점의 볼록 다면체로 만들었는데 회전 반응이 달라지는 상황은 물리 디버깅을 어렵게 한다. 작성자는 새 계산과 Jolt에서 두 입력의 결과가 일치하는 비교 장면을 제시했으나 독립 재현과 병합 여부는 확인되지 않았다.",
+      "developer_view": "엔진별 실제 결과를 비교하려면 동일 질량, 초기 자세와 힘을 적용한 두 물체의 중심 및 각속도를 기록해 보는 것이 유용하다. 관성 계산이 개선되더라도 기존 게임에서 물체 반응이 변해 밸런스가 달라질 수 있으므로 기능 브랜치에서 먼저 확인해야 한다.",
+      "summary": "27일 GodotPhysics3D의 기존 질량 중심과 관성 근사식을 형상에 기반한 계산으로 교체하는 PR #126928이 공개됐다. 작성자가 제공한 10개 비교 장면은 동일한 물체를 서로 다른 충돌체로 구성했을 때의 동작을 비교한다. 현재 열려 있는 제안이며 Godot 4.8 또는 Jolt에 이미 적용된 수정은 아니다.",
+      "checked": "2026-12-29",
+      "source": "Godot 공식 PR #126928",
+      "url": "https://github.com/godotengine/godot/pull/126928",
+      "sources": [
+        {
+          "label": "Godot 공식 PR #126928",
+          "url": "https://github.com/godotengine/godot/pull/126928",
+          "accessed": "2026-12-29",
+          "published": "2026-12-27"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "Godot 원격 디버거: 큰 씬 트리에서 연결이 끊기는 원인과 초기화 순서 개선",
+      "published": "2026-12-27",
+      "tags": [
+        "Godot",
+        "디버거",
+        "WebSocket"
+      ],
+      "short_summary": "Godot PR #126932는 원격 씬 트리를 갱신할 때 WebSocket 연결이 종료되는 현상을 개선하려는 제안이다. 작성자는 특정 재현 프로젝트에서 씬 트리 데이터가 72,276바이트가 되자 종료 코드 1009가 발생했다고 보고했다. 28일 버그 라벨과 4.x 마일스톤이 추가됐지만 아직 병합되지 않았다.",
+      "easy_explainer": "노드가 많은 게임에서는 원격 에디터가 현재 씬의 구조를 받아와야 한다. 이 데이터가 통신 라이브러리의 수신 제한을 넘으면 게임이 정상 실행 중이어도 디버거 연결이 끊길 수 있다.",
+      "technical_context": "기존 구현은 연결이 만들어진 뒤 수신 버퍼 크기를 설정했는데, WebSocket 핸드셰이크 시 확정된 65,535바이트 제한에는 영향을 주지 못했다. 제안은 같은 설정을 스트림 수락 이전으로 옮겨 초기 협상에 반영한다. 작성자가 보고한 경계 재현에서는 65,508바이트는 성공했지만 65,580바이트는 실패했다.",
+      "why_it_matters": "숫자상 충분한 버퍼를 설정했다고 해서 그 설정이 실제 통신 계층에 적용됐다고 단정할 수 없다. 단순 버퍼 확대가 아니라 리소스 초기화 순서가 핵심이라는 사례다.",
+      "developer_view": "자체 툴이나 게임 서버에서도 설정값과 실제 적용값을 별도로 기록하고 연결 직전과 직후를 구분하자. 대형 씬에서는 노드 수만 보는 대신 직렬화된 메시지 길이와 오류 코드를 측정한다. 작성자가 Chromium과 Linux 개발 빌드에서 수정 후 테스트했으며 이번 브리핑에서는 직접 실행하지 않았다.",
+      "summary": "Godot PR #126932는 원격 씬 트리를 갱신할 때 WebSocket 연결이 종료되는 현상을 개선하려는 제안이다. 작성자는 특정 재현 프로젝트에서 씬 트리 데이터가 72,276바이트가 되자 종료 코드 1009가 발생했다고 보고했다. 28일 버그 라벨과 4.x 마일스톤이 추가됐지만 아직 병합되지 않았다.",
+      "checked": "2026-12-29",
+      "source": "Godot 공식 PR #126932",
+      "url": "https://github.com/godotengine/godot/pull/126932",
+      "sources": [
+        {
+          "label": "Godot 공식 PR #126932",
+          "url": "https://github.com/godotengine/godot/pull/126932",
+          "accessed": "2026-12-29",
+          "published": "2026-12-27"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "PixPipeline: 노드 기반 픽셀 아트 편집기와 팔레트·UI·타일 재사용",
+      "published": "2026-12-28",
+      "tags": [
+        "2D",
+        "픽셀 아트",
+        "리소스"
+      ],
+      "short_summary": "Studio Yotsuba의 Windows 편집기 PixPipeline이 28일 출시됐다. 한국 Steam API에서 출시 상태와 한국어 지원 표시를 확인했다. 글과 그림을 배치하는 방식뿐 아니라 팔레트, 빛, 그림자 및 반복 사용되는 스프라이트를 연결해 관리하는 점이 눈에 띈다.",
+      "easy_explainer": "낮·밤의 서로 다른 나무 그림을 수작업으로 여러 장 만들면 원본을 고칠 때 복사본 모두 수정해야 한다. 노드에서 원본과 공통 팔레트 변수를 참조하면 형태를 유지하면서 여러 색상이나 조명 결과를 만들 수 있다.",
+      "technical_context": "공식 상점 설명에는 원본 변경의 인스턴스 반영, 공통 변수로 조명 조절, 프레임 단위 애니메이션, 입자 효과, 연결 타일 자동 선택과 UI 배치 시뮬레이션이 포함된다. 스프라이트 시트 또는 GIF로 내보낼 수 있으며 엔진 런타임에서 동일한 노드를 직접 실행한다는 설명은 아니다.",
+      "why_it_matters": "2D 리소스 제작에서 변형본을 원본과 연결하면 의도치 않은 스타일 차이를 줄이고 반복 작업을 덜 수 있다. 상점은 자체 작품의 상업 이용을 허용한다고 설명하며 외부에서 들여온 글꼴·이미지에는 원래 라이선스가 적용된다고 명시한다.",
+      "developer_view": "Godot이나 Unity에 사용할 경우 동일 기준점과 프레임 크기의 시트를 출력하고 알파, 타일 경계, 픽셀 필터 설정을 확인하면 된다. 한국어 상점 API 조회 시 정가 13,500원, 출시 할인가 8,100원이었다. 실제 프로그램 성능, 한글 UI 품질과 엔진 임포트는 테스트하지 않았다.",
+      "summary": "Studio Yotsuba의 Windows 편집기 PixPipeline이 28일 출시됐다. 한국 Steam API에서 출시 상태와 한국어 지원 표시를 확인했다. 글과 그림을 배치하는 방식뿐 아니라 팔레트, 빛, 그림자 및 반복 사용되는 스프라이트를 연결해 관리하는 점이 눈에 띈다.",
+      "checked": "2026-12-29",
+      "source": "PixPipeline 공식 Steam 상점",
+      "url": "https://store.steampowered.com/app/5084690/PixPipeline/",
+      "sources": [
+        {
+          "label": "PixPipeline 공식 Steam 상점",
+          "url": "https://store.steampowered.com/app/5084690/PixPipeline/",
+          "accessed": "2026-12-29",
+          "published": "2026-12-28"
+        },
+        {
+          "label": "한국 Steam 상점 데이터",
+          "url": "https://store.steampowered.com/api/appdetails?appids=5084690&cc=kr&l=koreana",
+          "accessed": "2026-12-29"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "Relic Survivors 개발 사례: 공격력만 올리는 정답 빌드를 시뮬레이션으로 찾다",
+      "published": "2026-12-27",
+      "tags": [
+        "밸런스",
+        "게임 디자인",
+        "시뮬레이션"
+      ],
+      "short_summary": "1인 개발자가 27일 방어 모드에서 공격력에만 투자해도 400웨이브에 도달하는 문제를 공개했다. 공격력의 곱연산 성장과 체력 위주의 적 설계가 다른 성장 선택지를 무의미하게 만들었다는 분석이다.",
+      "easy_explainer": "공격력만 늘리면 모든 고비를 넘을 수 있는 게임에서는 방어, 공격 속도, 지원 능력이 사실상 장식이 된다. 예를 들어 체력 100인 적에게 1000의 피해를 주는 것보다 세 번의 유효 피격을 요구하는 적을 상대할 때는 공격 횟수도 중요해진다.",
+      "technical_context": "개발자는 특정 적의 한 번에 받을 수 있는 피해 제한, 웨이브별 편성 변화, 위험도 선택 및 무료 전환 가능한 업그레이드 분기를 계획했다. 간이 시뮬레이터에서 공격력·속도 집중 빌드는 대략 100웨이브에서 멈추고 여러 성장 항목을 올린 빌드는 200웨이브를 넘었다고 밝혔다.",
+      "why_it_matters": "하나의 성장 축을 억지로 막는 대신 여러 축에 의미가 있는 상황을 만들어야 한다. 피해 상한도 실제 플레이에서 성장의 재미를 훼손할 수 있기 때문에 왜 공격력만으로 통과하지 못하는지 시각적으로 알려줘야 한다.",
+      "developer_view": "게임 규칙과 UI를 분리하면 동일한 웨이브와 예산에서 성장 조합별 생존 시간, 자원 소비, 처치 수를 자동 비교할 수 있다. 공개 수치는 개발자 간이 모델의 결과이며 실제 운영 게임에 적용됐다는 뜻이 아니다. 현재 웹 데모는 이전 규칙을 사용한다는 점도 유의하자.",
+      "summary": "1인 개발자가 27일 방어 모드에서 공격력에만 투자해도 400웨이브에 도달하는 문제를 공개했다. 공격력의 곱연산 성장과 체력 위주의 적 설계가 다른 성장 선택지를 무의미하게 만들었다는 분석이다.",
+      "checked": "2026-12-29",
+      "source": "Relic Survivors 개발자 글",
+      "url": "https://gamedev.net/blogs/entry/2298913-my-incremental-siege-could-be-won-with-a-single-bu/",
+      "sources": [
+        {
+          "label": "Relic Survivors 개발자 글",
+          "url": "https://gamedev.net/blogs/entry/2298913-my-incremental-siege-could-be-won-with-a-single-bu/",
+          "accessed": "2026-12-29",
+          "published": "2026-12-27"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "라그나로크: 뉴 월드, 국내 PC·모바일 CBT 모집 시작",
+      "published": "2026-12-28",
+      "tags": [
+        "국내 게임",
+        "MMORPG",
+        "CBT"
+      ],
+      "short_summary": "그라비티는 28일 국내 비공개 테스트 참가자 모집을 시작했다. 모집은 2027년 1월 12일 오후 6시까지이며 최대 1만 명을 선정할 예정이다. 원작의 주요 도시를 심리스 오픈월드로 구성하고 8개 직업 계열과 등반·수영·비행을 통한 탐험을 제공하며 국내 서비스 목표는 2027년 상반기다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "그라비티는 28일 국내 비공개 테스트 참가자 모집을 시작했다. 모집은 2027년 1월 12일 오후 6시까지이며 최대 1만 명을 선정할 예정이다. 원작의 주요 도시를 심리스 오픈월드로 구성하고 8개 직업 계열과 등반·수영·비행을 통한 탐험을 제공하며 국내 서비스 목표는 2027년 상반기다.",
+      "checked": "2026-12-29",
+      "source": "그라비티 제공 발표문 (게임조선)",
+      "url": "https://www.gamechosun.co.kr/webzine/article/view.php?from=articlelist&no=229702&page=1",
+      "sources": [
+        {
+          "label": "그라비티 제공 발표문 (게임조선)",
+          "url": "https://www.gamechosun.co.kr/webzine/article/view.php?from=articlelist&no=229702&page=1",
+          "accessed": "2026-12-29",
+          "published": "2026-12-28"
+        },
+        {
+          "label": "그라비티 IR 자료",
+          "url": "https://img.gravity.co.kr/GravityUpload/0000/2026/11/13/Gravity%20IR%20Presentation_2026_3Q_EN.pdf",
+          "accessed": "2026-12-29",
+          "published": "2026-11-13"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "Blightstone: 자유 배치와 환경 상호작용을 결합한 Switch 턴제 로그라이크",
+      "published": "2026-12-28",
+      "tags": [
+        "Switch",
+        "전략",
+        "로그라이크"
+      ],
+      "short_summary": "Nintendo 북미 공식 상점에서 Unfinished Pixel의 Blightstone이 28일 출시일로 확인된다. 정해진 격자 이동보다 자유로운 캐릭터 위치와 상호작용 가능한 환경을 활용하는 전술 전투가 특징이다. 캐나다 상점에는 한국어와 Switch 2 호환이 명시되어 있으며 국내 eShop 판매 상태는 별도로 확인하지 않았다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "Nintendo 북미 공식 상점에서 Unfinished Pixel의 Blightstone이 28일 출시일로 확인된다. 정해진 격자 이동보다 자유로운 캐릭터 위치와 상호작용 가능한 환경을 활용하는 전술 전투가 특징이다. 캐나다 상점에는 한국어와 Switch 2 호환이 명시되어 있으며 국내 eShop 판매 상태는 별도로 확인하지 않았다.",
+      "checked": "2026-12-29",
+      "source": "Nintendo 공식 캐나다 상점",
+      "url": "https://www.nintendo.com/en-ca/store/products/blightstone-switch/",
+      "sources": [
+        {
+          "label": "Nintendo 공식 캐나다 상점",
+          "url": "https://www.nintendo.com/en-ca/store/products/blightstone-switch/",
+          "accessed": "2026-12-29",
+          "published": "2026-12-28"
+        },
+        {
+          "label": "Nintendo 공식 독일 상점",
+          "url": "https://www.nintendo.com/de-de/Spiele/Nintendo-Switch-Download-Software/Blightstone-3272687.html",
+          "accessed": "2026-12-29",
+          "published": "2026-12-28"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "Do the Dishes: 10만 개의 식기를 정리하는 협동 작업 시뮬레이션",
+      "published": "2026-12-28",
+      "tags": [
+        "협동",
+        "경영",
+        "시뮬레이션"
+      ],
+      "short_summary": "Mobmonks의 식당 청소 시뮬레이션이 28일 출시된 것을 한국 Steam API에서 확인했다. 최대 4인 온라인 협동으로 식기를 닦고 정해진 위치에 정리하며 수익을 공유해 도구와 자동화 수단을 개선한다. 한국어를 지원하며, 단순 작업이 반복 보상과 자동화로 발전하는 구조를 관찰하기 좋은 사례다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "Mobmonks의 식당 청소 시뮬레이션이 28일 출시된 것을 한국 Steam API에서 확인했다. 최대 4인 온라인 협동으로 식기를 닦고 정해진 위치에 정리하며 수익을 공유해 도구와 자동화 수단을 개선한다. 한국어를 지원하며, 단순 작업이 반복 보상과 자동화로 발전하는 구조를 관찰하기 좋은 사례다.",
+      "checked": "2026-12-29",
+      "source": "공식 Steam 상점",
+      "url": "https://store.steampowered.com/app/5787260/Do_the_Dishes_Tidy_Up_the_Restaurant/",
+      "sources": [
+        {
+          "label": "공식 Steam 상점",
+          "url": "https://store.steampowered.com/app/5787260/Do_the_Dishes_Tidy_Up_the_Restaurant/",
+          "accessed": "2026-12-29",
+          "published": "2026-12-28"
+        },
+        {
+          "label": "한국 Steam 상점 데이터",
+          "url": "https://store.steampowered.com/api/appdetails?appids=5787260&cc=kr&l=koreana",
+          "accessed": "2026-12-29"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "빌린 빛: 손전등으로 과거의 기억을 드러내는 2.5D 미스터리",
+      "published": "2026-12-28",
+      "tags": [
+        "내러티브",
+        "퍼즐",
+        "한국어"
+      ],
+      "short_summary": "28일 출시된 빌린 빛은 철거를 앞둔 오래된 사택을 배경으로, 랜턴으로 비추는 위치에 따라 과거의 흔적을 찾아가는 내러티브 퍼즐 게임이다. 환경의 변화와 사물 조사를 이야기 진행 수단으로 사용한다. 한국 Steam API에서 출시 및 한국어 지원 표시를 확인했다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "28일 출시된 빌린 빛은 철거를 앞둔 오래된 사택을 배경으로, 랜턴으로 비추는 위치에 따라 과거의 흔적을 찾아가는 내러티브 퍼즐 게임이다. 환경의 변화와 사물 조사를 이야기 진행 수단으로 사용한다. 한국 Steam API에서 출시 및 한국어 지원 표시를 확인했다.",
+      "checked": "2026-12-29",
+      "source": "공식 Steam 상점",
+      "url": "https://store.steampowered.com/app/5783710/Borrowed_Glow/",
+      "sources": [
+        {
+          "label": "공식 Steam 상점",
+          "url": "https://store.steampowered.com/app/5783710/Borrowed_Glow/",
+          "accessed": "2026-12-29",
+          "published": "2026-12-28"
+        },
+        {
+          "label": "한국 Steam 상점 데이터",
+          "url": "https://store.steampowered.com/api/appdetails?appids=5783710&cc=kr&l=koreana",
+          "accessed": "2026-12-29"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "Dawn of the Abyss: 심해 탐험 액션과 출시 당일 조작 수정",
+      "published": "2026-12-28",
+      "tags": [
+        "액션 RPG",
+        "탐험",
+        "업데이트"
+      ],
+      "short_summary": "Hornbill Studio의 심해 탐험 액션 어드벤처가 한국시간 28일 정오 출시됐다. 공식 공지와 한국 Steam 상점 API의 구매 가능 상태를 확인했으며 28일 패치에서는 가상 다채널 헤드폰 관련 시작 충돌, 근접 공격 방향, 상호작용 안내가 전투 중에 발생하는 문제를 수정했다. 한국어 지원이 표시되며 실제 플레이에서의 수정 효과는 검증하지 않았다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "Hornbill Studio의 심해 탐험 액션 어드벤처가 한국시간 28일 정오 출시됐다. 공식 공지와 한국 Steam 상점 API의 구매 가능 상태를 확인했으며 28일 패치에서는 가상 다채널 헤드폰 관련 시작 충돌, 근접 공격 방향, 상호작용 안내가 전투 중에 발생하는 문제를 수정했다. 한국어 지원이 표시되며 실제 플레이에서의 수정 효과는 검증하지 않았다.",
+      "checked": "2026-12-29",
+      "source": "공식 출시 공지",
+      "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463770053",
+      "sources": [
+        {
+          "label": "공식 출시 공지",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463770053",
+          "accessed": "2026-12-29",
+          "published": "2026-12-28"
+        },
+        {
+          "label": "공식 패치 공지",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463770986",
+          "accessed": "2026-12-29",
+          "published": "2026-12-28"
+        },
+        {
+          "label": "한국 Steam 상점 데이터",
+          "url": "https://store.steampowered.com/api/appdetails?appids=3222720&cc=kr&l=koreana",
+          "accessed": "2026-12-29"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "후속 확인: 패션몰 스토리와 아스트라 택틱스 PC판 판매 시작",
+      "published": "2026-12-28",
+      "tags": [
+        "출시 확인",
+        "경영",
+        "전술 RPG"
+      ],
+      "short_summary": "28일 아침 브리핑에서 출시 예정 상태로 남아 있었던 두 작품의 실제 판매가 시작됐다. 29일 새로 조회한 한국 Steam API는 패션몰 스토리의 표시 출시일을 27일, 아스트라 택틱스는 28일로 반환했고 두 작품 모두 coming_soon이 false다. 이전 기사에 없던 판매 상태 변경만 후속으로 기록한다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "28일 아침 브리핑에서 출시 예정 상태로 남아 있었던 두 작품의 실제 판매가 시작됐다. 29일 새로 조회한 한국 Steam API는 패션몰 스토리의 표시 출시일을 27일, 아스트라 택틱스는 28일로 반환했고 두 작품 모두 coming_soon이 false다. 이전 기사에 없던 판매 상태 변경만 후속으로 기록한다.",
+      "checked": "2026-12-29",
+      "source": "한국 Steam 패션몰 스토리 검색 결과",
+      "url": "https://store.steampowered.com/search/?term=Fashion+Mall+Story",
+      "sources": [
+        {
+          "label": "한국 Steam 패션몰 스토리 검색 결과",
+          "url": "https://store.steampowered.com/search/?term=Fashion+Mall+Story",
+          "accessed": "2026-12-29"
+        },
+        {
+          "label": "한국 Steam 아스트라 택틱스 검색 결과",
+          "url": "https://store.steampowered.com/search/?term=Astra+Tactics",
+          "accessed": "2026-12-29"
+        },
+        {
+          "label": "한국 Steam 패션몰 스토리 상점 데이터",
+          "url": "https://store.steampowered.com/api/appdetails?appids=5282060&cc=kr&l=koreana",
+          "accessed": "2026-12-29"
+        },
+        {
+          "label": "한국 Steam 아스트라 택틱스 상점 데이터",
+          "url": "https://store.steampowered.com/api/appdetails?appids=5800290&cc=kr&l=koreana",
+          "accessed": "2026-12-29"
+        }
+      ]
+    }
+  ],
+  "original_markdown": "# 2026-12-29 게임·AI 데일리 브리핑\n\n12월 29일 화요일 오전 조사 기준. Godot 물리와 디버거 수정 제안, 픽셀 아트 제작 도구, 성장 밸런스 실험을 살폈다. 국내 CBT와 PC·Switch 신작, 어제 미확인 출시 상태의 후속 확인을 정리했다.\n\n## 1. GodotPhysics3D: 충돌체 형상으로 질량 중심과 관성 텐서를 계산하는 수정 제안\n\n게임 개발 · 2026-12-27 · 심층\n\n### 핵심 요약\n\n27일 GodotPhysics3D의 기존 질량 중심과 관성 근사식을 형상에 기반한 계산으로 교체하는 PR #126928이 공개됐다. 작성자가 제공한 10개 비교 장면은 동일한 물체를 서로 다른 충돌체로 구성했을 때의 동작을 비교한다. 현재 열려 있는 제안이며 Godot 4.8 또는 Jolt에 이미 적용된 수정은 아니다.\n\n### 쉽게 이해하기\n\n질량이 같아도 무게가 회전축에서 멀리 분포할수록 돌리기 어렵다. 같은 한 손으로 밀더라도 긴 막대를 가운데에서 돌리는 것과 끝에서 돌리는 것은 다르다. 충돌체를 구성하는 기하학적 중심과 질량이 어디에 있는지 알아야 회전 반응을 계산할 수 있다.\n\n### 작동 원리와 배경\n\n제안에서는 각 형상의 부피, 무게중심 및 3×3 관성 텐서를 계산하고 합성하는 방식을 손본다. 예를 들어 일정한 밀도를 가진 직육면체가 중심의 X축 주위로 회전할 때 관성은 질량에 Y·Z 방향 길이 제곱의 합을 곱한 뒤 12로 나눈 값이다. 충돌체가 비대칭이거나 로컬 회전이 있으면 축 사이의 관계와 질량 중심 이동도 고려해야 한다.\n\n### 왜 중요한가\n\n같은 상자를 기본 BoxShape3D와 동일 꼭짓점의 볼록 다면체로 만들었는데 회전 반응이 달라지는 상황은 물리 디버깅을 어렵게 한다. 작성자는 새 계산과 Jolt에서 두 입력의 결과가 일치하는 비교 장면을 제시했으나 독립 재현과 병합 여부는 확인되지 않았다.\n\n### 개발자 관점\n\n엔진별 실제 결과를 비교하려면 동일 질량, 초기 자세와 힘을 적용한 두 물체의 중심 및 각속도를 기록해 보는 것이 유용하다. 관성 계산이 개선되더라도 기존 게임에서 물체 반응이 변해 밸런스가 달라질 수 있으므로 기능 브랜치에서 먼저 확인해야 한다.\n\n### 출처\n\n- [Godot 공식 PR #126928](https://github.com/godotengine/godot/pull/126928) (2026-12-27)\n\n## 2. Godot 원격 디버거: 큰 씬 트리에서 연결이 끊기는 원인과 초기화 순서 개선\n\n게임 개발 · 2026-12-27 · 심층\n\n### 핵심 요약\n\nGodot PR #126932는 원격 씬 트리를 갱신할 때 WebSocket 연결이 종료되는 현상을 개선하려는 제안이다. 작성자는 특정 재현 프로젝트에서 씬 트리 데이터가 72,276바이트가 되자 종료 코드 1009가 발생했다고 보고했다. 28일 버그 라벨과 4.x 마일스톤이 추가됐지만 아직 병합되지 않았다.\n\n### 쉽게 이해하기\n\n노드가 많은 게임에서는 원격 에디터가 현재 씬의 구조를 받아와야 한다. 이 데이터가 통신 라이브러리의 수신 제한을 넘으면 게임이 정상 실행 중이어도 디버거 연결이 끊길 수 있다.\n\n### 작동 원리와 배경\n\n기존 구현은 연결이 만들어진 뒤 수신 버퍼 크기를 설정했는데, WebSocket 핸드셰이크 시 확정된 65,535바이트 제한에는 영향을 주지 못했다. 제안은 같은 설정을 스트림 수락 이전으로 옮겨 초기 협상에 반영한다. 작성자가 보고한 경계 재현에서는 65,508바이트는 성공했지만 65,580바이트는 실패했다.\n\n### 왜 중요한가\n\n숫자상 충분한 버퍼를 설정했다고 해서 그 설정이 실제 통신 계층에 적용됐다고 단정할 수 없다. 단순 버퍼 확대가 아니라 리소스 초기화 순서가 핵심이라는 사례다.\n\n### 개발자 관점\n\n자체 툴이나 게임 서버에서도 설정값과 실제 적용값을 별도로 기록하고 연결 직전과 직후를 구분하자. 대형 씬에서는 노드 수만 보는 대신 직렬화된 메시지 길이와 오류 코드를 측정한다. 작성자가 Chromium과 Linux 개발 빌드에서 수정 후 테스트했으며 이번 브리핑에서는 직접 실행하지 않았다.\n\n### 출처\n\n- [Godot 공식 PR #126932](https://github.com/godotengine/godot/pull/126932) (2026-12-27)\n\n## 3. PixPipeline: 노드 기반 픽셀 아트 편집기와 팔레트·UI·타일 재사용\n\n게임 개발 · 2026-12-28 · 심층\n\n### 핵심 요약\n\nStudio Yotsuba의 Windows 편집기 PixPipeline이 28일 출시됐다. 한국 Steam API에서 출시 상태와 한국어 지원 표시를 확인했다. 글과 그림을 배치하는 방식뿐 아니라 팔레트, 빛, 그림자 및 반복 사용되는 스프라이트를 연결해 관리하는 점이 눈에 띈다.\n\n### 쉽게 이해하기\n\n낮·밤의 서로 다른 나무 그림을 수작업으로 여러 장 만들면 원본을 고칠 때 복사본 모두 수정해야 한다. 노드에서 원본과 공통 팔레트 변수를 참조하면 형태를 유지하면서 여러 색상이나 조명 결과를 만들 수 있다.\n\n### 작동 원리와 배경\n\n공식 상점 설명에는 원본 변경의 인스턴스 반영, 공통 변수로 조명 조절, 프레임 단위 애니메이션, 입자 효과, 연결 타일 자동 선택과 UI 배치 시뮬레이션이 포함된다. 스프라이트 시트 또는 GIF로 내보낼 수 있으며 엔진 런타임에서 동일한 노드를 직접 실행한다는 설명은 아니다.\n\n### 왜 중요한가\n\n2D 리소스 제작에서 변형본을 원본과 연결하면 의도치 않은 스타일 차이를 줄이고 반복 작업을 덜 수 있다. 상점은 자체 작품의 상업 이용을 허용한다고 설명하며 외부에서 들여온 글꼴·이미지에는 원래 라이선스가 적용된다고 명시한다.\n\n### 개발자 관점\n\nGodot이나 Unity에 사용할 경우 동일 기준점과 프레임 크기의 시트를 출력하고 알파, 타일 경계, 픽셀 필터 설정을 확인하면 된다. 한국어 상점 API 조회 시 정가 13,500원, 출시 할인가 8,100원이었다. 실제 프로그램 성능, 한글 UI 품질과 엔진 임포트는 테스트하지 않았다.\n\n### 출처\n\n- [PixPipeline 공식 Steam 상점](https://store.steampowered.com/app/5084690/PixPipeline/) (2026-12-28)\n- [한국 Steam 상점 데이터](https://store.steampowered.com/api/appdetails?appids=5084690&cc=kr&l=koreana)\n\n## 4. Relic Survivors 개발 사례: 공격력만 올리는 정답 빌드를 시뮬레이션으로 찾다\n\n게임 개발 · 2026-12-27 · 심층\n\n### 핵심 요약\n\n1인 개발자가 27일 방어 모드에서 공격력에만 투자해도 400웨이브에 도달하는 문제를 공개했다. 공격력의 곱연산 성장과 체력 위주의 적 설계가 다른 성장 선택지를 무의미하게 만들었다는 분석이다.\n\n### 쉽게 이해하기\n\n공격력만 늘리면 모든 고비를 넘을 수 있는 게임에서는 방어, 공격 속도, 지원 능력이 사실상 장식이 된다. 예를 들어 체력 100인 적에게 1000의 피해를 주는 것보다 세 번의 유효 피격을 요구하는 적을 상대할 때는 공격 횟수도 중요해진다.\n\n### 작동 원리와 배경\n\n개발자는 특정 적의 한 번에 받을 수 있는 피해 제한, 웨이브별 편성 변화, 위험도 선택 및 무료 전환 가능한 업그레이드 분기를 계획했다. 간이 시뮬레이터에서 공격력·속도 집중 빌드는 대략 100웨이브에서 멈추고 여러 성장 항목을 올린 빌드는 200웨이브를 넘었다고 밝혔다.\n\n### 왜 중요한가\n\n하나의 성장 축을 억지로 막는 대신 여러 축에 의미가 있는 상황을 만들어야 한다. 피해 상한도 실제 플레이에서 성장의 재미를 훼손할 수 있기 때문에 왜 공격력만으로 통과하지 못하는지 시각적으로 알려줘야 한다.\n\n### 개발자 관점\n\n게임 규칙과 UI를 분리하면 동일한 웨이브와 예산에서 성장 조합별 생존 시간, 자원 소비, 처치 수를 자동 비교할 수 있다. 공개 수치는 개발자 간이 모델의 결과이며 실제 운영 게임에 적용됐다는 뜻이 아니다. 현재 웹 데모는 이전 규칙을 사용한다는 점도 유의하자.\n\n### 출처\n\n- [Relic Survivors 개발자 글](https://gamedev.net/blogs/entry/2298913-my-incremental-siege-could-be-won-with-a-single-bu/) (2026-12-27)\n\n## 5. 라그나로크: 뉴 월드, 국내 PC·모바일 CBT 모집 시작\n\n게임 전반 · 2026-12-28 · 빠른 요약\n\n그라비티는 28일 국내 비공개 테스트 참가자 모집을 시작했다. 모집은 2027년 1월 12일 오후 6시까지이며 최대 1만 명을 선정할 예정이다. 원작의 주요 도시를 심리스 오픈월드로 구성하고 8개 직업 계열과 등반·수영·비행을 통한 탐험을 제공하며 국내 서비스 목표는 2027년 상반기다.\n\n### 출처\n\n- [그라비티 제공 발표문 (게임조선)](https://www.gamechosun.co.kr/webzine/article/view.php?from=articlelist&no=229702&page=1) (2026-12-28)\n- [그라비티 IR 자료](https://img.gravity.co.kr/GravityUpload/0000/2026/11/13/Gravity%20IR%20Presentation_2026_3Q_EN.pdf) (2026-11-13)\n\n## 6. Blightstone: 자유 배치와 환경 상호작용을 결합한 Switch 턴제 로그라이크\n\n게임 전반 · 2026-12-28 · 빠른 요약\n\nNintendo 북미 공식 상점에서 Unfinished Pixel의 Blightstone이 28일 출시일로 확인된다. 정해진 격자 이동보다 자유로운 캐릭터 위치와 상호작용 가능한 환경을 활용하는 전술 전투가 특징이다. 캐나다 상점에는 한국어와 Switch 2 호환이 명시되어 있으며 국내 eShop 판매 상태는 별도로 확인하지 않았다.\n\n### 출처\n\n- [Nintendo 공식 캐나다 상점](https://www.nintendo.com/en-ca/store/products/blightstone-switch/) (2026-12-28)\n- [Nintendo 공식 독일 상점](https://www.nintendo.com/de-de/Spiele/Nintendo-Switch-Download-Software/Blightstone-3272687.html) (2026-12-28)\n\n## 7. Do the Dishes: 10만 개의 식기를 정리하는 협동 작업 시뮬레이션\n\n게임 전반 · 2026-12-28 · 빠른 요약\n\nMobmonks의 식당 청소 시뮬레이션이 28일 출시된 것을 한국 Steam API에서 확인했다. 최대 4인 온라인 협동으로 식기를 닦고 정해진 위치에 정리하며 수익을 공유해 도구와 자동화 수단을 개선한다. 한국어를 지원하며, 단순 작업이 반복 보상과 자동화로 발전하는 구조를 관찰하기 좋은 사례다.\n\n### 출처\n\n- [공식 Steam 상점](https://store.steampowered.com/app/5787260/Do_the_Dishes_Tidy_Up_the_Restaurant/) (2026-12-28)\n- [한국 Steam 상점 데이터](https://store.steampowered.com/api/appdetails?appids=5787260&cc=kr&l=koreana)\n\n## 8. 빌린 빛: 손전등으로 과거의 기억을 드러내는 2.5D 미스터리\n\n게임 전반 · 2026-12-28 · 빠른 요약\n\n28일 출시된 빌린 빛은 철거를 앞둔 오래된 사택을 배경으로, 랜턴으로 비추는 위치에 따라 과거의 흔적을 찾아가는 내러티브 퍼즐 게임이다. 환경의 변화와 사물 조사를 이야기 진행 수단으로 사용한다. 한국 Steam API에서 출시 및 한국어 지원 표시를 확인했다.\n\n### 출처\n\n- [공식 Steam 상점](https://store.steampowered.com/app/5783710/Borrowed_Glow/) (2026-12-28)\n- [한국 Steam 상점 데이터](https://store.steampowered.com/api/appdetails?appids=5783710&cc=kr&l=koreana)\n\n## 9. Dawn of the Abyss: 심해 탐험 액션과 출시 당일 조작 수정\n\n게임 전반 · 2026-12-28 · 빠른 요약\n\nHornbill Studio의 심해 탐험 액션 어드벤처가 한국시간 28일 정오 출시됐다. 공식 공지와 한국 Steam 상점 API의 구매 가능 상태를 확인했으며 28일 패치에서는 가상 다채널 헤드폰 관련 시작 충돌, 근접 공격 방향, 상호작용 안내가 전투 중에 발생하는 문제를 수정했다. 한국어 지원이 표시되며 실제 플레이에서의 수정 효과는 검증하지 않았다.\n\n### 출처\n\n- [공식 출시 공지](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463770053) (2026-12-28)\n- [공식 패치 공지](https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1852363463770986) (2026-12-28)\n- [한국 Steam 상점 데이터](https://store.steampowered.com/api/appdetails?appids=3222720&cc=kr&l=koreana)\n\n## 10. 후속 확인: 패션몰 스토리와 아스트라 택틱스 PC판 판매 시작\n\n게임 전반 · 2026-12-28 · 빠른 요약\n\n28일 아침 브리핑에서 출시 예정 상태로 남아 있었던 두 작품의 실제 판매가 시작됐다. 29일 새로 조회한 한국 Steam API는 패션몰 스토리의 표시 출시일을 27일, 아스트라 택틱스는 28일로 반환했고 두 작품 모두 coming_soon이 false다. 이전 기사에 없던 판매 상태 변경만 후속으로 기록한다.\n\n### 출처\n\n- [한국 Steam 패션몰 스토리 검색 결과](https://store.steampowered.com/search/?term=Fashion+Mall+Story)\n- [한국 Steam 아스트라 택틱스 검색 결과](https://store.steampowered.com/search/?term=Astra+Tactics)\n- [한국 Steam 패션몰 스토리 상점 데이터](https://store.steampowered.com/api/appdetails?appids=5282060&cc=kr&l=koreana)\n- [한국 Steam 아스트라 택틱스 상점 데이터](https://store.steampowered.com/api/appdetails?appids=5800290&cc=kr&l=koreana)\n"
+}
