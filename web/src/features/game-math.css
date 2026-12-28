@@ -85,3 +85,36 @@
   .gm-reading {margin:5px 0 12px}
   .gm-notes pre {font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
 }
+
+.gm-course {margin-bottom:22px;font-size:13px;color:var(--muted)}
+.gm-course progress {display:block;width:100%;height:5px;accent-color:var(--accent);margin:8px 0 12px}
+.gm-course a {color:var(--accent);font-weight:600}
+.gm-course select {display:block;width:100%;text-overflow:ellipsis;font-size:14px}
+.gm-kicker {flex-wrap:wrap}
+.gm-explorer {overflow:auto;scrollbar-width:thin;min-height:170px}
+.gm-explorer summary {padding:10px 5px;color:var(--text);cursor:pointer;font-size:12px}
+.gm-explorer small {float:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.gm-explorer details[open] summary {color:var(--accent)}
+.gm-pager {display:flex;justify-content:space-between;gap:12px;margin:24px 0}
+.gm-pager a {flex:1;min-width:0;padding:14px;background:var(--surface);border-radius:8px}
+.gm-pager a:hover {background:var(--surface-soft)}
+.gm-pager b {display:block;font-size:12px}
+.gm-pager a:last-child:not(:first-child) {text-align:right}
+.gm-chart {width:100%;max-width:470px;margin:0;min-width:0}
+.gm-chart svg {width:100%;height:auto;display:block}
+.gm-chart text {font-size:15px;fill:var(--muted)}
+.gm-chart figcaption {font-size:13px;color:var(--text);text-align:center}
+.gm-bars {display:grid;width:100%;gap:24px;padding:20px 8px;font-size:14px}
+.gm-track {margin-top:8px;height:14px;border-radius:4px;background:var(--surface-soft);overflow:hidden}
+.gm-track div {background:var(--mint);height:100%}
+.gm-bars>div:nth-child(2) .gm-track div {background:var(--coral)}
+.gm-bars>div:nth-child(3) .gm-track div {background:var(--accent)}
+.gm-choices button {white-space:normal;min-height:40px;height:auto;max-width:100%}
+.gm-field,.gm-notes,.gm-lab {min-width:0}
+@container (max-width:480px) {
+  .gm-pager {flex-direction:column}
+  .gm-pager a {font-size:14px}
+  .gm-course select {font-size:16px}
+  .gm-choices button {min-height:44px}
+}
+

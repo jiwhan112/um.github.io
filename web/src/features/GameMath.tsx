@@ -1,7 +1,9 @@
+import { Link, useNavigate } from 'react-router-dom';
+import { InteractiveLesson } from './MathLab';
 import { useState, type PointerEvent } from 'react';
 import { Check, RotateCcw, Crosshair, Clock3 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { gameMath, mathReadingKey, measure } from '@/lib/game-math';
+import { gameMath, course, parts, type Chapter, measure } from '@/lib/game-math';
 import { keys, objectBooleans, useStored } from '@/lib/storage';
 import './game-math.css';
 
@@ -102,12 +104,30 @@ bool CanHit(Vector2 player, Vector2 enemy, float range)
     return distance <= range;       // 경계에 있어도 명중
 }`;
 
-export default function GameMath() {
+export default function GameMath({chapter}:{chapter:Chapter}) {
+  const navigate=useNavigate();
+  const previous=course[chapter.no-2], next=course[chapter.no];
+  const mathReadingKey=chapter.key;
   const [record,save] = useStored<Record<string,boolean>>(keys.reading,{});
-  const done = !!objectBooleans(record)[mathReadingKey];
+  const read=objectBooleans(record);
+  const done=!!read[mathReadingKey];
+  const completed=course.filter(ch=>read[ch.key]).length;
+  const remaining=course.find(ch=>!read[ch.key]);
   const [failed,setFailed] = useState(false);
   return <article className="page gm-lesson">
-    <header>
+    <div className="gm-course">
+      <div className="gm-row">
+        <label htmlFor="gm-skip">전체 강의　{completed} / {course.length} 완료</label>
+        {remaining&&remaining.no!==chapter.no&&<Link to={remaining.to}>이어 공부하기 · {remaining.label}강 →</Link>}
+      </div>
+      <progress value={completed} max={course.length} aria-label="게임 수학 진도"/>
+      <select id="gm-skip" aria-label="강의 바로가기" value={chapter.to} onChange={e=>navigate(e.target.value)}>
+        {parts.map(part=><optgroup key={part} label={part}>
+          {course.filter(ch=>ch.part===part).map(ch=><option key={ch.id} value={ch.to}>{read[ch.key]?'✓ ':''}{ch.label}강 · {ch.title}</option>)}
+        </optgroup>)}
+      </select>
+    </div>
+    {chapter.no===1?<><header>
       <div className="gm-kicker"><span>기초 수학　/　01강</span><Clock3 size={14}/> 약 10분</div>
       <h1>{gameMath.title}</h1>
       <p>사거리가 <b>5 m</b>인 활을 들고 있어요. 오른쪽으로 3 m, 위로 4 m 떨어진 몬스터에게 화살이 닿을까요?</p>
@@ -140,11 +160,18 @@ export default function GameMath() {
           <p>위 실습에서도 판정에는 제곱값을 쓰고, 화면에 보여 줄 때만 거리를 소수 둘째 자리까지 반올림해요.</p>
         </details>
       </section>
+    </div></>:<InteractiveLesson chapter={chapter}/>}
+    <div className="gm-notes">
       <footer>
         <Button variant={done?'secondary':'default'} aria-pressed={done} onClick={()=>{
           setFailed(!save(old=>({...old,[mathReadingKey]:!old?.[mathReadingKey]})));
-        }}><Check/>{done?'학습 완료 취소':'1강 학습 완료'}</Button>
+        }}><Check/>{done?'학습 완료 취소':chapter.no+'강 학습 완료'}</Button>
         {failed&&<p role="alert">기록을 저장하지 못했어요. 브라우저의 저장 설정을 확인해 주세요.</p>}
+        {completed===course.length&&<p role="status">36강을 모두 마쳤어요. 강의 목록에서 다시 실험할 주제를 골라 보세요.</p>}
+        <nav aria-label="강의 이동" className="gm-pager">
+          {previous&&<Link to={previous.to}><b>← 이전 강의 · {previous.label}</b><span>{previous.title}</span></Link>}
+          {next&&<Link to={next.to}><b>다음 강의 · {next.label} →</b><span>{next.title}</span></Link>}
+        </nav>
       </footer>
     </div>
   </article>;

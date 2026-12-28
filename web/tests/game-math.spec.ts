@@ -34,3 +34,36 @@ test('첫 수학 수업의 메뉴와 거리 판정, 연습 문제, 완료 기록
   await page.getByLabel('통합 검색').fill('피타고라스');
   await expect(page.locator('.search-results a[href$="/game-math/"]')).toBeVisible();
 });
+
+test('수학 과정 이동 및 강의별 독립된 기록과 실험', async({page})=>{
+  await page.goto('game-math/02/');
+  const picker=page.getByRole('combobox',{name:'강의 바로가기'});
+  await expect(picker.locator('option')).toHaveCount(36);
+  const lab=page.getByRole('region',{name:'수학 시뮬레이션'});
+  const result=lab.locator('.gm-reading strong');
+  await expect(result).toHaveText('90 피해');
+  await lab.getByRole('slider',{name:'공격력',exact:true}).press('ArrowRight');
+  await expect(result).toHaveText('96 피해');
+  await lab.getByRole('button',{name:'초기화'}).click();
+  await expect(result).toHaveText('90 피해');
+  await page.getByRole('button',{name:'90',exact:true}).click();
+  await expect(page.getByText('맞았어요!',{exact:false})).toBeVisible();
+  await page.getByRole('button',{name:'2강 학습 완료',exact:true}).click();
+  await page.getByRole('navigation',{name:'강의 이동'}).getByText('다음 강의',{exact:false}).click();
+  await expect(result).toHaveText('4초');
+  await expect(page.getByRole('button',{name:'3강 학습 완료',exact:true})).toBeVisible();
+  await expect(page.getByText('맞았어요!',{exact:false})).toHaveCount(0);
+  await picker.selectOption('/game-math/17/');
+  await expect(result).toHaveText('2 m');
+  await lab.getByRole('button',{name:'과정 재생'}).click();
+  await expect(result).not.toHaveText('2 m');
+  await picker.selectOption('/game-math/36/');
+  await expect(result).toHaveText('1.5 σ');
+  await expect(page.getByRole('navigation',{name:'강의 이동'}).getByText('다음 강의',{exact:false})).toHaveCount(0);
+  await picker.selectOption('/game-math/02/');
+  await expect(page.getByRole('button',{name:'학습 완료 취소'})).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('button',{name:'학습 완료 취소'})).toBeVisible();
+  await expect(page.getByRole('progressbar',{name:'게임 수학 진도'})).toHaveAttribute('value','1');
+});
+

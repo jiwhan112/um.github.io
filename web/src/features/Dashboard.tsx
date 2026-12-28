@@ -1,4 +1,4 @@
-import { mathReadingKey } from '@/lib/game-math';
+import { course } from '@/lib/game-math';
 import { Link } from 'react-router-dom';
 import { Newspaper, BookOpen, Braces, LibraryBig, FlaskConical, ArrowUpRight, ArrowRight, CheckCircle2, Gamepad2, Archive } from 'lucide-react';
 import { PageHeader, Panel } from '@/components/Common';
@@ -16,7 +16,7 @@ const quick=[
 export default function Dashboard(){
  const {catalog,articles}=useData(),[rv]=useStored<unknown>(keys.reading,{}),[bv]=useStored<unknown>(keys.briefing,{});const read=objectBooleans(rv),news=briefingState(bv);
  const thinking=catalog.documents.filter(d=>d.kind==='thinking').sort((a,b)=>b.date.localeCompare(a.date))[0],latest=articles[0],today=articles.filter(a=>a.date===catalog.dates[0]);
- const readingKeys=[...catalog.documents.map(d=>d.route.slice(1)),mathReadingKey];
+ const readingKeys=[...catalog.documents.map(d=>d.route.slice(1)),...course.map(ch=>ch.key)];
  const total=readingKeys.length,complete=readingKeys.filter(key=>read[key]).length,readCount=news.read.filter(id=>articles.some(a=>a.id===id)).length;
  const newsLink=(a:typeof latest)=>'/daily-briefing/?date='+a.date+'&article='+encodeURIComponent(a.id);
  const categories:Record<string,string>={'game-dev':'게임 개발','game-industry':'게임 소식',ai:'AI',opensource:'오픈소스'};
