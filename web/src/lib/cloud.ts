@@ -1,5 +1,6 @@
 /** Optional owner-only cloud mirror. Local storage remains the offline source until a successful sync. */
 import { siteSupabase, parseCloudConfig, type CloudConfig } from '../config/supabase';
+import { mathKeys, markReviewChanges, reviewPlan } from './math-sync';
 const settingsKey = 'atlas-cloud-settings-v1';
 const sessionKey = 'atlas-cloud-session-v1';
 const pendingKey = 'atlas-cloud-pending-v1';
@@ -13,7 +14,7 @@ let running:Promise<void>|null = null;
 let retry = false;
 let started = false;
 let lastSynced = '';
-const supported = new Set(['jiwhan-briefing-v1','atlas-reading-v1','atlas-language-sections-v1','atlas-review-v1','atlas-game-design-bookmarks-v1']);
+const supported = new Set([mathKeys.engine,mathKeys.review,'jiwhan-briefing-v1','atlas-reading-v1','atlas-language-sections-v1','atlas-review-v1','atlas-game-design-bookmarks-v1']);
 export function canSyncKey(key:string):boolean {
  return supported.has(key)||/^thinking-ctci-[a-z0-9.-]+-draft$/.test(key)||/^atlas-code-[a-z0-9-]+$/.test(key);
 }
@@ -52,10 +53,41 @@ async function currentToken(c:Config){
 }
 function pending(){return load<Record<string,number>>(pendingKey,{});}
 function writePending(value:Record<string,number>){save(pendingKey,value);}
-export function localChanged(key:string){
+export function localChanged(key:string,previous:string|null=null){
  if(!canSyncKey(key))return;
- writePending({...pending(),[key]:Date.now()});
+ const queue=pending();
+ if(key===mathKeys.review)markReviewChanges(previous,localStorage.getItem(key),queue);
+ else queue[key]=Date.now();
+ writePending(queue);
  if(session())void syncCloud().catch(()=>{});
+}
+function receive(key:string,value:string){
+ const old=localStorage.getItem(key);
+ if(old===value)return;
+ if(old!==null){
+  const previous=load<Record<string,string>>('atlas-cloud-conflicts-v1',{});
+  save('atlas-cloud-conflicts-v1',{...previous,[key]:old});
+ }
+ localStorage.setItem(key,value);
+ window.dispatchEvent(new Event(storageEvent));
+}
+async function upload(c:Config,token:string,rows:Row[]){
+ const payload=rows.map(row=>({user_id:1,...row}));
+ const write=await fetch(c.url+'/rest/v1/atlas_state?on_conflict=user_id,storage_key',{
+  method:'POST',headers:{...headers(c,token),'Prefer':'resolution=merge-duplicates,return=minimal'},
+  body:JSON.stringify(payload.length===1?payload[0]:payload)});
+ if(!write.ok)throw Error('클라우드 저장 실패 ('+write.status+'). 계정 권한과 RLS 정책을 확인해 주세요.');
+}
+async function syncReview(c:Config,token:string,records:Row[]){
+ const key=mathKeys.review, raw=localStorage.getItem(key), queue=pending();
+ const {merged,writes,done,hasRemote}=reviewPlan(raw,records,queue);
+ if(hasRemote)receive(key,merged);
+ if(writes.length)await upload(c,token,writes);
+ if(!done.length)return;
+ // 요청 도중 사용자가 새로 바꾼 답은 다음 동기화에 남겨 둔다.
+ const now=pending();
+ for(const field of done)if(now[field]===queue[field])delete now[field];
+ writePending(now);
 }
 export function signInCloud(){
  const c=cloudSettings();if(!validConfig(c))throw Error('사이트 연결 설정을 확인해 주세요.');
@@ -83,6 +115,9 @@ export function startCloud(){
  else void syncCloud().catch(()=>{});
  window.addEventListener('online',()=>{if(session())void syncCloud().catch(()=>{});});
  window.addEventListener('focus',()=>{if(session())void syncCloud().catch(()=>{});});
+ document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'&&session()&&!running)void syncCloud().catch(()=>{});
+ });
 }
 export async function syncCloud():Promise<void>{
  if(running){retry=true;return running;}
@@ -98,26 +133,25 @@ export async function syncCloud():Promise<void>{
   const response=await fetch(c.url+'/rest/v1/atlas_state?select=storage_key,value&user_id=eq.1',{headers:headers(c,token),cache:'no-store'});
   if(!response.ok)throw Error('클라우드 읽기 실패 ('+response.status+'). 사용자 1번의 권한과 테이블 구성을 확인해 주세요.');
   const records=await response.json() as Row[];
-  const remote=new Map(records.filter(r=>canSyncKey(r.storage_key)&&typeof r.value==='string').map(r=>[r.storage_key,r.value]));
+  const mirror=(key:string)=>key!==mathKeys.review&&canSyncKey(key);
+  const remote=new Map(records.filter(r=>mirror(r.storage_key)&&typeof r.value==='string').map(r=>[r.storage_key,r.value]));
   const changed=pending();
   for(const [key,value] of remote){
    if(changed[key])continue;
-   if(localStorage.getItem(key)!==value){const old=localStorage.getItem(key);if(old!==null){const previous=load<Record<string,string>>('atlas-cloud-conflicts-v1',{});save('atlas-cloud-conflicts-v1',{...previous,[key]:old});}localStorage.setItem(key,value);window.dispatchEvent(new Event(storageEvent));}
+   receive(key,value);
   }
-  const localKeys=Object.keys(localStorage).filter(canSyncKey);
+  const localKeys=Object.keys(localStorage).filter(mirror);
   for(const key of localKeys){
    if(!remote.has(key)||changed[key]){
     const value=localStorage.getItem(key);if(value===null)continue;
     const updated=changed[key];
-    const write=await fetch(c.url+'/rest/v1/atlas_state?on_conflict=user_id,storage_key',{
-     method:'POST',headers:{...headers(c,token),'Prefer':'resolution=merge-duplicates,return=minimal'},
-     body:JSON.stringify({user_id:1,storage_key:key,value})});
-    if(!write.ok)throw Error('클라우드 저장 실패 ('+write.status+'). 계정 권한과 RLS 정책을 확인해 주세요.');
+    await upload(c,token,[{storage_key:key,value}]);
     if(localStorage.getItem(key)===value){
      const now=pending();if(now[key]===updated){delete now[key];writePending(now);}
     }
    }
   }
+  await syncReview(c,token,records);
   lastSynced=new Intl.DateTimeFormat('ko-KR',{hour:'2-digit',minute:'2-digit'}).format(new Date());
   announce('동기화됨');
  })().catch((error:unknown)=>{announce('동기화 실패');throw error;}).finally(()=>{running=null;if(retry){retry=false;void syncCloud().catch(()=>{});}});

@@ -22,9 +22,9 @@ async function openDialog(page:Page){
  await page.getByRole('button',{name:'기록 동기화',exact:true}).click();
  return page.getByRole('dialog');
 }
-async function mockServer(page:Page,options:{owner?:boolean;url?:string;remote?:Record<string,string>}={}){
+async function mockServer(page:Page,options:{owner?:boolean;url?:string;remote?:Record<string,string>;shared?:Map<string,string>;failWrites?:boolean}={}){
  const base=options.url||siteSupabase.url;
- const remote=new Map(Object.entries(options.remote||{}));
+ const remote=options.shared??new Map(Object.entries(options.remote||{}));
  const calls:{path:string;method:string;headers:Record<string,string>}[]=[];
  const cors={'access-control-allow-origin':'*','access-control-allow-headers':'authorization,apikey,content-type,prefer','access-control-allow-methods':'GET,POST,OPTIONS'};
  await page.route(base+'/**',async route=>{
@@ -36,7 +36,16 @@ async function mockServer(page:Page,options:{owner?:boolean;url?:string;remote?:
   if(url.pathname==='/auth/v1/logout')return reply({});
   if(url.pathname==='/rest/v1/atlas_profile')return reply(options.owner===false?[]:[{user_id:1}]);
   if(url.pathname==='/rest/v1/atlas_state'){
-   if(method==='POST'){const body=request.postDataJSON() as {storage_key:string;value:string;user_id:number};expect(body.user_id).toBe(1);remote.set(body.storage_key,body.value);return route.fulfill({status:204,headers:cors});}
+   if(method==='POST'){
+    if(options.failWrites)return reply({error:'temporarily unavailable'},503);
+    const payload=request.postDataJSON();
+    for(const body of Array.isArray(payload)?payload:[payload]){
+     expect(body.user_id).toBe(1);
+     expect(typeof body.value).toBe('string');
+     remote.set(body.storage_key,body.value);
+    }
+    return route.fulfill({status:204,headers:cors});
+   }
    return reply([...remote].map(([storage_key,value])=>({storage_key,value})));
   }
   return reply({error:'Unexpected mock endpoint'},400);
@@ -142,4 +151,72 @@ test('corrupt settings fall back safely; privileged API keys are not accepted as
  await expect(dialog).toContainText('서버가 기본 설정되어 있습니다');
  await expect(dialog.locator('input')).toHaveCount(0);
  expect(await page.evaluate(()=>localStorage.getItem('unrelated-value'))).toBe('still here');
+});
+
+const mathReview='atlas-math-review-v1', mathEngine='atlas-math-engine-v1';
+const mockLogin=()=>JSON.stringify({access_token:oldToken,refresh_token:'mock-refresh',expires_at:Date.now()+3600000});
+
+test('게임 수학은 두 기기에서 예전 복습 답안을 합치고 엔진 선택, 오답 초기화와 새 답을 주고받는다',async({page,browser,isMobile})=>{
+ const server=await mockServer(page);
+ await seed(page,{[sessionKey]:mockLogin(),[mathEngine]:'"godot"',
+  [mathReview]:JSON.stringify({'game-math-49':1,'part-6':0})});
+ await page.goto('game-math/51/');
+ await expect.poll(()=>server.remote.get(mathReview+':part-6')).toBe('0');
+ expect(server.remote.get(mathReview+':game-math-49')).toBe('1');
+ expect(server.remote.get(mathEngine)).toBe('"godot"');
+ const other=await browser.newContext({serviceWorkers:'block',viewport:isMobile?{width:1440,height:1000}:{width:390,height:844}});
+ try{
+  const second=await other.newPage();
+  await mockServer(second,{shared:server.remote});
+  await seed(second,{[sessionKey]:mockLogin(),[mathEngine]:'"unity"',
+   [mathReview]:JSON.stringify({'game-math-51':0,'part-6':2})});
+  await second.goto(page.url());
+  await expect(second.getByRole('button',{name:'Godot 4 GDScript'})).toHaveAttribute('aria-pressed','true');
+  await expect.poll(()=>server.remote.get(mathReview+':game-math-51')).toBe('0');
+  await second.getByRole('button',{name:'파트 복습'}).click();
+  const review=second.locator('.gm-tool');
+  await expect(review.getByRole('button',{name:'49강 ✓'})).toBeVisible();
+  await review.getByRole('button',{name:'오답 다시 풀기 (1)'}).click();
+  await expect.poll(()=>server.remote.get(mathReview+':part-6')).toBe('null');
+  await second.getByRole('button',{name:'Unity C#'}).click();
+  await expect.poll(()=>server.remote.get(mathEngine)).toBe('"unity"');
+  await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+  await expect(page.getByRole('button',{name:'Unity C#'})).toHaveAttribute('aria-pressed','true');
+  await page.getByRole('button',{name:'파트 복습'}).click();
+  const first=page.locator('.gm-tool');
+  await expect(first.getByRole('button',{name:'51강 ✓'})).toBeVisible();
+  await first.getByRole('button',{name:'종합 문제',exact:true}).click();
+  await expect(first.getByRole('status')).toBeEmpty();
+  await first.getByRole('button',{name:'상대 이동 구간의 충돌 검사'}).click();
+  await expect.poll(()=>server.remote.get(mathReview+':part-6')).toBe('2');
+  await second.evaluate(()=>window.dispatchEvent(new Event('online')));
+  await expect(review.getByRole('status')).toContainText('정답이에요');
+  await review.getByRole('button',{name:'이 파트 다시 풀기'}).click();
+  await expect.poll(()=>server.remote.get(mathReview+':game-math-49')).toBe('null');
+  await page.reload();
+  await expect.poll(()=>page.evaluate(key=>localStorage.getItem(key),mathReview)).toBe('{}');
+  expect(server.remote.get(mathReview+':part-6')).toBe('null');
+  expect(server.remote.has(mathReview)).toBe(false);
+ }finally{await other.close();}
+});
+
+test('게임 수학 전송 실패 후 다른 기기의 답을 유지하며 재연결하고 미전송 값만 올린다',async({page})=>{
+ const options={failWrites:true};
+ const {remote}=await mockServer(page,options);
+ await seed(page,{[sessionKey]:mockLogin()});
+ await page.goto('game-math/51/');
+ await page.getByRole('button',{name:'파트 복습'}).click();
+ await page.locator('.gm-tool').getByRole('button',{name:'−3 m/s',exact:true}).click();
+ await page.getByRole('button',{name:'Godot 4 GDScript'}).click();
+ const dialog=await openDialog(page);
+ await expect(dialog.locator('.sync-status')).toContainText('동기화 실패');
+ expect(remote.size).toBe(0);
+ remote.set(mathReview+':game-math-51','0');
+ options.failWrites=false;
+ await page.evaluate(()=>window.dispatchEvent(new Event('online')));
+ await expect(dialog.locator('.sync-status')).toContainText('동기화됨');
+ expect(remote.get(mathEngine)).toBe('"godot"');
+ expect(remote.get(mathReview+':game-math-49')).toBe('1');
+ expect(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!),mathReview)).toEqual({'game-math-49':1,'game-math-51':0});
+ expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('atlas-cloud-pending-v1')!))).toEqual({});
 });

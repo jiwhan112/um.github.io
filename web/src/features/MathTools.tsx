@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { BookOpen, Check, Search, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { mathKeys } from '@/lib/math-sync';
 import { useStored } from '@/lib/storage';
 import { course, type Chapter } from '@/lib/game-math';
 import { godot } from './math-godot';
@@ -17,7 +18,7 @@ const references:Record<number,[string,string]>={
   95:['개선형 노이즈 구현 · Ken Perlin','https://cs.nyu.edu/~perlin/noise/']
 };
 export function EngineCode({chapter,unity}:{chapter:Chapter;unity:string}){
-  const [pref,setPref]=useStored<string>('atlas-math-engine-v1','unity');
+  const [pref,setPref]=useStored<string>(mathKeys.engine,'unity');
   const isGodot=pref==='godot',ref=references[chapter.no];
   return <>
     <div className="gm-actions" role="group" aria-label="코드 엔진 선택">
@@ -25,6 +26,7 @@ export function EngineCode({chapter,unity}:{chapter:Chapter;unity:string}){
         <Button key={name} size="sm" variant={i===Number(isGodot)?'secondary':'outline'}
           aria-pressed={i===Number(isGodot)} onClick={()=>setPref(i?'godot':'unity')}>{name}</Button>)}
     </div>
+    <small className="muted">같은 계정으로 로그인하면 다른 기기에서도 선택한 엔진으로 열려요.</small>
     <p className="muted">{isGodot?'Godot 4 · 아래 함수는 수학 좌표를 써요. 화면에서 위가 양수인 그림을 2D 캔버스로 옮길 때는 y축 방향을 확인해요.':'Unity C# · UnityEngine을 사용하는 스크립트에서 계산 부분을 살펴보세요.'}</p>
     <pre aria-label="엔진 예제"><code>{isGodot?godot[chapter.no]:unity}</code></pre>
     {ref&&<p><a className="text-link" href={ref[1]} target="_blank" rel="noreferrer">{ref[0]} ↗</a></p>}
@@ -61,7 +63,7 @@ function Review({chapter,workshop}:{chapter:Chapter;workshop:Workshop}){
     id:ch.id, name:ch.no+'강', quiz:ch.no===1?first:lessons[ch.no].quiz, links:[ch.no]
   }));
   all.push({id:'part-'+chapter.index,name:'종합 문제',quiz:workshop.quiz,links:workshop.refs});
-  const [answers,save]=useStored<Record<string,number>>('atlas-math-review-v1',{});
+  const [answers,save]=useStored<Record<string,number>>(mathKeys.review,{});
   const [retry,setRetry]=useState<string[]|null>(null);
   const [cursor,setCursor]=useState(0);
   const active=retry?all.filter(r=>retry.includes(r.id)):all;
@@ -90,7 +92,7 @@ function Review({chapter,workshop}:{chapter:Chapter;workshop:Workshop}){
     <div className="gm-choices">{options.map((o,i)=><Button key={i} variant={selected===i?'secondary':'outline'} aria-pressed={selected===i} onClick={()=>save(old=>({...old,[item.id]:i}))}>{o}</Button>)}</div>
     <div role="status">{selected!==undefined&&<><b>{selected===right?'정답이에요. ':'정답은 '+options[right]+'예요. '}</b>{why}<Links ids={item.links}/></>}</div>
     <div className="gm-row">
-      <small>복습 답안은 이 브라우저에 저장돼요.</small>
+      <small>복습 답안은 기기에 저장되고, 로그인하면 계정과 동기화돼요.</small>
       {cursor<active.length-1?<Button size="sm" onClick={()=>setCursor(cursor+1)}>다음 문제 →</Button>:retry&&<Button size="sm" onClick={()=>{setRetry(null);setCursor(0);}}>전체 문제</Button>}
     </div>
   </>;

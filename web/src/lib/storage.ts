@@ -9,7 +9,7 @@ export function useStored<T>(key:string,fallback:T,raw=false){
  const snapshot=useCallback(()=>read(key),[key]);
  const serialized=useSyncExternalStore(subscribe,snapshot,()=>null);
  const value=useMemo(()=>raw?(serialized??fallback) as T:parseStored(serialized,fallback),[serialized,fallback,raw]);
- const set=useCallback((next:T|((old:T)=>T))=>{try{const old=raw?(read(key)??fallback) as T:parseStored(read(key),fallback);const v=typeof next==='function'?(next as (old:T)=>T)(old):next;localStorage.setItem(key,raw?String(v):JSON.stringify(v));localChanged(key);window.dispatchEvent(new Event(eventName));return true;}catch{return false;}},[key,raw,fallback]);
+ const set=useCallback((next:T|((old:T)=>T))=>{try{const previous=read(key);const old=raw?(previous??fallback) as T:parseStored(previous,fallback);const v=typeof next==='function'?(next as (old:T)=>T)(old):next;localStorage.setItem(key,raw?String(v):JSON.stringify(v));localChanged(key,previous);window.dispatchEvent(new Event(eventName));return true;}catch{return false;}},[key,raw,fallback]);
  return [value,set] as const;
 }
 export function objectBooleans(value:unknown):Record<string,boolean>{return value!==null&&typeof value==='object'&&!Array.isArray(value)?Object.fromEntries(Object.entries(value).filter(([,v])=>typeof v==='boolean')):{};}
