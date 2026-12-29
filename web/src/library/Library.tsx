@@ -122,13 +122,13 @@ export function Library({children,tabs:tabStrip,menu,sync}:{children:ReactNode;t
  const l=Math.min(lw,Math.round(width*.25)),maxMid=Math.min(440,width-(showNav?l:0)-(narrow?445:515)),m=Math.min(mw,maxMid,narrow?Math.round(width*.34):mw)
  const change:Change=(data,replace=false)=>{
   const next={...s,...data}
-  const to=libraryURL(reading&&e&&'sort' in data?e.id:'/',next)
-  if(to!==query)railPosition.current=0
+  const to=libraryURL(reading&&e&&Object.keys(data).length===1&&'sort' in data?e.id:'/',next)
+  if(libraryURL('/',next)!==query)railPosition.current=0
   navigate(to,{replace})
  }
  const go=()=>navigate(query)
  function remember(){
-  if(positions.size>60)positions.delete(positions.keys().next().value!)
+  if(positions.size>=60&&!positions.has(query))positions.delete(positions.keys().next().value!)
   positions.set(query,{top:gallery.current?.scrollTop||0,page,slide})
  }
  function open(x:Entry){
@@ -167,7 +167,7 @@ export function Library({children,tabs:tabStrip,menu,sync}:{children:ReactNode;t
   }
   last.current=''
  },[reading,e?.id,query])
- useLayoutEffect(()=>{if(!reading&&gallery.current)gallery.current.scrollTop=positions.get(query)?.top||0},[query,page,reading])
+ useLayoutEffect(()=>{if(!reading&&gallery.current)gallery.current.scrollTop=positions.get(query)?.top||0},[query,page,reading,foundation.data])
  const props={s,change},actions={open,stars,save}
  const filtered=!!(s.star||s.cat||s.kind||s.tag||s.q.trim())
  const reset=()=>change({...clear,sort:''})
@@ -196,7 +196,7 @@ export function Library({children,tabs:tabStrip,menu,sync}:{children:ReactNode;t
     <div className="line heading"><h1>{s.star?'북마크':filtered?'검색 결과':'라이브러리'} <small aria-live="polite">{rows.length}</small></h1><Sort {...props}/></div>
     <Chips {...props}/>
     {rows.length?<><div className={'cards'+(s.q?' atlas-results':'')+(s.view?' rows':'')}>{cards.slice(0,page*24).map(x=><Card key={x.id} e={x} done={done(x)} s={s} {...actions}/>)}</div>
-     {cards.length>page*24&&<button className="more" onClick={()=>setPage(page+1)}>더 보기　{page*24} / {cards.length}<Icon name="down"/></button>}</>:
+     {cards.length>page*24&&<button className="more" onClick={()=>{remember();setPage(page+1)}}>더 보기　{page*24} / {cards.length}<Icon name="down"/></button>}</>:
     <div className="empty" role="status"><Icon name="search" size={30}/><h2>{s.star&&!stars.size?'아직 북마크가 없어요':'일치하는 자료가 없어요'}</h2><p>다른 키워드나 필터를 사용해 보세요.</p><button onClick={reset}>전체 자료 보기</button></div>}
     </div>
    </div>}

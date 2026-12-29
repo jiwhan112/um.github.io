@@ -92,3 +92,19 @@ and article list/reader navigation remain, with a horizontal document tab strip.
 Existing dark theme, URLs, content catalogs, IDs, cloud settings, and storage keys
 remain unchanged. Explicit article selection (including dashboard/search/archive links)
 marks it read; direct URL preview and reload do not.
+
+## Integrated library
+
+The root route opens the live library. The workspace menu and pinned tabs still open
+the dedicated study tools. The original dashboard is available at
+`/?workspace=studio`. The original dashboard screenshot fixture targets this
+route, while atlas-library.spec.ts exercises the new home, real readers and layout.
+Opening a library result keeps its original path and adds `library=1` and
+`lib-*` search parameters. A bare lesson URL still opens its full study workspace.
+
+The library reads the compiled catalog, articles, Japanese foundation index and
+the same 108 course descriptors as the study pages. No preview entries are loaded.
+The tab model lives above both layouts. Closing tabs never clears study storage.
+Article IDs and game-design bookmark routes continue to use the original records.
+Other bookmarked routes use `atlas-library-bookmarks-v1` through the existing
+local-first account mirror. Filter/scroll state is separate from learning data.

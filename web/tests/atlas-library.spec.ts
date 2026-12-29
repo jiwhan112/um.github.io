@@ -75,3 +75,18 @@ test('library switches to two columns and a mobile reader without overflow',asyn
   expect(await page.locator('.body').evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBeTruthy();
  }
 });
+test('library restores the expanded results and scroll position after reading',async({page})=>{
+ await page.goto('?lib-cat='+encodeURIComponent('게임 수학·물리학'));
+ await page.getByRole('button',{name:/더 보기/}).click();
+ await expect(page.locator('.cards .card')).toHaveCount(48);
+ const link=page.locator('.card a').nth(28);
+ await link.scrollIntoViewIfNeeded();
+ const top=await page.locator('.gallery').evaluate(el=>el.scrollTop);
+ expect(top).toBeGreaterThan(100);
+ await link.click();
+ await expect(page.locator('.gm-lesson h1')).toBeVisible();
+ await page.goBack();
+ await expect(page.locator('.cards .card')).toHaveCount(48);
+ await expect.poll(()=>page.locator('.gallery').evaluate(el=>el.scrollTop)).toBeCloseTo(top,0);
+ await expect(link).toBeInViewport();
+});

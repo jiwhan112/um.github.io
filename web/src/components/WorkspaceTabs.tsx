@@ -33,6 +33,7 @@ export function useWorkspaceTabs(){
     const math=course.find(ch=>ch.to===path);
     const fixedTitle=math?'수학 '+math.label+' · '+math.title:path==='/language-study/foundation/'?'일본어 기초':path.startsWith('/language-study/foundation/')?'일본어 기초 '+path.split('/')[3]:path==='/language-study/notebooks/'?'단어 노트':undefined;
     const fixed=pinned.find(t=>t.id===path);
+    if(fixed&&path==='/'&&new URLSearchParams(location.hash.slice(1)).has('access_token'))return fixed;
     return {...(fixed||{id:path,title:lessonTitle||fixedTitle||sections[section]||'문서',kind:lessonTitle||fixedTitle?'book':'file'}),href:location.pathname+location.search+location.hash};
   },[location.pathname,location.search,location.hash,catalog,articles]);
   useEffect(()=>{
