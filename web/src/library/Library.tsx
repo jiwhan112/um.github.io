@@ -41,7 +41,7 @@ function Filters({s,change,counts}:Common&{counts:number[]}){
 const clear={q:'',kind:'',cat:'',tag:'',star:''}
 function Chips({s,change}:Common){
  const fields=(Object.keys(clear) as (keyof typeof clear)[]).filter(k=>s[k])
- return fields.length?<div className="chips">{fields.map(k=><button key={k} onClick={()=>change({[k]:''})}>{k==='star'?'북마크':s[k]}<Icon name="x" size={14}/></button>)}<button onClick={()=>change(clear)}>초기화</button></div>:null
+ return fields.length?<div className="chips">{fields.map(k=><button key={k} onClick={()=>change({[k]:''})}>{k==='star'?'북마크':k==='q'?'검색 “'+s[k]+'”':s[k]}<Icon name="x" size={14}/></button>)}<button onClick={()=>change(clear)}>초기화</button></div>:null
 }
 function Sort({s,change}:Common){
  return <label className="sort"><select aria-label="정렬" value={s.sort} onChange={e=>change({sort:e.target.value})}><option value="">최신순</option><option value="old">오래된순</option><option value="title">제목순</option></select><Icon name="down" size={15}/></label>
@@ -121,11 +121,16 @@ export function Library({children,tabs:tabStrip,menu,sync}:{children:ReactNode;t
  const showNav=!narrow&&(!hideNav||!reading),showList=!cell&&!hideList&&reading
  const l=Math.min(lw,Math.round(width*.25)),maxMid=Math.min(440,width-(showNav?l:0)-(narrow?445:515)),m=Math.min(mw,maxMid,narrow?Math.round(width*.34):mw)
  const change:Change=(data,replace=false)=>{
-  const next={...s,...data}
+  // BrowserRouter writes the URL before React commits the next render. Preserve rapid, consecutive changes.
+  const next={...filtersFrom(window.location.search),...data}
   const to=libraryURL(reading&&e&&Object.keys(data).length===1&&'sort' in data?e.id:'/',next)
   if(libraryURL('/',next)!==query)railPosition.current=0
   navigate(to,{replace})
  }
+ // Avoid overwriting Korean IME composition with a pending router render.
+ useLayoutEffect(()=>{
+  if(search.current&&loc.search===window.location.search&&search.current.value!==s.q)search.current.value=s.q
+ },[loc.search,s.q])
  const go=()=>navigate(query)
  function remember(){
   if(positions.size>=60&&!positions.has(query))positions.delete(positions.keys().next().value!)
@@ -176,7 +181,7 @@ export function Library({children,tabs:tabStrip,menu,sync}:{children:ReactNode;t
  return <div className="app-shell atlas-root" data-framework="react" data-theme="dark"><a className="skip-link" href="#main-content">본문으로 바로가기</a><div className={'atlas-ui'+(reading?' reading':'')}>
   <header className="atlas-header">
    <div className="atlas-brand"><button className="menu-toggle" aria-label="사이트 메뉴 열기" onClick={menu}><Menu size={19}/></button><button aria-label="ATLAS NOTE 홈" onClick={()=>change(defaults)}><svg width="30" height="29" viewBox="0 0 32 30" aria-hidden="true" fill="currentColor"><path d="M0 26 13 3h7L7 26zm11 0 11-19 4 7-7 12zm12 0 5-9 4 9z"/></svg>ATLAS NOTE</button></div>
-   <label className="search"><Icon name="search" size={20}/><input ref={search} type="search" aria-label="통합 검색" placeholder="제목, 주제, 태그 검색" value={s.q} onChange={ev=>change({q:ev.target.value},!!s.q&&!reading)}/><kbd>Ctrl K</kbd></label>
+   <label className="search"><Icon name="search" size={20}/><input ref={search} type="search" aria-label="통합 검색" placeholder="제목, 주제, 태그 검색" defaultValue={s.q} onChange={ev=>change({q:ev.target.value},!!filtersFrom(window.location.search).q&&!reading)}/><kbd>Ctrl K</kbd></label>
    <div className="tools">
     <button onClick={sync} aria-label="기록 동기화" title="기록 동기화"><Cloud size={19}/><span>기록 동기화</span></button>
     {narrow&&<Button title="필터 열기" icon="filter" click={()=>dialog.current?.showModal()}><span>필터</span></Button>}
