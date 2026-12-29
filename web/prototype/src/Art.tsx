@@ -36,7 +36,7 @@ export function Art({art,wide=false}:{art:number;wide?:boolean}){
    if(!w||!h)return
    const d=Math.min(2,Math.max(1.5,devicePixelRatio))
    el.width=w*d;el.height=h*d
-   const c=ctx,scale=Math.min(w/500,h/235)
+   const c=ctx,scale=Math.min(w/500,h/235)*(art===1?.85:1)
    c.setTransform(d*scale,0,0,d*scale,d*w/2,d*h/2)
    const line=(pts:P[],stroke=ink,width=1,fill='')=>{
     c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y))
@@ -64,7 +64,7 @@ export function Art({art,wide=false}:{art:number;wide?:boolean}){
      for(let x=-400;x<=400;x+=10)line([terrain(x,z),terrain(x,z-5)],ink+'7b',.72)
     }
     if(art===0){
-     const pts:P[]=[[-202,68],[-138,36],[-117,3],[-63,-3],[-36,18],[13,6],[39,-37],[92,-82],[156,-40],[199,-61]]
+     const pts:P[]=[[-174,61],[-138,36],[-117,3],[-63,-3],[-36,18],[13,6],[39,-37],[92,-82],[156,-40],[184,-49]]
      line(pts,base,5);line(pts,'#f6ffc7',2.2)
      pts.forEach((p,i)=>{const end=i===0||i===pts.length-1;dot(p,end?7:3.5,base);dot(p,end?5:2.2,'#edffa9')
       if(end){line([[p[0],p[1]-22],p],'#e3ff98',1)
@@ -99,7 +99,10 @@ export function Art({art,wide=false}:{art:number;wide?:boolean}){
     for(let i=0;i<42;i++)line(seq(110,n=>{let t=n*pi/54,a=i*pi/42;return [cos(t)*105+sin(t)*cos(a)*60,sin(t)*80+cos(t)*sin(a)*62]}),ink+'a8',1.3)
    }
   }
-  const ro=new ResizeObserver(draw);ro.observe(el);draw();return()=>ro.disconnect()
+  let frame=0
+  const ro=new ResizeObserver(()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(draw)})
+  ro.observe(el.parentElement!);draw()
+  return()=>{ro.disconnect();cancelAnimationFrame(frame)}
  },[art])
  return <div className={'visual art'+art+(wide?' wide':'')} style={{background:palettes[art][0]}}><canvas ref={ref} role="img" aria-label={['지형 위 A에서 B까지의 경로','3차원 복셀 격자','거리와 높이에 따른 궤적','주파수가 다른 지형의 표면','이진 트리의 연결 구조','입체 곡면을 구성하는 선'][art]}/></div>
 }

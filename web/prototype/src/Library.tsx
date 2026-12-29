@@ -31,8 +31,9 @@ function Chips({s,change}:Common){
 function Sort({s,change}:Common){
  return <label className="sort"><select aria-label="정렬" value={s.sort} onChange={e=>change({sort:e.target.value})}><option value="">최신순</option><option value="old">오래된순</option><option value="title">제목순</option></select><Icon name="down" size={15}/></label>
 }
+const recommended=[0,2,3]
 function Feature({index,set,open}:{index:number;set:(n:number)=>void}&Pick<Click,'open'>){
- const e=entries[[0,2,3][index]]
+ const e=entries[recommended[index]]
  return <section className="feature" aria-label="추천 자료">
   <Art art={e.art} wide/>
   <div className="lead"><small><i/>추천 자료<span>/</span>{categories[e.cat]}</small>
@@ -45,7 +46,8 @@ function Card({e,open,save,stars,s}:{e:Entry;s:State}&Click){
  return <article className="card">
   <Art art={e.art}/><div className="copy"><div className="meta">{meta(e)}</div>
   <h2><a href={link({...s,id:e.id})} onClick={ev=>{if(!ev.ctrlKey&&!ev.metaKey&&!ev.shiftKey){ev.preventDefault();open(e)}}}>{e.title}</a></h2>
-  <div className="date">{e.date.replaceAll('-','.')} <span>·</span> {e.source?'기존 강의 발췌':'샘플'}</div></div>
+  {s.view==='list'&&<p>{e.desc}</p>}
+  <div className="date">{e.date.replace(/-/g,'.')} <span>·</span> {e.source?'기존 강의 발췌':'샘플'}</div></div>
   <Mark {...{e,stars,save}}/>
  </article>
 }
@@ -78,15 +80,18 @@ function Reader({e,open,save,stars,go,rows}:{e:Entry;go:()=>void;rows:Entry[]}&C
   const nodes=Array.from(el.querySelectorAll<HTMLElement>('section'))
   activate(el.scrollTop>=max-2?nodes.length-1:Math.max(0,nodes.filter(n=>n.offsetTop<=el.scrollTop+120).length-1))
  }
- useLayoutEffect(()=>{const ro=new ResizeObserver(update);ro.observe(body.current!);ro.observe(body.current!.firstElementChild!);update();return()=>ro.disconnect()},[])
+ useLayoutEffect(()=>{let frame=0
+  const ro=new ResizeObserver(()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(update)})
+  ro.observe(body.current!);ro.observe(body.current!.firstElementChild!);update()
+  return()=>{ro.disconnect();cancelAnimationFrame(frame)}},[])
  return <div className="reader">
   <div className="readbar"><Button title="목록으로" icon="back" click={go}>목록으로</Button>
    <div className="contents"><select aria-label="고정 목차" value={active} onChange={ev=>{const n=Number(ev.target.value);const el=body.current!;el.scrollTop=n===0?0:el.querySelectorAll<HTMLElement>('section')[n].offsetTop-18;update()}}>{[...e.sections.map(a=>a[0]),'관련 자료'].map((t,i)=><option value={i} key={i}>목차　{i+1}. {t}</option>)}</select><Icon name="down" size={15}/></div>
    <small>{progress}%</small><Mark {...{e,stars,save}}/>
    <progress aria-label="읽기 진행률" max="100" value={progress}/></div>
   <div className="body" ref={body} onScroll={update} tabIndex={0} aria-label="자료 본문">
-   <article><div className="meta">{meta(e)}</div><h1>{e.title}</h1>
-   <div className="date">{e.date.replaceAll('-','.')}　·　{e.source?'기존 강의 발췌':'미리보기용 샘플'}</div>
+   <article><div className="meta">{meta(e)}</div><h1 tabIndex={-1}>{e.title}</h1>
+   <div className="date">{e.date.replace(/-/g,'.')}　·　{e.source?'기존 강의 발췌':'미리보기용 샘플'}</div>
    <p className="intro">{e.desc}</p>
    <Art art={e.art}/>
    {e.sections.map(([t,...ps],i)=><section key={t}><h2><small>{String(i+1).padStart(2,'0')}</small>{t}</h2>{ps.map(p=><p key={p}>{p}</p>)}{i===2&&e.id==='path'&&<pre>f(n) = g(n) + h(n)</pre>}</section>)}
@@ -151,7 +156,10 @@ export default function Library(){
  useLayoutEffect(()=>{
   if(!reading&&gallery.current)gallery.current.scrollTop=offsets.current.get(query)||0
   document.title=(e?.title||'라이브러리')+' · ATLAS NOTE 미리보기'
-  if(e){last.current=e.id;if(!document.activeElement?.closest('.rail'))document.querySelector<HTMLElement>('.body')?.focus({preventScroll:true})}
+  if(e){
+   last.current=e.id
+   if(!document.activeElement?.closest('.rail'))document.querySelector<HTMLElement>('.body h1')?.focus({preventScroll:true})
+  }
   else if(last.current){
    const a=Array.from(gallery.current?.querySelectorAll<HTMLAnchorElement>('a')||[]).find(a=>decode(new URL((a as HTMLAnchorElement).href).hash).id===last.current)
    if(document.activeElement===document.body)a?.focus({preventScroll:true})
@@ -181,7 +189,7 @@ export default function Library(){
     <div className="line heading"><h1>{s.star?'북마크':filtered?'검색 결과':'라이브러리'} <small aria-live="polite">{rows.length}</small></h1><Sort {...props}/></div>
     <Chips {...props}/>
     {s.id&&!e?<div role="alert" className="empty"><h2>자료를 찾을 수 없어요</h2><p>주소나 필터를 확인해 주세요.</p><button onClick={go}>목록으로</button></div>:
-    rows.length?<CardList key={query} rows={filtered||s.sort?rows:[...rows.slice(1),rows[0]]} {...{s,...actions}}/>:
+    rows.length?<CardList key={query} rows={filtered?rows:rows.filter(x=>x!==entries[recommended[slide]])} {...{s,...actions}}/>:
     <div className="empty" role="status"><Icon name="search" size={30}/><h2>{s.star&&!stars.length?'아직 북마크가 없어요':'일치하는 자료가 없어요'}</h2><p>다른 키워드나 필터를 사용해 보세요.</p><button onClick={reset}>전체 자료 보기</button></div>}
     </div>
    </div>

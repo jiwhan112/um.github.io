@@ -48,6 +48,10 @@ test('ATLAS library prototype • standalone layout and state',async({page},info
     const bar=page.getByRole('separator',{name:'목록 너비'});
     const old=Number(await bar.getAttribute('aria-valuenow'));
     await bar.press('ArrowRight');await expect(bar).toHaveAttribute('aria-valuenow',String(old+16));
+    const box=(await bar.boundingBox())!;
+    await page.mouse.move(box.x+0.5,box.y+30);await page.mouse.down();
+    await page.mouse.move(box.x+32,box.y+30,{steps:6});await page.mouse.up();
+    await expect.poll(async()=>Number(await bar.getAttribute('aria-valuenow'))).toBeGreaterThan(old+16);
     await button('탐색 패널 접기').click();await expect(sel('.nav')).toHaveCount(0);
     await button('탐색 패널 열기').click();
    }
@@ -64,8 +68,8 @@ test('ATLAS library prototype • standalone layout and state',async({page},info
   await expect.poll(()=>sel('.gallery').evaluate(el=>el.scrollTop)).toBe(pos);
   await page.getByRole('searchbox').fill('예측 사격');
   if(width<1100)await button('필터 열기').click();
-  await sel('.kind').filter({hasText:'실험'}).click();
-  await sel('.tags button').filter({hasText:'Unity'}).click();
+  await sel('.kind:visible').filter({hasText:'실험'}).click();
+  await sel('.tags button:visible').filter({hasText:'Unity'}).click();
   if(width<1100)await button('결과 1개 보기').click();
   await expect(sel('.card')).toHaveCount(1);
   await sel('.heading select').selectOption('title');
