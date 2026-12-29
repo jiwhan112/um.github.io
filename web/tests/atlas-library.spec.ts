@@ -15,6 +15,7 @@ test('library opens the original interactive course, restores the list and prese
  await expect(page.locator('.heading h1 small')).toHaveText('36');
  await page.getByRole('button',{name:'목록 보기'}).click();
  await page.getByLabel('정렬',{exact:true}).selectOption('old');
+ await expect.poll(()=>new URL(page.url()).pathname).toBe('/um.github.io/');
  await page.reload();
  await expect(input).toHaveValue('게임 수학·물리학');
  await expect(page.locator('.rows .card')).toHaveCount(24);
