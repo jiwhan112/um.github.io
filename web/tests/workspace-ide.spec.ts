@@ -97,4 +97,50 @@ test('two teaching documents stay open in independent tabs and course view is re
  await page.locator(tab(key2)+' a').click();
  await expect(page.locator('main h1')).toHaveText(title2);
  expect(await page.evaluate(()=>localStorage.getItem('atlas-reading-v1'))).toBeNull();
+ await page.getByRole('button',{name:'전체 닫기',exact:true}).click();
+ await expect(page.locator('.workspace-tab')).toHaveCount(3);
+ await expect(page.locator(tab('/')+' a')).toHaveAttribute('aria-current','page');
+ await page.locator(tab('/knowledge/')+' a').click();
+ await expect(page).toHaveURL(/course=/);
+ expect(await page.evaluate(()=>localStorage.getItem('atlas-reading-v1'))).toBeNull();
+});
+
+test('close all keeps pinned tabs, clears overflow documents and does not erase saved state',async({page,isMobile})=>{
+ await page.goto(newsUrl);
+ const tabs=page.getByRole('navigation',{name:'열린 문서 탭'});
+ const closeAll=tabs.getByRole('button',{name:'전체 닫기',exact:true});
+ const cards=page.locator('.article-list-item');
+ await expect(closeAll).toBeDisabled();
+ for(let i=0;i<5;i++){
+  if(i>0&&isMobile)await page.getByRole('button',{name:'기사 목록',exact:true}).click();
+  await cards.nth(i).click();
+  await expect(tabs.locator(tab('article:'+newsDate+':'+i))).toBeVisible();
+ }
+ await page.getByRole('button',{name:'북마크',exact:true}).click();
+ const before=await page.evaluate(()=>localStorage.getItem('jiwhan-briefing-v1'));
+ expect(JSON.parse(before!).read).toHaveLength(5);
+ expect(JSON.parse(before!).saved).toContain(newsDate+':4');
+ // Mobile header is not sticky; return to the header without scrolling the tab strip.
+ await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+ // The action must stay at the visible right edge even when the strip overflows.
+ await expect(closeAll).toBeInViewport({ratio:1});
+ expect(await tabs.locator('.workspace-tab-strip').evaluate(el=>el.scrollWidth>el.clientWidth)).toBe(true);
+ await closeAll.click();
+ await expect(tabs.locator('.workspace-tab')).toHaveCount(3);
+ await expect(tabs.locator(tab('/')+' a')).toHaveAttribute('aria-current','page');
+ await expect(closeAll).toBeDisabled();
+ expect(await page.evaluate(()=>localStorage.getItem('jiwhan-briefing-v1'))).toBe(before);
+ // Reopen a document, switch to a pinned route, then close all without leaving that route.
+ await tabs.locator(tab('/daily-briefing/')+' a').click();
+ await cards.first().click();
+ await expect(tabs.locator(tab('article:'+first))).toBeVisible();
+ await tabs.locator(tab('/daily-briefing/')+' a').click();
+ const pinnedUrl=page.url();
+ await closeAll.click();
+ await expect(tabs.locator('.workspace-tab')).toHaveCount(3);
+ await expect(page).toHaveURL(pinnedUrl);
+ await expect(tabs.locator(tab('/daily-briefing/')+' a')).toHaveAttribute('aria-current','page');
+ await expect(closeAll).toBeDisabled();
+ expect(await page.evaluate(()=>localStorage.getItem('jiwhan-briefing-v1'))).toBe(before);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
 });

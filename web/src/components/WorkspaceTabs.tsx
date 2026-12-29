@@ -1,7 +1,7 @@
 import { course } from '@/lib/game-math';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { BookOpen, FileText, Home, Newspaper, X } from 'lucide-react';
+import { BookOpen, FileText, Home, Newspaper, X, XCircle } from 'lucide-react';
 import { useData } from '@/lib/data';
 import { cleanTitle } from '@/lib/utils';
 
@@ -20,7 +20,7 @@ const icon = {home:Home,news:Newspaper,book:BookOpen,file:FileText};
 export function WorkspaceTabs(){
   const location=useLocation(),navigate=useNavigate(),{catalog,articles}=useData();
   const [tabs,setTabs]=useState<WorkTab[]>(pinned);
-  const strip=useRef<HTMLElement>(null),activeRef=useRef<HTMLAnchorElement>(null);
+  const strip=useRef<HTMLDivElement>(null),activeRef=useRef<HTMLAnchorElement>(null);
   const current=useMemo<WorkTab>(() => {
     const path=location.pathname.replace(/\/?$/,'/'),section=path.split('/')[1];
     const articleId=new URLSearchParams(location.search).get('article');
@@ -59,7 +59,12 @@ export function WorkspaceTabs(){
       navigate(target.href,{state:target.kind==='news'&&target.id.startsWith('article:')?{workspaceReader:true}:null});
     }
   }
-  return <nav ref={strip} className="workspace-tabs" aria-label="열린 문서 탭">
+  function closeAll(){
+    setTabs(previous=>previous.filter(tab=>tab.pinned));
+    if(!current.pinned)navigate(pinned[0].href);
+  }
+  return <nav className="workspace-tabs" aria-label="열린 문서 탭">
+    <div ref={strip} className="workspace-tab-strip">
     {tabs.map(tab=>{
       const Icon=icon[tab.kind],active=tab.id===current.id;
       return <div className={'workspace-tab'+(active?' is-active':'')} key={tab.id} data-tab-id={tab.id}>
@@ -67,5 +72,7 @@ export function WorkspaceTabs(){
         {!tab.pinned&&<button type="button" onClick={()=>close(tab)} aria-label={tab.title+' 탭 닫기'} title="탭 닫기"><X size={13}/></button>}
       </div>;
     })}
+    </div>
+    <button type="button" className="workspace-close-all" disabled={!tabs.some(tab=>!tab.pinned)} onClick={closeAll} title="열린 문서 탭 전체 닫기 (기본 탭 유지)"><XCircle size={15} aria-hidden="true"/><span>전체 닫기</span></button>
   </nav>;
 }
