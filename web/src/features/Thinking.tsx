@@ -1,3 +1,4 @@
+import {useLessonURL} from '@/library/routes';
 import { useEffect, useMemo, useRef } from 'react';
 import { Link, NavLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronRight, Search, RotateCcw, SlidersHorizontal } from 'lucide-react';
@@ -84,7 +85,8 @@ export function ThinkingSidebar({ docs, onNavigate }: { docs: DocumentMeta[]; on
 }
 
 export function ThinkingLessonNav({ doc, related }: { doc: Document; related: DocumentMeta[] }) {
+  const lessonURL=useLessonURL();
   const number = chapterNumber(doc), index = related.findIndex(d => d.route === doc.route);
   const pair = related.filter(d => topicNumber(d) === topicNumber(doc));
-  return <div className="thinking-lesson-navigation"><div data-testid="thinking-current-chapter" className="thinking-lesson-breadcrumb"><Link to={'/thinking-lab/?chapter=' + number}><ArrowLeft size={14}/>학습 목차</Link><span>{number}장 · {chapterTitle(number)}</span><small>{index + 1} / {related.length}</small></div><nav className="thinking-lesson-pair" aria-label="현재 주제의 기본·심화"><span>{topicNumber(doc)} · {doc.topic}</span><div>{pair.map(d => <Link key={d.id} to={d.route} aria-current={d.route === doc.route ? 'page' : undefined}>{levelLabel(d)}</Link>)}</div></nav></div>;
+  return <div className="thinking-lesson-navigation"><div data-testid="thinking-current-chapter" className="thinking-lesson-breadcrumb"><Link to={'/thinking-lab/?chapter=' + number}><ArrowLeft size={14}/>학습 목차</Link><span>{number}장 · {chapterTitle(number)}</span><small>{index + 1} / {related.length}</small></div><nav className="thinking-lesson-pair" aria-label="현재 주제의 기본·심화"><span>{topicNumber(doc)} · {doc.topic}</span><div>{pair.map(d => <Link key={d.id} to={lessonURL(d.route)} aria-current={d.route === doc.route ? 'page' : undefined}>{levelLabel(d)}</Link>)}</div></nav></div>;
 }

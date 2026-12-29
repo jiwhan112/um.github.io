@@ -32,7 +32,9 @@ export function buildIndex(catalog:Catalog,articles:Article[],foundation?:Founda
   art:all.length%6,date:a.date,tags:[...(a.tags||[]),a.category==='ai'?'AI':a.category],desc:a.summary,topic:a.source,unit:a.depth==='brief'?'빠른 요약':'심층 해설'});
  return all.map(e=>{
   const terms=norm([e.title,e.unit,e.topic,categories[e.cat],kinds[e.kind],e.desc,...e.tags].join(' '));
-  return {...e,terms,tags:[...new Set([...e.tags,...tags.filter(t=>t==='AI'?/\bAI\b/i.test(e.title):terms.includes(norm(t)))])]};
+  return {...e,terms,tags:[...new Set([...e.tags,...tags.filter(t=>{
+   if(e.cat===1&&(t==='기초'||t==='응용'))return false;
+   return t==='AI'?/\bAI\b/i.test(e.title):terms.includes(norm(t))})])]};
  });
 }
 export function results(entries:Entry[],s:FiltersState,saved:Set<string>){

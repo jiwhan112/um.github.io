@@ -74,6 +74,7 @@ function Rail({s,rows,change,open,scroll,id}:{rows:Entry[];scroll:React.MutableR
  },[])
  return <aside className="rail"><div className="line"><b>자료 목록 <small>{rows.length}</small></b><Sort {...{s,change}}/></div>
  <Chips {...{s,change}}/>
+ {!rows.length&&<div className="empty" role="status">일치하는 자료가 없어요.<button onClick={()=>change(clear)}>초기화</button></div>}
  <div ref={rail} className="rail-scroll" onScroll={e=>scroll.current=e.currentTarget.scrollTop}>
  {rows.map(e=><button className="item" key={e.id} aria-current={id===e.id?'page':undefined} onClick={()=>open(e)}><span>{meta(e)}</span>{e.title}</button>)}
  </div></aside>
@@ -97,9 +98,9 @@ export function Library({children,tabs:tabStrip,menu,sync}:{children:ReactNode;t
  const loc=useLocation(),navigate=useNavigate()
  const s=useMemo(()=>filtersFrom(loc.search),[loc.search])
  const query=libraryURL('/',s)
- const [news,setNews]=useStored<unknown>(keys.briefing,{})
- const [design,setDesign]=useStored<unknown>(keys.gameDesignBookmarks,[])
- const [other,setOther]=useStored<unknown>(keys.libraryBookmarks,[])
+ const [news,setNews]=useStored<unknown>(keys.briefing,null)
+ const [design,setDesign]=useStored<unknown>(keys.gameDesignBookmarks,null)
+ const [other,setOther]=useStored<unknown>(keys.libraryBookmarks,null)
  const [readingRecord]=useStored<unknown>(keys.reading,{})
  const [language]=useStored<unknown>(keys.language,{})
  const read=objectBooleans(readingRecord),brief=briefingState(news)
@@ -117,7 +118,7 @@ export function Library({children,tabs:tabStrip,menu,sync}:{children:ReactNode;t
  const [notice,notify]=useState('')
  const search=useRef<HTMLInputElement>(null),dialog=useRef<HTMLDialogElement>(null),gallery=useRef<HTMLDivElement>(null),railPosition=useRef(0),last=useRef('')
  const narrow=width<1100,cell=width<720
- const showNav=!narrow&&!hideNav,showList=!cell&&!hideList&&reading
+ const showNav=!narrow&&(!hideNav||!reading),showList=!cell&&!hideList&&reading
  const l=Math.min(lw,Math.round(width*.25)),maxMid=Math.min(440,width-(showNav?l:0)-(narrow?445:515)),m=Math.min(mw,maxMid,narrow?Math.round(width*.34):mw)
  const change:Change=(data,replace=false)=>{
   const next={...s,...data}
@@ -136,7 +137,7 @@ export function Library({children,tabs:tabStrip,menu,sync}:{children:ReactNode;t
    const id=x.news
    if(!setNews((v:unknown)=>{const b=briefingState(v);return {...b,read:[...new Set([...b.read,id])]}}))notify('읽음 표시를 저장하지 못했어요.')
   }
-  navigate(libraryURL(x.id,s))
+  if(e?.id!==x.id)navigate(libraryURL(x.id,s))
  }
  function save(id:string){
   const item=entries.find(x=>x.id===id)!
@@ -149,7 +150,7 @@ export function Library({children,tabs:tabStrip,menu,sync}:{children:ReactNode;t
   const key=(ev:KeyboardEvent)=>{
    if(dialog.current?.open||document.querySelector('[role="dialog"]'))return
    if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='k'){ev.preventDefault();search.current?.focus();search.current?.select()}
-   if(ev.key==='Escape'&&reading&&document.activeElement===document.body)go()
+   if(ev.key==='Escape'&&reading&&!ev.defaultPrevented&&!document.activeElement?.matches('input,textarea,select,[contenteditable]'))go()
   }
   addEventListener('resize',size);addEventListener('keydown',key)
   return()=>{removeEventListener('resize',size);removeEventListener('keydown',key)}
@@ -190,6 +191,7 @@ export function Library({children,tabs:tabStrip,menu,sync}:{children:ReactNode;t
    {showNav&&<><aside className="nav sidebar" style={{width:reading?l:252}}><Filters {...props} counts={counts}/></aside>{reading&&<Split value={l} min={210} max={Math.min(330,Math.round(width*.25))} resize={left} label="탐색 너비"/>}</>}
    {!reading&&<div className="gallery" ref={gallery} onScroll={remember}>
     <div className="wrap">
+    {foundation.error&&<p role="alert">일본어 기초 교재 목록을 불러오지 못했어요. <Link to="/language-study/foundation/">교재 열기</Link></p>}
     {!filtered&&<Feature recommended={recommended} index={slide} set={setSlide} open={open}/>}
     <div className="line heading"><h1>{s.star?'북마크':filtered?'검색 결과':'라이브러리'} <small aria-live="polite">{rows.length}</small></h1><Sort {...props}/></div>
     <Chips {...props}/>

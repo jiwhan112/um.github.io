@@ -220,3 +220,30 @@ test('게임 수학 전송 실패 후 다른 기기의 답을 유지하며 재�
  expect(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!),mathReview)).toEqual({'game-math-49':1,'game-math-51':0});
  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('atlas-cloud-pending-v1')!))).toEqual({});
 });
+
+test('library keeps account records across workspaces, close-all and a second device',async({page,browser,isMobile})=>{
+ const key='atlas-library-bookmarks-v1';
+ const server=await mockServer(page);
+ await seed(page,{...localRecords,[sessionKey]:mockLogin(),[mathEngine]:'"godot"',[mathReview]:'{"game-math-49":1}'});
+ await page.goto('game-math/?library=1');
+ await expect(page.getByRole('button',{name:'Godot 4 GDScript'})).toHaveAttribute('aria-pressed','true');
+ await expect.poll(()=>server.remote.get(mathReview+':game-math-49')).toBe('1');
+ await page.locator('.readbar button[aria-label$="북마크"]').click();
+ await expect.poll(()=>server.remote.get(key)).toBe('["/game-math/"]');
+ await page.getByRole('button',{name:'전체 닫기',exact:true}).click();
+ await expect(page.locator('.workspace-tab')).toHaveCount(3);
+ const after=await page.evaluate(()=>({...localStorage}));
+ for(const [k,value] of Object.entries(localRecords))expect(after[k]).toBe(value);
+ const secondContext=await browser.newContext({serviceWorkers:'block',viewport:isMobile?{width:1440,height:950}:{width:390,height:844}});
+ try{
+  const second=await secondContext.newPage();
+  await mockServer(second,{shared:server.remote});
+  await seed(second,{[sessionKey]:mockLogin()});
+  await second.goto(page.url());
+  await second.getByRole('button',{name:'북마크 모아보기'}).click();
+  await second.locator('.card a[data-entry="/game-math/"]').click();
+  await expect(second.getByRole('button',{name:'Godot 4 GDScript'})).toHaveAttribute('aria-pressed','true');
+  await expect(second.locator('.readbar button[aria-label$="북마크"]')).toHaveAttribute('aria-pressed','true');
+  expect(await second.evaluate(k=>JSON.parse(localStorage.getItem(k)!)['game-math-49'],mathReview)).toBe(1);
+ }finally{await secondContext.close();}
+});

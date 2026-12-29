@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import {useLessonURL} from '@/library/routes';
 import { Link } from 'react-router-dom';
 import { BookOpen, Check, Search, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -34,10 +35,12 @@ export function EngineCode({chapter,unity}:{chapter:Chapter;unity:string}){
 }
 
 function Links({ids}:{ids:number[]}){
-  return <div className="gm-actions">{ids.map(id=><Link key={id} to={course[id-1].to}>{id}강 · {course[id-1].title}</Link>)}</div>;
+  const lessonURL=useLessonURL();
+  return <div className="gm-actions">{ids.map(id=><Link key={id} to={lessonURL(course[id-1].to)}>{id}강 · {course[id-1].title}</Link>)}</div>;
 }
 
 function Dictionary({chapter,symbol}:{chapter:Chapter;symbol:boolean}){
+  const lessonURL=useLessonURL();
   const [query,setQuery]=useState('');
   const normalize=(s:string)=>s.toLowerCase().replace(/\s+/g,'');
   const entries=symbol?symbols.map(([key,name,description,n])=>({key,name,description,n})):
@@ -50,7 +53,7 @@ function Dictionary({chapter,symbol}:{chapter:Chapter;symbol:boolean}){
     <div className="gm-dictionary">
       {rows.map(({key,name,description,n})=><div key={key+n}>
         <b>{key}</b><strong>{name}</strong><p>{description}</p>
-        <Link to={course[n-1].to}>{n}강 · {symbol?course[n-1].title:'활용 예제 보기'} →</Link>
+        <Link to={lessonURL(course[n-1].to)}>{n}강 · {symbol?course[n-1].title:'활용 예제 보기'} →</Link>
       </div>)}
       {!rows.length&&<p>일치하는 항목이 없어요. 기호 이름이나 짧은 단어로 찾아보세요.</p>}
     </div>
