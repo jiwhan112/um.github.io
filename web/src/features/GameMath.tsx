@@ -1,3 +1,4 @@
+import {useLessonURL} from '@/library/routes';
 import { Compare, EngineCode, StudyTools } from './MathTools';
 import { Link, useNavigate } from 'react-router-dom';
 import { InteractiveLesson } from './MathLab';
@@ -106,7 +107,7 @@ bool CanHit(Vector2 player, Vector2 enemy, float range)
 }`;
 
 export default function GameMath({chapter}:{chapter:Chapter}) {
-  const navigate=useNavigate();
+  const navigate=useNavigate();const lessonURL=useLessonURL();
   const group=course.filter(ch=>ch.level===chapter.level);
   const pos=group.indexOf(chapter);
   const previous=group[pos-1],next=group[pos+1];
@@ -123,7 +124,7 @@ export default function GameMath({chapter}:{chapter:Chapter}) {
         {['기초','응용'].map(level=>{
           const list=course.filter(ch=>ch.level===level);
           const resume=list.find(ch=>!read[ch.key])??list[0];
-          return <Link key={level} aria-current={level===chapter.level?'page':undefined} to={resume.to}>
+          return <Link key={level} aria-current={level===chapter.level?'page':undefined} to={lessonURL(resume.to)}>
             <strong>{level} 과정</strong><span>{list[0].no}~{list[list.length-1].no}강</span>
             <small>{list.filter(ch=>read[ch.key]).length} / {list.length} 완료</small>
           </Link>;
@@ -131,10 +132,10 @@ export default function GameMath({chapter}:{chapter:Chapter}) {
       </nav>
       <div className="gm-row">
         <label htmlFor="gm-skip">{chapter.level} 과정　{completed} / {group.length} 완료</label>
-        {remaining&&remaining.no!==chapter.no&&<Link to={remaining.to}>이어 공부하기 · {remaining.label}강 →</Link>}
+        {remaining&&remaining.no!==chapter.no&&<Link to={lessonURL(remaining.to)}>이어 공부하기 · {remaining.label}강 →</Link>}
       </div>
       <progress value={completed} max={group.length} aria-label="게임 수학 진도"/>
-      <select id="gm-skip" aria-label="강의 바로가기" value={chapter.to} onChange={e=>navigate(e.target.value)}>
+      <select id="gm-skip" aria-label="강의 바로가기" value={chapter.to} onChange={e=>navigate(lessonURL(e.target.value))}>
         {parts.filter(part=>group.some(ch=>ch.part===part)).map(part=><optgroup key={part} label={part}>
           {course.filter(ch=>ch.part===part).map(ch=><option key={ch.id} value={ch.to}>{read[ch.key]?'✓ ':''}{ch.label}강 · {ch.title}</option>)}
         </optgroup>)}
@@ -183,11 +184,11 @@ export default function GameMath({chapter}:{chapter:Chapter}) {
         {failed&&<p role="alert">기록을 저장하지 못했어요. 브라우저의 저장 설정을 확인해 주세요.</p>}
         {completed===group.length&&<p role="status">{chapter.level} 과정 {group.length}강을 모두 마쳤어요. 강의 목록에서 다시 실험할 주제를 골라 보세요.</p>}
         <nav aria-label="강의 이동" className="gm-pager">
-          {previous&&<Link to={previous.to}><b>← 이전 강의 · {previous.label}</b><span>{previous.title}</span></Link>}
-          {next&&<Link to={next.to}><b>다음 강의 · {next.label} →</b><span>{next.title}</span></Link>}
+          {previous&&<Link to={lessonURL(previous.to)}><b>← 이전 강의 · {previous.label}</b><span>{previous.title}</span></Link>}
+          {next&&<Link to={lessonURL(next.to)}><b>다음 강의 · {next.label} →</b><span>{next.title}</span></Link>}
         </nav>
-        {chapter.no===36&&<Link className="text-link" to={course[36].to}>응용 과정 시작 · 37강으로 →</Link>}
-        {chapter.no===37&&<Link className="text-link" to={course[35].to}>← 기초 과정 마지막 강의</Link>}
+        {chapter.no===36&&<Link className="text-link" to={lessonURL(course[36].to)}>응용 과정 시작 · 37강으로 →</Link>}
+        {chapter.no===37&&<Link className="text-link" to={lessonURL(course[35].to)}>← 기초 과정 마지막 강의</Link>}
       </footer>
     </div>
   </article>;

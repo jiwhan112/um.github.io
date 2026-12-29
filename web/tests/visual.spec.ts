@@ -12,7 +12,7 @@ test.beforeEach(async({page})=>{
  await page.route('**/data/atlas/articles.json',route=>route.fulfill({contentType:'application/json',body:articles}));
  await page.route('**/data/atlas/docs/thinking-lab--ep-01-04-palindrome-permutation.json',route=>route.fulfill({contentType:'application/json',body:problem}));
 });
-for(const [name,path] of Object.entries({dashboard:'',briefing:'daily-briefing/',language:'language-study/japanese/9/',problem:'thinking-lab/ep-01-04-palindrome-permutation/',gallery:'ai-asset-lab/',library:'thinking-lab/',report:'ai-asset-lab/experiments/2d/001-potion-icons/report/'})){
+for(const [name,path] of Object.entries({dashboard:'?workspace=studio',briefing:'daily-briefing/',language:'language-study/japanese/9/',problem:'thinking-lab/ep-01-04-palindrome-permutation/',gallery:'ai-asset-lab/',library:'thinking-lab/',report:'ai-asset-lab/experiments/2d/001-potion-icons/report/'})){
  test('visual '+name,async({page,isMobile})=>{
   await page.goto(path);await expect(page.locator('main h1').first()).toBeVisible();
   if(name==='briefing'&&isMobile)await page.locator('.article-list-item').first().click();

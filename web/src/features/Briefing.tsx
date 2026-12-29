@@ -29,7 +29,7 @@ export default function Briefing({bookmarks=false}:{bookmarks?:boolean}){
  const ordered=filtered; // Preserve date:index order and existing bookmark/read selections.
  const articleId=params.get('article');
  // Keep an explicitly opened article visible after it leaves the unread list.
- const selected=(unread&&opened?.id===articleId?opened:null)||ordered.find(a=>a.id===articleId)||ordered[0],index=catalog.dates.indexOf(date);
+ const selected=params.get('library')==='1'?articles.find(a=>a.id===params.get('article')):(unread&&opened?.id===articleId?opened:null)||ordered.find(a=>a.id===articleId)||ordered[0],index=catalog.dates.indexOf(date);
  function openArticle(article:Article){
   update({article:article.id});
   setOpened(article);
@@ -47,6 +47,10 @@ export default function Briefing({bookmarks=false}:{bookmarks?:boolean}){
   const id=selected.id;
   const ok=set((old:unknown)=>{const current=briefingState(old),ids=current[type];return {...current,[type]:ids.includes(id)?ids.filter(value=>value!==id):[...ids,id]};});
   setNotice(ok?'':storageError);
+ }
+ if(params.get('library')==='1'){
+  const article=articles.find(a=>a.id===articleId);
+  return article?<ArticleReader key={article.id} article={article} state={state} toggle={toggleArticle} notice={notice} onBack={()=>setParams({date})}/>:<Empty/>;
  }
  const articleList=<div className="article-list" aria-label="기사 목록">{ordered.map(a=><button key={a.id} className={'article-list-item '+(selected?.id===a.id?'is-selected':'')} aria-current={selected?.id===a.id?'true':undefined} onClick={()=>openArticle(a)}><div className="flex justify-between items-center gap-2"><small>{(a.date>='2026-10-19'?newCategories:categories)[a.category]||a.category}{a.date>='2026-10-19'?' · '+(a.depth==='brief'?'빠른 요약':'심층 해설'):''} · {a.date.slice(5).replace('-','.')}</small>{state.saved.includes(a.id)&&<Bookmark size={13}/>}</div><strong>{cleanTitle(a.title)}</strong><p>{a.summary}</p>{state.read.includes(a.id)&&<span className="read-label"><Check size={12}/>읽음</span>}</button>)}{!ordered.length&&<Empty title="조건에 맞는 기사가 없습니다." description="다른 날짜나 필터를 선택해 주세요."/>}</div>;
  const listPanel=explorer&&selected?createPortal(<><div className="explorer-article-label"><span>{bookmarks?'저장된 기사':view==='all'?'전체 날짜':date}</span><strong>{ordered.length}건</strong></div>{articleList}</>,explorer):null;

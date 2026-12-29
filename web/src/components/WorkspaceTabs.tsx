@@ -17,7 +17,7 @@ const sections: Record<string,string> = {
   'language-study':'언어 학습','ai-asset-lab':'AI 리소스 실험실','opensource-lab':'오픈소스 보관함'
 };
 const icon = {home:Home,news:Newspaper,book:BookOpen,file:FileText};
-export function WorkspaceTabs(){
+export function useWorkspaceTabs(){
   const location=useLocation(),navigate=useNavigate(),{catalog,articles}=useData();
   const [tabs,setTabs]=useState<WorkTab[]>(pinned);
   const strip=useRef<HTMLDivElement>(null),activeRef=useRef<HTMLAnchorElement>(null);
@@ -25,7 +25,7 @@ export function WorkspaceTabs(){
     const path=location.pathname.replace(/\/?$/,'/'),section=path.split('/')[1];
     const articleId=new URLSearchParams(location.search).get('article');
     const article=(section==='daily-briefing'||section==='bookmarks')&&articleId?articles.find(a=>a.id===articleId):null;
-    if(article) return {id:'article:'+article.id,href:'/daily-briefing/?date='+article.date+'&article='+encodeURIComponent(article.id),title:cleanTitle(article.title),kind:'news'};
+    if(article) return {id:'article:'+article.id,href:new URLSearchParams(location.search).has('library')?location.pathname+location.search:'/daily-briefing/?date='+article.date+'&article='+encodeURIComponent(article.id),title:cleanTitle(article.title),kind:'news'};
     const document=catalog.documents.find(d=>d.route===path);
     if(document)return {id:path,href:location.pathname+location.search+location.hash,title:cleanTitle(document.title),kind:'file'};
     const lesson=path.match(/^\/language-study\/(english|japanese)\/(\d+)\/$/);
@@ -61,7 +61,7 @@ export function WorkspaceTabs(){
   }
   function closeAll(){
     setTabs(previous=>previous.filter(tab=>tab.pinned));
-    if(!current.pinned)navigate(pinned[0].href);
+    if(!current.pinned)navigate(tabs.find(tab=>tab.id==='/')?.href||'/');
   }
   return <nav className="workspace-tabs" aria-label="열린 문서 탭">
     <div ref={strip} className="workspace-tab-strip">

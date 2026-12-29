@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 import './styles.css';
 import './workspace.css';
+import './library/library.css';
 
 createRoot(document.getElementById('root')!).render(<StrictMode><App/></StrictMode>);
 // Same language-study scope as the previous PWA. Never clear localStorage or unrelated caches.

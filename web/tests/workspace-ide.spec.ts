@@ -60,7 +60,8 @@ test('desktop explorer collapses without losing article controls; mobile keeps t
 });
 test('explicit home article opens a document tab and marks it read, plain URL still does not',async({page})=>{
  await page.goto('');
- const link=page.locator('.studio-news-list a').first();
+ await page.getByLabel('통합 검색').fill('데일리 브리핑');
+ const link=page.locator('.cards a[data-entry^="/daily-briefing/"]').first();
  const href=await link.getAttribute('href');
  const id=new URL(href!,'https://example.invalid').searchParams.get('article')!;
  await link.click();
@@ -70,7 +71,10 @@ test('explicit home article opens a document tab and marks it read, plain URL st
  await page.getByRole('button',{name:'읽음 완료',exact:true}).click();
  await expect(page.getByRole('button',{name:'읽음 표시',exact:true})).toBeVisible();
  await page.reload();
- await expect(page.locator('.article-list-item').first()).toBeVisible();
+ await expect(page.locator('.article-heading h1')).toBeVisible();
+ await expect(page.getByRole('button',{name:'읽음 표시',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'목록으로',exact:true}).click();
+ await expect(link).toBeVisible();
  const stored=JSON.parse((await page.evaluate(()=>localStorage.getItem('jiwhan-briefing-v1')))!);
  expect(stored.read).not.toContain(id);
 });

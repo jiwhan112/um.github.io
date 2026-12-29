@@ -13,7 +13,8 @@ import { startCloud } from '@/lib/cloud';
 import { ThinkingSidebar } from '@/features/Thinking';
 import { LearningSidebar } from '@/features/Learning';
 import { SyncSettings } from './SyncSettings';
-import { WorkspaceTabs } from './WorkspaceTabs';
+import { Library } from '@/library/Library';
+import { useWorkspaceTabs } from './WorkspaceTabs';
 import { WorkspaceExplorerContext, useDesktopWorkspace } from './WorkspaceExplorer';
 const navigation=[{to:'/',name:'홈',icon:Home},{to:'/daily-briefing/',name:'데일리 브리핑',icon:Newspaper},{to:'/language-study/',name:'언어 학습',icon:BookOpen},{to:'/knowledge/',name:'프로그래밍 학습',icon:LibraryBig},{to:'/thinking-lab/',name:'사고력 훈련',icon:Braces},{to:'/game-design/',name:'게임 기획 연구실',icon:Gamepad2},{to:gameMath.to,name:gameMath.category,icon:Calculator},{to:'/ai-asset-lab/',name:'AI 리소스 실험실',icon:FlaskConical},{to:'/opensource-lab/',name:'오픈소스 보관함',icon:Archive}];
 export function Sidebar({onNavigate,explorerOnly=false}:{onNavigate?:()=>void;explorerOnly?:boolean}){
@@ -55,13 +56,18 @@ export function SearchDialog({open,onOpenChange}:{open:boolean;onOpenChange:(val
 export function Shell({children}:{children:ReactNode}){
  const location=useLocation(),[menu,setMenu]=useState(false),[search,setSearch]=useState(false),[sync,setSync]=useState(false),[collapsed,setCollapsed]=useState(false),[explorerTarget,setExplorerTarget]=useState<HTMLDivElement|null>(null);
  const desktop=useDesktopWorkspace();
+ const tabs=useWorkspaceTabs();
+ const params=new URLSearchParams(location.search);
+ const library=location.pathname==='/'?params.get('workspace')!=='studio':params.get('library')==='1';
  const {catalog}=useData();const section=navigation.find(n=>n.to!=='/'&&location.pathname.startsWith(n.to));
  const briefing=location.pathname.startsWith('/daily-briefing/')||location.pathname.startsWith('/bookmarks/');
  const sectionName=section?.name||(location.pathname.startsWith('/bookmarks/')?'북마크':location.pathname.startsWith('/archive/')?'전체 아카이브':'개요');
  useEffect(()=>{startCloud();},[]);
  useEffect(()=>{document.documentElement.dataset.theme='dark';document.title=(sectionName==='개요'?'':sectionName+' | ')+'ATLAS NOTE';},[sectionName]);
- useEffect(()=>{const handler=(e:KeyboardEvent)=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();setSearch(s=>!s);}};window.addEventListener('keydown',handler);return()=>window.removeEventListener('keydown',handler);},[]);
+ useEffect(()=>{const handler=(e:KeyboardEvent)=>{if(library)return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();setSearch(s=>!s);}};window.addEventListener('keydown',handler);return()=>window.removeEventListener('keydown',handler);},[library]);
  useEffect(()=>{setMenu(false);window.scrollTo({top:0,behavior:'instant'});},[location.pathname]);
+ const dialogs=<><Dialog open={menu} onOpenChange={setMenu}><DialogContent className="mobile-drawer"><DialogTitle className="sr-only">사이트 메뉴</DialogTitle><DialogDescription className="sr-only">학습 페이지를 선택하세요.</DialogDescription><Sidebar onNavigate={()=>setMenu(false)}/></DialogContent></Dialog><SyncSettings open={sync} onOpenChange={setSync}/></>;
+ if(library)return <><Library tabs={tabs} menu={()=>setMenu(true)} sync={()=>setSync(true)}>{children}</Library>{dialogs}</>;
  return <div className={'app-shell ide-workspace'+(desktop&&collapsed?' explorer-collapsed':'')} data-theme="dark" data-framework="react">
  <a className="skip-link" href="#main-content">본문으로 바로가기</a>
  <aside className="activity-rail" aria-label="작업 공간">
@@ -84,10 +90,10 @@ export function Shell({children}:{children:ReactNode}){
     {collapsed&&desktop&&<Button variant="ghost" size="icon" aria-label="탐색기 펼치기" onClick={()=>setCollapsed(false)}><PanelLeftOpen size={16}/></Button>}
     <Link to="/" className="breadcrumb-home">워크스페이스</Link><span className="muted">/</span><span>{sectionName}</span>
    </div><div className="flex items-center gap-4"><Button variant="outline" size="sm" className="top-search" onClick={()=>setSearch(true)}><Search/><span>학습 자료 검색</span><kbd>Ctrl K</kbd></Button><Button variant="outline" size="sm" onClick={()=>setSync(true)} className="sync-launch"><Cloud size={15}/>기록 동기화</Button><span className="revision" title="콘텐츠 버전">{dateLabel(catalog.dates[0]||'')}</span></div></header>
-   <WorkspaceTabs/>
+   {tabs}
   </div>
   <main id="main-content"><WorkspaceExplorerContext.Provider value={desktop&&!collapsed&&briefing?explorerTarget:null}>{children}</WorkspaceExplorerContext.Provider></main>
  </div>
- <Dialog open={menu} onOpenChange={setMenu}><DialogContent className="mobile-drawer"><DialogTitle className="sr-only">사이트 메뉴</DialogTitle><DialogDescription className="sr-only">학습 페이지를 선택하세요.</DialogDescription><Sidebar onNavigate={()=>setMenu(false)}/></DialogContent></Dialog><SearchDialog open={search} onOpenChange={setSearch}/><SyncSettings open={sync} onOpenChange={setSync}/>
+ {dialogs}<SearchDialog open={search} onOpenChange={setSearch}/>
  </div>;
 }

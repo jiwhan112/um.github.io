@@ -1,3 +1,4 @@
+import {selectTab} from '@/library/routes';
 import { useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ListTree } from 'lucide-react';
@@ -39,7 +40,7 @@ export function KnowledgeReader({ doc }: { doc: Document }) {
 
   const toc = (mobile = false) => <nav className="toc knowledge-reader-toc" aria-label={mobile ? '모바일 단원 목차' : '문서 목차'}>
     {visible.map(section => <Link key={section.id}
-      to={{ pathname: location.pathname, search: '?tab=' + encodeURIComponent(section.tab), hash: '#' + encodeURIComponent(section.id) }}
+      to={{ pathname: location.pathname, search: '?' + selectTab(new URLSearchParams(location.search),section.tab).toString(), hash: '#' + encodeURIComponent(section.id) }}
       aria-current={section.id === hash ? 'location' : undefined}
       onClick={event => {
         if (mobile) event.currentTarget.closest('details')?.removeAttribute('open');
@@ -57,7 +58,7 @@ export function KnowledgeReader({ doc }: { doc: Document }) {
           <p className="page-description">{doc.subtitle}</p>
           <div className="flex flex-wrap gap-2"><span className="badge">{dateLabel(doc.date)}</span><span className="badge">개념 · 구현 · 실습</span></div>
         </header>
-        <Tabs value={current} onValueChange={tab => navigate({ pathname: location.pathname, search: '?tab=' + encodeURIComponent(tab) }, { replace: true })}>
+        <Tabs value={current} onValueChange={tab => navigate({ pathname: location.pathname, search: '?' + selectTab(new URLSearchParams(location.search),tab).toString() }, { replace: true })}>
           <TabsList aria-label="문서 내용">{tabs.map(tab => <TabsTrigger key={tab} value={tab}>{labels[tab] || tab}</TabsTrigger>)}</TabsList>
           <details className="knowledge-mobile-toc"><summary><ListTree size={16}/>이 탭의 목차 <span>{visible.length}</span></summary>{toc(true)}</details>
           {tabs.map(tab => <TabsContent key={tab} value={tab}>
