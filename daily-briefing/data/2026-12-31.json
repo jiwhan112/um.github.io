@@ -1,0 +1,417 @@
+{
+  "date": "2026-12-31",
+  "title": "게임·AI 데일리 브리핑",
+  "intro": "12월 31일 목요일 오전 조사 기준. 멀티플레이 이펙트 중복, 셰이더 베이커, 대화 분기 검증 등 실제 개발 사례를 먼저 살폈다. 엔드필드 2.0의 공장·복귀·렌더링 개편과 국내외 신작·업데이트 및 뒤늦게 확인한 Kimi API 제공 소식을 정리했다.",
+  "items": [
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "뒤늦게 확인한 소식: PSEUDO 개발 기록: 보스 타격 이펙트가 멀티플레이에서 중복 재생되지 않도록 개선",
+      "published": "2026-12-29",
+      "tags": [
+        "Unreal",
+        "애니메이션",
+        "이펙트",
+        "네트워크"
+      ],
+      "short_summary": "In Goo Lee가 29일 공개한 UE5 액션 게임 PSEUDO 개발 기록에서는 하나의 Anim Notify로 지면 충격의 먼지, 균열 데칼, 효과음, 카메라 흔들림을 동기화한 사례를 다룬다. 호스트와 클라이언트 각 한 명의 테스트에서는 중복 필터 적용 전 클라이언트에서 세 번 추가 발동했으며, 적용 후 7번의 공격에서 각 기기당 한 번씩 재생됐다고 보고했다.",
+      "easy_explainer": "타격 모션의 특정 프레임에 효과를 연결하면 지면을 내리치는 순간과 먼지·소리가 어색하게 엇갈리는 현상을 줄일 수 있다. 다만 멀티플레이에서 같은 애니메이션 알림이 복제된 객체에서 재발동하면 효과가 중첩되어 실제 공격이 두 번 일어난 것처럼 보일 수 있다.",
+      "technical_context": "개발자는 애니메이션 몽타주와 메시별로 중복 재생을 제한하고 카메라 흔들림은 각 기기의 로컬 플레이어에게 적용했다. 테스트 로그는 7개 동작에 대해 서버 7회와 클라이언트 7회를 기록했다. 몽타주가 중복된 내부 원인은 조사하지 않았고 기존의 다른 알림에도 똑같은 필터가 적용된 것은 아니다.",
+      "why_it_matters": "시각적 타격감과 실제 피해 판정은 서로 다른 책임을 가져야 한다. 애니메이션이나 이펙트 재생이 실패하거나 두 번 들어와도 HP·스테이지 상태가 바뀌는 횟수는 달라지지 않아야 한다. 해당 프로젝트에서 60 FPS 목표가 달성되지 않은 문제는 별개이며 이번 수정이 성능 개선을 증명하지는 않는다.",
+      "developer_view": "엔진에 관계없이 전투 로직에서 확정한 이벤트와 연출을 분리하고, 재시작을 넘어선 중복 처리는 실행 ID와 이벤트 번호를 조합해 구분하는 것을 권한다. 같은 공격을 두 번 전달하거나 씬 전환 뒤 오래된 콜백이 도착하는 경우까지 검증하자. 개발자의 시간 기반 연출 필터를 피해 판정 규칙에 그대로 사용하지 않는다.",
+      "summary": "In Goo Lee가 29일 공개한 UE5 액션 게임 PSEUDO 개발 기록에서는 하나의 Anim Notify로 지면 충격의 먼지, 균열 데칼, 효과음, 카메라 흔들림을 동기화한 사례를 다룬다. 호스트와 클라이언트 각 한 명의 테스트에서는 중복 필터 적용 전 클라이언트에서 세 번 추가 발동했으며, 적용 후 7번의 공격에서 각 기기당 한 번씩 재생됐다고 보고했다.",
+      "checked": "2026-12-31",
+      "source": "PSEUDO 개발자 기록",
+      "url": "https://devcol.net/blog/2026-12-29-pseudo-ground-slam-anim-notify-niagara-decal-camera-shake",
+      "sources": [
+        {
+          "label": "PSEUDO 개발자 기록",
+          "url": "https://devcol.net/blog/2026-12-29-pseudo-ground-slam-anim-notify-niagara-decal-camera-shake",
+          "accessed": "2026-12-31",
+          "published": "2026-12-29"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "Godot 셰이더 베이커: 편집기와 대상 플랫폼의 렌더링 형식이 다를 때 발생하는 문제",
+      "published": "2026-12-30",
+      "tags": [
+        "Godot",
+        "셰이더",
+        "Android",
+        "Vulkan",
+        "Metal"
+      ],
+      "short_summary": "Godot #127034는 셰이더를 미리 컴파일하는 베이커가 편집기에서 사용 중인 렌더링 장치의 형식을 따르는 문제를 수정하려는 열린 PR이다. 30일 원인 분석과 연결된 이슈는 macOS에서 내보낸 Android 빌드가 특정 기기에서 기동 직후 크래시하는 사례를 기록했다.",
+      "easy_explainer": "PC에서 게임을 편집할 때 정상적으로 보인다고 해서 모바일 빌드도 같은 방식으로 GPU 프로그램을 읽는 것은 아니다. 미리 만든 셰이더 파일이 실행 장치가 요구하는 형식과 맞지 않으면 실제 화면을 그리기 전에 렌더링 파이프라인 생성에 실패할 수 있다.",
+      "technical_context": "Godot 셰이더 베이커는 소스를 중간 표현으로 컴파일한다. Vulkan은 SPIR-V, Direct3D 12와 Metal은 다른 형식을 사용한다. 제출자는 베이킹 대상이 편집기 장치와 다를 때 컴파일 함수에 전달되는 컨테이너 형식이 잘못될 수 있다고 설명하고, 이를 명시적으로 넘기도록 변경했다.",
+      "why_it_matters": "문제 보고자는 Galaxy A53에서 베이커를 켠 빌드가 실패하고 끈 빌드는 정상 실행된다고 설명했다. 동일 계열 GPU가 장착된 다른 기기는 동작했다고 하므로 특정 드라이버와 내보내기 설정까지 포함한 비교가 중요하다. 모든 Android 기기나 모든 셰이더가 영향을 받는다는 증거는 아니다.",
+      "developer_view": "교차 플랫폼 프로젝트는 동일한 작은 테스트 씬을 목표 기기별로 빌드하고 첫 화면·파이프라인 오류·셰이더 캐시 조건을 수집하자. 편집기 Play만으로 배포 검증을 대체하지 말고 베이커 켜짐과 꺼짐을 별도 비교하자. PR은 정식 패치가 아니며 재현 로그는 제보자가 제공한 것이다.",
+      "summary": "Godot #127034는 셰이더를 미리 컴파일하는 베이커가 편집기에서 사용 중인 렌더링 장치의 형식을 따르는 문제를 수정하려는 열린 PR이다. 30일 원인 분석과 연결된 이슈는 macOS에서 내보낸 Android 빌드가 특정 기기에서 기동 직후 크래시하는 사례를 기록했다.",
+      "checked": "2026-12-31",
+      "source": "Godot 수정 제안 #127034",
+      "url": "https://github.com/godotengine/godot/pull/127034",
+      "sources": [
+        {
+          "label": "Godot 수정 제안 #127034",
+          "url": "https://github.com/godotengine/godot/pull/127034",
+          "accessed": "2026-12-31",
+          "published": "2026-12-30"
+        },
+        {
+          "label": "Android 재현 이슈 #127025",
+          "url": "https://github.com/godotengine/godot/issues/127025",
+          "accessed": "2026-12-31",
+          "published": "2026-12-30"
+        },
+        {
+          "label": "Godot 파이프라인 컴파일 문서",
+          "url": "https://docs.godotengine.org/en/stable/tutorials/performance/pipeline_compilations.html",
+          "accessed": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "Talescape 얼리 액세스: 퀘스트 조건을 바꾸면서 대화 분기를 바로 검증하는 편집기",
+      "published": "2026-12-30",
+      "tags": [
+        "스토리 툴",
+        "NPC",
+        "분기",
+        "디버깅",
+        "Steam"
+      ],
+      "short_summary": "Aureola의 Talescape가 30일 개발사 발표를 통해 Steam 얼리 액세스를 알렸다. 비주얼 노벨과 포인트 앤 클릭 이야기 제작 도구로, 코딩 없이 대화·아이템·조건을 연결하고 플레이 가능한 형태로 미리 살펴볼 수 있다. 한국 Steam API에서도 출시 상태와 무료 기본 앱을 확인했다.",
+      "easy_explainer": "NPC 대화가 퀘스트 완료 여부에 따라 바뀐다면 처음부터 플레이해 조건을 다시 만족시킬 필요 없이 테스트 중 변수만 바꾸고 같은 대화를 실행하면 된다. 조건이 참일 때만 특정 선택지가 보이는지 확인하기 쉽다.",
+      "technical_context": "개발사 설명에 따르면 대화 그래프의 조건은 변수, 인벤토리, 기존 이벤트 등과 연결된다. 디버그 메뉴에서 변수 값과 아이템 수량을 수정하고 이벤트 로그를 확인할 수 있으며, 구조 검사는 사라진 미디어와 끊긴 참조 등을 알려 준다. 편집기 내부 미리보기와 전체 플레이 테스트를 각각 지원한다.",
+      "why_it_matters": "AI로 많은 대사를 만들더라도 결국 중요한 것은 작성된 문장 수가 아니라 특정 상태에서 올바른 분기가 등장하는지다. 조건 테스트와 플레이어에게 공개할 문장을 분리하면 수정 범위를 좁히기 쉽고, 실행 로그가 있으면 발생한 분기 이유를 추적할 수 있다.",
+      "developer_view": "개인 게임용 창작 도구에도 퀘스트 전·후 상태를 임시로 전환하는 대화 미리보기, 예상 선택지와 이벤트 로그를 추가하는 접근이 유용하다. Talescape 기본 앱은 무료지만 별도 계정이 필요하고 개별 스토리는 유료일 수 있다. 한국어 UI, Unity/Godot 내보내기와 편집기 실사용은 확인하지 않았다.",
+      "summary": "Aureola의 Talescape가 30일 개발사 발표를 통해 Steam 얼리 액세스를 알렸다. 비주얼 노벨과 포인트 앤 클릭 이야기 제작 도구로, 코딩 없이 대화·아이템·조건을 연결하고 플레이 가능한 형태로 미리 살펴볼 수 있다. 한국 Steam API에서도 출시 상태와 무료 기본 앱을 확인했다.",
+      "checked": "2026-12-31",
+      "source": "Talescape 개발자 출시 공지",
+      "url": "https://talescape.com/en/about/journal/talescape-is-now-in-early-access-on-steam",
+      "sources": [
+        {
+          "label": "Talescape 개발자 출시 공지",
+          "url": "https://talescape.com/en/about/journal/talescape-is-now-in-early-access-on-steam",
+          "accessed": "2026-12-31",
+          "published": "2026-12-30"
+        },
+        {
+          "label": "Steam 공식 제품 페이지",
+          "url": "https://store.steampowered.com/app/4126730/?l=english",
+          "accessed": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "brief",
+      "title": "뒤늦게 확인한 소식: Godot에서 표시용 메시와 그림자 메시의 LOD 차이가 크래시로 이어지는 사례",
+      "published": "2026-12-29",
+      "tags": [
+        "Godot",
+        "렌더링",
+        "LOD",
+        "그림자"
+      ],
+      "short_summary": "29일 등록된 이슈 #127010은 표시용 메시에는 거리에 따른 단순화 단계가 있지만 별도 그림자 메시에는 해당 단계가 없는 상황에서 Vulkan Forward+와 Mobile이 크래시한 사례다. 앞서 열린 #126966은 실제 그리는 표면에 존재하는 LOD까지만 선택하고 별도 단계가 없으면 기본 인덱스를 쓰도록 제안한다. 아직 열린 PR이며, 자체 제작 그림자 메시를 쓰는 에셋은 카메라 거리 변화 시 실루엣과 그림자를 함께 확인하는 것이 좋다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "29일 등록된 이슈 #127010은 표시용 메시에는 거리에 따른 단순화 단계가 있지만 별도 그림자 메시에는 해당 단계가 없는 상황에서 Vulkan Forward+와 Mobile이 크래시한 사례다. 앞서 열린 #126966은 실제 그리는 표면에 존재하는 LOD까지만 선택하고 별도 단계가 없으면 기본 인덱스를 쓰도록 제안한다. 아직 열린 PR이며, 자체 제작 그림자 메시를 쓰는 에셋은 카메라 거리 변화 시 실루엣과 그림자를 함께 확인하는 것이 좋다.",
+      "checked": "2026-12-31",
+      "source": "Godot 재현 이슈 #127010",
+      "url": "https://github.com/godotengine/godot/issues/127010",
+      "sources": [
+        {
+          "label": "Godot 재현 이슈 #127010",
+          "url": "https://github.com/godotengine/godot/issues/127010",
+          "accessed": "2026-12-31",
+          "published": "2026-12-29"
+        },
+        {
+          "label": "Godot 수정 제안 #126966",
+          "url": "https://github.com/godotengine/godot/pull/126966",
+          "accessed": "2026-12-31",
+          "published": "2026-12-28"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "brief",
+      "title": "Unreal 커뮤니티 학습 자료: 체력 컴포넌트와 이벤트를 이용한 모듈형 구조",
+      "published": "2026-12-30",
+      "tags": [
+        "Unreal",
+        "컴포넌트",
+        "이벤트",
+        "아키텍처"
+      ],
+      "short_summary": "30일 Epic 개발자 커뮤니티에 체력 컴포넌트와 이벤트 디스패처를 사용해 UI, 플레이어, 피해 영역을 연결하는 학습 자료가 공개됐다. 체력 데이터를 한곳에서 관리하고 UI나 다른 객체는 변경 이벤트를 받도록 분리하는 방식은 Unity나 Godot에도 적용할 수 있는 설계 원리다. 공식 엔진 기능 발표가 아니라 커뮤니티 튜토리얼이다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "30일 Epic 개발자 커뮤니티에 체력 컴포넌트와 이벤트 디스패처를 사용해 UI, 플레이어, 피해 영역을 연결하는 학습 자료가 공개됐다. 체력 데이터를 한곳에서 관리하고 UI나 다른 객체는 변경 이벤트를 받도록 분리하는 방식은 Unity나 Godot에도 적용할 수 있는 설계 원리다. 공식 엔진 기능 발표가 아니라 커뮤니티 튜토리얼이다.",
+      "checked": "2026-12-31",
+      "source": "Epic 커뮤니티 튜토리얼 소개",
+      "url": "https://forums.unrealengine.com/t/community-tutorial-making-modular-architecture-with-components-and-dispatchers/2891168",
+      "sources": [
+        {
+          "label": "Epic 커뮤니티 튜토리얼 소개",
+          "url": "https://forums.unrealengine.com/t/community-tutorial-making-modular-architecture-with-components-and-dispatchers/2891168",
+          "accessed": "2026-12-31",
+          "published": "2026-12-30"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "deep",
+      "title": "명일방주 엔드필드 2.0: 신규 지역 정착지 경영과 복귀 동선, PC 레이 트레이싱 개선",
+      "published": "2026-12-30",
+      "tags": [
+        "엔드필드",
+        "공장 자동화",
+        "게임 디자인",
+        "레이 트레이싱",
+        "복귀"
+      ],
+      "short_summary": "30일 개발자 공지는 2027년 1월 7일 엔드필드 2.0에서 신규 지역 백악주에 정착지 경영 중심의 공장 시스템을 도입하고, 세 지역의 자동화 운용 규칙과 스토리 조기 입장 기능을 변경한다고 밝혔다. PC 레이 트레이싱 최적화도 함께 예고했다. 기존 지역 공장을 새 방식으로 전부 바꾸는 것은 아니다.",
+      "easy_explainer": "새 지역에서는 주민에게 필요한 물품을 공급해 거주 환경을 개선하고 인구와 생산 자원을 늘린다. 1.0 초반에 멈췄던 플레이어도 업데이트 뒤 초반 메인 임무인 기지 구출을 마치면 이벤트 화면의 상시 조기 해금으로 새 지역을 즐길 수 있으며, 이전 챕터 진도는 보존된다.",
+      "technical_context": "세 지역 자동화 코어가 모두 해금되면 최대 두 지역만 실시간 생산하고 나머지는 지역 교환 재화를 얻는 자동 운용 모드로 동작한다. 최신 코어 지역과 현재 방문한 지역 또는 설정한 보조 지역이 우선된다. 설정하지 않은 세 번째 지역을 방문하면 기존 보조 지역이 잠시 자동 운용으로 전환되며 떠나거나 접속을 종료하면 설정한 지역이 다시 실시간 운용으로 복귀한다.",
+      "why_it_matters": "이 변화는 새 지역에서 복잡한 생산 배선 대신 요구 물품의 배분과 정착지 확장에 집중할 수 있게 하고 기존 생산 설비는 보존한다. 렌더링 측면에서는 개발사가 월드 공간 조명 캐시, 통합 재질 평가, 동적 연산 분배, 시간·공간 노이즈 제거를 적용할 계획을 공개했다. RTX 2070에서 1080p 레이 트레이싱을 켤 수 있다는 개발사 설명은 실제 FPS 보장이 아니다.",
+      "developer_view": "라이브 서비스에서 시스템 개편은 기존 플레이어의 투자와 복귀 플레이어의 진입 장벽을 동시에 고려해야 한다. 새 규칙과 기존 데이터의 공존, 지역 전환 시 생산 정산, 이어하기 상태를 따로 검증하는 것이 중요하다. 현재 발표는 1월 7일 예정 기능이며 실제 배포 및 성능 검증은 이후에 가능하다.",
+      "summary": "30일 개발자 공지는 2027년 1월 7일 엔드필드 2.0에서 신규 지역 백악주에 정착지 경영 중심의 공장 시스템을 도입하고, 세 지역의 자동화 운용 규칙과 스토리 조기 입장 기능을 변경한다고 밝혔다. PC 레이 트레이싱 최적화도 함께 예고했다. 기존 지역 공장을 새 방식으로 전부 바꾸는 것은 아니다.",
+      "checked": "2026-12-31",
+      "source": "엔드필드 2.0 공식 개발자 공지",
+      "url": "https://endfield.gryphline.com/en-us/news/3821",
+      "sources": [
+        {
+          "label": "엔드필드 2.0 공식 개발자 공지",
+          "url": "https://endfield.gryphline.com/en-us/news/3821",
+          "accessed": "2026-12-31",
+          "published": "2026-12-30"
+        },
+        {
+          "label": "공식 한국어 버전 소개",
+          "url": "https://endfield.gryphline.com/ko-kr/news/7011",
+          "accessed": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "일곱 개의 대죄 Origin 3.0: 신규 영웅의 무기 구조를 단순화하고 성장 콘텐츠 추가",
+      "published": "2026-12-30",
+      "tags": [
+        "넷마블",
+        "오픈월드 RPG",
+        "전투",
+        "업데이트"
+      ],
+      "short_summary": "12월 30일 3.0 업데이트 점검이 완료됐다는 공식 Steam 공지를 확인했다. 이번 버전 이후 출시되는 신규 영웅은 무기 3종 대신 하나의 스킬 세트와 속성을 사용하며 2.5 이전 기존 영웅은 기존 방식을 유지한다. 신규 영웅 어설트 모드 멜리오다스와 메인 스토리 Act 19, 성장 콘텐츠 몽환의 틈이 추가돼 전투 구조와 신규 콘텐츠를 함께 조정한다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "12월 30일 3.0 업데이트 점검이 완료됐다는 공식 Steam 공지를 확인했다. 이번 버전 이후 출시되는 신규 영웅은 무기 3종 대신 하나의 스킬 세트와 속성을 사용하며 2.5 이전 기존 영웅은 기존 방식을 유지한다. 신규 영웅 어설트 모드 멜리오다스와 메인 스토리 Act 19, 성장 콘텐츠 몽환의 틈이 추가돼 전투 구조와 신규 콘텐츠를 함께 조정한다.",
+      "checked": "2026-12-31",
+      "source": "Origin 공식 3.0 업데이트 상세",
+      "url": "https://store.steampowered.com/news/app/3679080/view/1852363463770947",
+      "sources": [
+        {
+          "label": "Origin 공식 3.0 업데이트 상세",
+          "url": "https://store.steampowered.com/news/app/3679080/view/1852363463770947",
+          "accessed": "2026-12-31",
+          "published": "2026-12-30"
+        },
+        {
+          "label": "Origin 공식 점검 완료 안내",
+          "url": "https://store.steampowered.com/news/app/3679080/view/1852363463770901",
+          "accessed": "2026-12-31",
+          "published": "2026-12-30"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "스타투유: 3D 아이돌 육성 게임 신규 그룹과 국내 CBT 일정 공개",
+      "published": "2026-12-30",
+      "tags": [
+        "아이돌",
+        "육성",
+        "리듬",
+        "CBT"
+      ],
+      "short_summary": "엘리멘타는 신규 아이돌 게임 스타투유에 그룹 PH:X를 공개하고 2027년 1월 12일 국내 첫 CBT를 시작한다고 밝혔다. 이용자가 그룹을 육성하며 앨범과 공연, 일상 및 이야기 콘텐츠를 경험하는 모바일 3D 게임이다. 30일 공개된 것은 신규 그룹과 플레이 소개 및 테스트 일정이며 정식 출시일은 아직 확인되지 않았다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "엘리멘타는 신규 아이돌 게임 스타투유에 그룹 PH:X를 공개하고 2027년 1월 12일 국내 첫 CBT를 시작한다고 밝혔다. 이용자가 그룹을 육성하며 앨범과 공연, 일상 및 이야기 콘텐츠를 경험하는 모바일 3D 게임이다. 30일 공개된 것은 신규 그룹과 플레이 소개 및 테스트 일정이며 정식 출시일은 아직 확인되지 않았다.",
+      "checked": "2026-12-31",
+      "source": "엘리멘타 배포 보도자료",
+      "url": "https://www.gamespress.com/StarToU-Unveils-New-Idol-Group-PHX-The-Stargazer-Test-Set-for-Mid-Janu",
+      "sources": [
+        {
+          "label": "엘리멘타 배포 보도자료",
+          "url": "https://www.gamespress.com/StarToU-Unveils-New-Idol-Group-PHX-The-Stargazer-Test-Set-for-Mid-Janu",
+          "accessed": "2026-12-31",
+          "published": "2026-12-30"
+        },
+        {
+          "label": "국내 테스트 일정 보도",
+          "url": "https://www.gamemeca.com/view.php?gid=1786644",
+          "accessed": "2026-12-31",
+          "published": "2026-12-30"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "포장식품 산업: 컨베이어 생산부터 판매 가격과 창고까지 관리하는 경영 게임",
+      "published": "2026-12-30",
+      "tags": [
+        "Steam",
+        "공장 자동화",
+        "경제",
+        "경영 시뮬레이션"
+      ],
+      "short_summary": "원료를 컨베이어와 가공 설비에 연결해 포장식품을 만드는 공장 경영 게임이 30일 판매를 시작했다. 생산량뿐 아니라 재고, 구매량과 상점 가격을 함께 관리해 공급망과 경영 판단이 연결되는 구조다. 한국 Steam에서 판매 상태와 한국어 지원을 확인했다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "원료를 컨베이어와 가공 설비에 연결해 포장식품을 만드는 공장 경영 게임이 30일 판매를 시작했다. 생산량뿐 아니라 재고, 구매량과 상점 가격을 함께 관리해 공급망과 경영 판단이 연결되는 구조다. 한국 Steam에서 판매 상태와 한국어 지원을 확인했다.",
+      "checked": "2026-12-31",
+      "source": "한국 Steam 포장식품 산업",
+      "url": "https://store.steampowered.com/app/5705460/?l=koreana",
+      "sources": [
+        {
+          "label": "한국 Steam 포장식품 산업",
+          "url": "https://store.steampowered.com/app/5705460/?l=koreana",
+          "accessed": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "OverPick Warehouse Chaos: 1~8인 협동 창고 운영 게임 정식 출시",
+      "published": "2026-12-30",
+      "tags": [
+        "Steam",
+        "협동",
+        "물류",
+        "경영 시뮬레이션"
+      ],
+      "short_summary": "상품을 골라 포장하고 분류한 후 트럭에 실어 보내는 1인칭 협동 창고 게임이 30일 출시됐다. 약 500종 상품을 비롯해 직원 고용, 자동화 로봇, 자체 배송 등으로 작업 규모를 확장할 수 있다고 소개한다. 한국 Steam에서 판매와 한국어 지원을 확인했으며 실제 8인 멀티플레이 품질은 검증하지 않았다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "상품을 골라 포장하고 분류한 후 트럭에 실어 보내는 1인칭 협동 창고 게임이 30일 출시됐다. 약 500종 상품을 비롯해 직원 고용, 자동화 로봇, 자체 배송 등으로 작업 규모를 확장할 수 있다고 소개한다. 한국 Steam에서 판매와 한국어 지원을 확인했으며 실제 8인 멀티플레이 품질은 검증하지 않았다.",
+      "checked": "2026-12-31",
+      "source": "OverPick 한국 Steam 상점",
+      "url": "https://store.steampowered.com/app/4046380/?l=koreana",
+      "sources": [
+        {
+          "label": "OverPick 한국 Steam 상점",
+          "url": "https://store.steampowered.com/app/4046380/?l=koreana",
+          "accessed": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "While The Fallen Sleep: 낮에는 건설하고 밤에는 방어하는 생존 RTS 얼리 액세스",
+      "published": "2026-12-30",
+      "tags": [
+        "Steam",
+        "RTS",
+        "생존",
+        "인디"
+      ],
+      "short_summary": "1인 개발자가 만든 다크 판타지 실시간 전략 게임이 30일 얼리 액세스로 출시됐다. 낮에는 정착지와 병력을 정비하고 밤에는 침입을 막으며 50일 밤을 버티는 구조로, 쓰러진 병력이 적으로 되돌아오는 규칙이 특징이다. 한국 Steam에서 판매 및 한국어 지원을 확인했으며 개발사는 일부 게임 콘텐츠 제작에 생성형 AI를 활용했다고 표시했다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "1인 개발자가 만든 다크 판타지 실시간 전략 게임이 30일 얼리 액세스로 출시됐다. 낮에는 정착지와 병력을 정비하고 밤에는 침입을 막으며 50일 밤을 버티는 구조로, 쓰러진 병력이 적으로 되돌아오는 규칙이 특징이다. 한국 Steam에서 판매 및 한국어 지원을 확인했으며 개발사는 일부 게임 콘텐츠 제작에 생성형 AI를 활용했다고 표시했다.",
+      "checked": "2026-12-31",
+      "source": "While The Fallen Sleep 한국 Steam 상점",
+      "url": "https://store.steampowered.com/app/5822630/?l=koreana",
+      "sources": [
+        {
+          "label": "While The Fallen Sleep 한국 Steam 상점",
+          "url": "https://store.steampowered.com/app/5822630/?l=koreana",
+          "accessed": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "domain": "ai",
+      "category": "ai",
+      "depth": "brief",
+      "title": "뒤늦게 확인한 소식: Kimi K3.2 Flash API 문서 공개와 추론 단계별 비용 제어",
+      "published": "2026-12-28",
+      "tags": [
+        "Kimi",
+        "LLM",
+        "API",
+        "토큰 비용"
+      ],
+      "short_summary": "12월 22일 앱 중심으로 발표했던 K3.2 Flash는 28일 API 제공 소식이 나왔으며 31일 조사에서는 공식 API 모델 목록과 호출 가이드, 가격 및 중국어 변경 기록을 확인했다. 입력·출력 100만 토큰당 각각 0.30달러와 1.20달러, 캐시 적중 입력은 0.006달러로 안내된다. 추론 수준은 다섯 단계이며 기본값 max로 긴 추론이 생길 수 있어 반복적인 데이터 추출 작업은 낮은 수준과 출력 형식을 명시하는 것이 좋다. API 유료 호출 및 모델 가중치 공개는 직접 확인하지 않았다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "12월 22일 앱 중심으로 발표했던 K3.2 Flash는 28일 API 제공 소식이 나왔으며 31일 조사에서는 공식 API 모델 목록과 호출 가이드, 가격 및 중국어 변경 기록을 확인했다. 입력·출력 100만 토큰당 각각 0.30달러와 1.20달러, 캐시 적중 입력은 0.006달러로 안내된다. 추론 수준은 다섯 단계이며 기본값 max로 긴 추론이 생길 수 있어 반복적인 데이터 추출 작업은 낮은 수준과 출력 형식을 명시하는 것이 좋다. API 유료 호출 및 모델 가중치 공개는 직접 확인하지 않았다.",
+      "checked": "2026-12-31",
+      "source": "Kimi API 공식 모델 가이드",
+      "url": "https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart",
+      "sources": [
+        {
+          "label": "Kimi API 공식 모델 가이드",
+          "url": "https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart",
+          "accessed": "2026-12-31"
+        },
+        {
+          "label": "Kimi API 공식 변경 로그",
+          "url": "https://platform.kimi.com/docs/changelog",
+          "accessed": "2026-12-31"
+        },
+        {
+          "label": "Kimi API 공개 소식 28일 갱신",
+          "url": "https://timesof.ai/2026/12/moonshot-launches-kimi-k3-2-flash",
+          "accessed": "2026-12-31",
+          "published": "2026-12-28"
+        }
+      ]
+    }
+  ],
+  "original_markdown": "# 2026-12-31 게임·AI 데일리 브리핑\n\n12월 31일 목요일 오전 조사 기준. 멀티플레이 이펙트 중복, 셰이더 베이커, 대화 분기 검증 등 실제 개발 사례를 먼저 살폈다. 엔드필드 2.0의 공장·복귀·렌더링 개편과 국내외 신작·업데이트 및 뒤늦게 확인한 Kimi API 제공 소식을 정리했다.\n\n## 1. 뒤늦게 확인한 소식: PSEUDO 개발 기록: 보스 타격 이펙트가 멀티플레이에서 중복 재생되지 않도록 개선\n\n게임 개발 · 2026-12-29 · 심층\n\n### 핵심 요약\n\nIn Goo Lee가 29일 공개한 UE5 액션 게임 PSEUDO 개발 기록에서는 하나의 Anim Notify로 지면 충격의 먼지, 균열 데칼, 효과음, 카메라 흔들림을 동기화한 사례를 다룬다. 호스트와 클라이언트 각 한 명의 테스트에서는 중복 필터 적용 전 클라이언트에서 세 번 추가 발동했으며, 적용 후 7번의 공격에서 각 기기당 한 번씩 재생됐다고 보고했다.\n\n### 쉽게 이해하기\n\n타격 모션의 특정 프레임에 효과를 연결하면 지면을 내리치는 순간과 먼지·소리가 어색하게 엇갈리는 현상을 줄일 수 있다. 다만 멀티플레이에서 같은 애니메이션 알림이 복제된 객체에서 재발동하면 효과가 중첩되어 실제 공격이 두 번 일어난 것처럼 보일 수 있다.\n\n### 작동 원리와 배경\n\n개발자는 애니메이션 몽타주와 메시별로 중복 재생을 제한하고 카메라 흔들림은 각 기기의 로컬 플레이어에게 적용했다. 테스트 로그는 7개 동작에 대해 서버 7회와 클라이언트 7회를 기록했다. 몽타주가 중복된 내부 원인은 조사하지 않았고 기존의 다른 알림에도 똑같은 필터가 적용된 것은 아니다.\n\n### 왜 중요한가\n\n시각적 타격감과 실제 피해 판정은 서로 다른 책임을 가져야 한다. 애니메이션이나 이펙트 재생이 실패하거나 두 번 들어와도 HP·스테이지 상태가 바뀌는 횟수는 달라지지 않아야 한다. 해당 프로젝트에서 60 FPS 목표가 달성되지 않은 문제는 별개이며 이번 수정이 성능 개선을 증명하지는 않는다.\n\n### 개발자 관점\n\n엔진에 관계없이 전투 로직에서 확정한 이벤트와 연출을 분리하고, 재시작을 넘어선 중복 처리는 실행 ID와 이벤트 번호를 조합해 구분하는 것을 권한다. 같은 공격을 두 번 전달하거나 씬 전환 뒤 오래된 콜백이 도착하는 경우까지 검증하자. 개발자의 시간 기반 연출 필터를 피해 판정 규칙에 그대로 사용하지 않는다.\n\n### 출처\n\n- [PSEUDO 개발자 기록](https://devcol.net/blog/2026-12-29-pseudo-ground-slam-anim-notify-niagara-decal-camera-shake) (2026-12-29)\n\n## 2. Godot 셰이더 베이커: 편집기와 대상 플랫폼의 렌더링 형식이 다를 때 발생하는 문제\n\n게임 개발 · 2026-12-30 · 심층\n\n### 핵심 요약\n\nGodot #127034는 셰이더를 미리 컴파일하는 베이커가 편집기에서 사용 중인 렌더링 장치의 형식을 따르는 문제를 수정하려는 열린 PR이다. 30일 원인 분석과 연결된 이슈는 macOS에서 내보낸 Android 빌드가 특정 기기에서 기동 직후 크래시하는 사례를 기록했다.\n\n### 쉽게 이해하기\n\nPC에서 게임을 편집할 때 정상적으로 보인다고 해서 모바일 빌드도 같은 방식으로 GPU 프로그램을 읽는 것은 아니다. 미리 만든 셰이더 파일이 실행 장치가 요구하는 형식과 맞지 않으면 실제 화면을 그리기 전에 렌더링 파이프라인 생성에 실패할 수 있다.\n\n### 작동 원리와 배경\n\nGodot 셰이더 베이커는 소스를 중간 표현으로 컴파일한다. Vulkan은 SPIR-V, Direct3D 12와 Metal은 다른 형식을 사용한다. 제출자는 베이킹 대상이 편집기 장치와 다를 때 컴파일 함수에 전달되는 컨테이너 형식이 잘못될 수 있다고 설명하고, 이를 명시적으로 넘기도록 변경했다.\n\n### 왜 중요한가\n\n문제 보고자는 Galaxy A53에서 베이커를 켠 빌드가 실패하고 끈 빌드는 정상 실행된다고 설명했다. 동일 계열 GPU가 장착된 다른 기기는 동작했다고 하므로 특정 드라이버와 내보내기 설정까지 포함한 비교가 중요하다. 모든 Android 기기나 모든 셰이더가 영향을 받는다는 증거는 아니다.\n\n### 개발자 관점\n\n교차 플랫폼 프로젝트는 동일한 작은 테스트 씬을 목표 기기별로 빌드하고 첫 화면·파이프라인 오류·셰이더 캐시 조건을 수집하자. 편집기 Play만으로 배포 검증을 대체하지 말고 베이커 켜짐과 꺼짐을 별도 비교하자. PR은 정식 패치가 아니며 재현 로그는 제보자가 제공한 것이다.\n\n### 출처\n\n- [Godot 수정 제안 #127034](https://github.com/godotengine/godot/pull/127034) (2026-12-30)\n- [Android 재현 이슈 #127025](https://github.com/godotengine/godot/issues/127025) (2026-12-30)\n- [Godot 파이프라인 컴파일 문서](https://docs.godotengine.org/en/stable/tutorials/performance/pipeline_compilations.html)\n\n## 3. Talescape 얼리 액세스: 퀘스트 조건을 바꾸면서 대화 분기를 바로 검증하는 편집기\n\n게임 개발 · 2026-12-30 · 심층\n\n### 핵심 요약\n\nAureola의 Talescape가 30일 개발사 발표를 통해 Steam 얼리 액세스를 알렸다. 비주얼 노벨과 포인트 앤 클릭 이야기 제작 도구로, 코딩 없이 대화·아이템·조건을 연결하고 플레이 가능한 형태로 미리 살펴볼 수 있다. 한국 Steam API에서도 출시 상태와 무료 기본 앱을 확인했다.\n\n### 쉽게 이해하기\n\nNPC 대화가 퀘스트 완료 여부에 따라 바뀐다면 처음부터 플레이해 조건을 다시 만족시킬 필요 없이 테스트 중 변수만 바꾸고 같은 대화를 실행하면 된다. 조건이 참일 때만 특정 선택지가 보이는지 확인하기 쉽다.\n\n### 작동 원리와 배경\n\n개발사 설명에 따르면 대화 그래프의 조건은 변수, 인벤토리, 기존 이벤트 등과 연결된다. 디버그 메뉴에서 변수 값과 아이템 수량을 수정하고 이벤트 로그를 확인할 수 있으며, 구조 검사는 사라진 미디어와 끊긴 참조 등을 알려 준다. 편집기 내부 미리보기와 전체 플레이 테스트를 각각 지원한다.\n\n### 왜 중요한가\n\nAI로 많은 대사를 만들더라도 결국 중요한 것은 작성된 문장 수가 아니라 특정 상태에서 올바른 분기가 등장하는지다. 조건 테스트와 플레이어에게 공개할 문장을 분리하면 수정 범위를 좁히기 쉽고, 실행 로그가 있으면 발생한 분기 이유를 추적할 수 있다.\n\n### 개발자 관점\n\n개인 게임용 창작 도구에도 퀘스트 전·후 상태를 임시로 전환하는 대화 미리보기, 예상 선택지와 이벤트 로그를 추가하는 접근이 유용하다. Talescape 기본 앱은 무료지만 별도 계정이 필요하고 개별 스토리는 유료일 수 있다. 한국어 UI, Unity/Godot 내보내기와 편집기 실사용은 확인하지 않았다.\n\n### 출처\n\n- [Talescape 개발자 출시 공지](https://talescape.com/en/about/journal/talescape-is-now-in-early-access-on-steam) (2026-12-30)\n- [Steam 공식 제품 페이지](https://store.steampowered.com/app/4126730/?l=english)\n\n## 4. 뒤늦게 확인한 소식: Godot에서 표시용 메시와 그림자 메시의 LOD 차이가 크래시로 이어지는 사례\n\n게임 개발 · 2026-12-29 · 빠른 요약\n\n29일 등록된 이슈 #127010은 표시용 메시에는 거리에 따른 단순화 단계가 있지만 별도 그림자 메시에는 해당 단계가 없는 상황에서 Vulkan Forward+와 Mobile이 크래시한 사례다. 앞서 열린 #126966은 실제 그리는 표면에 존재하는 LOD까지만 선택하고 별도 단계가 없으면 기본 인덱스를 쓰도록 제안한다. 아직 열린 PR이며, 자체 제작 그림자 메시를 쓰는 에셋은 카메라 거리 변화 시 실루엣과 그림자를 함께 확인하는 것이 좋다.\n\n### 출처\n\n- [Godot 재현 이슈 #127010](https://github.com/godotengine/godot/issues/127010) (2026-12-29)\n- [Godot 수정 제안 #126966](https://github.com/godotengine/godot/pull/126966) (2026-12-28)\n\n## 5. Unreal 커뮤니티 학습 자료: 체력 컴포넌트와 이벤트를 이용한 모듈형 구조\n\n게임 개발 · 2026-12-30 · 빠른 요약\n\n30일 Epic 개발자 커뮤니티에 체력 컴포넌트와 이벤트 디스패처를 사용해 UI, 플레이어, 피해 영역을 연결하는 학습 자료가 공개됐다. 체력 데이터를 한곳에서 관리하고 UI나 다른 객체는 변경 이벤트를 받도록 분리하는 방식은 Unity나 Godot에도 적용할 수 있는 설계 원리다. 공식 엔진 기능 발표가 아니라 커뮤니티 튜토리얼이다.\n\n### 출처\n\n- [Epic 커뮤니티 튜토리얼 소개](https://forums.unrealengine.com/t/community-tutorial-making-modular-architecture-with-components-and-dispatchers/2891168) (2026-12-30)\n\n## 6. 명일방주 엔드필드 2.0: 신규 지역 정착지 경영과 복귀 동선, PC 레이 트레이싱 개선\n\n게임 전반 · 2026-12-30 · 심층\n\n### 핵심 요약\n\n30일 개발자 공지는 2027년 1월 7일 엔드필드 2.0에서 신규 지역 백악주에 정착지 경영 중심의 공장 시스템을 도입하고, 세 지역의 자동화 운용 규칙과 스토리 조기 입장 기능을 변경한다고 밝혔다. PC 레이 트레이싱 최적화도 함께 예고했다. 기존 지역 공장을 새 방식으로 전부 바꾸는 것은 아니다.\n\n### 쉽게 이해하기\n\n새 지역에서는 주민에게 필요한 물품을 공급해 거주 환경을 개선하고 인구와 생산 자원을 늘린다. 1.0 초반에 멈췄던 플레이어도 업데이트 뒤 초반 메인 임무인 기지 구출을 마치면 이벤트 화면의 상시 조기 해금으로 새 지역을 즐길 수 있으며, 이전 챕터 진도는 보존된다.\n\n### 작동 원리와 배경\n\n세 지역 자동화 코어가 모두 해금되면 최대 두 지역만 실시간 생산하고 나머지는 지역 교환 재화를 얻는 자동 운용 모드로 동작한다. 최신 코어 지역과 현재 방문한 지역 또는 설정한 보조 지역이 우선된다. 설정하지 않은 세 번째 지역을 방문하면 기존 보조 지역이 잠시 자동 운용으로 전환되며 떠나거나 접속을 종료하면 설정한 지역이 다시 실시간 운용으로 복귀한다.\n\n### 왜 중요한가\n\n이 변화는 새 지역에서 복잡한 생산 배선 대신 요구 물품의 배분과 정착지 확장에 집중할 수 있게 하고 기존 생산 설비는 보존한다. 렌더링 측면에서는 개발사가 월드 공간 조명 캐시, 통합 재질 평가, 동적 연산 분배, 시간·공간 노이즈 제거를 적용할 계획을 공개했다. RTX 2070에서 1080p 레이 트레이싱을 켤 수 있다는 개발사 설명은 실제 FPS 보장이 아니다.\n\n### 개발자 관점\n\n라이브 서비스에서 시스템 개편은 기존 플레이어의 투자와 복귀 플레이어의 진입 장벽을 동시에 고려해야 한다. 새 규칙과 기존 데이터의 공존, 지역 전환 시 생산 정산, 이어하기 상태를 따로 검증하는 것이 중요하다. 현재 발표는 1월 7일 예정 기능이며 실제 배포 및 성능 검증은 이후에 가능하다.\n\n### 출처\n\n- [엔드필드 2.0 공식 개발자 공지](https://endfield.gryphline.com/en-us/news/3821) (2026-12-30)\n- [공식 한국어 버전 소개](https://endfield.gryphline.com/ko-kr/news/7011)\n\n## 7. 일곱 개의 대죄 Origin 3.0: 신규 영웅의 무기 구조를 단순화하고 성장 콘텐츠 추가\n\n게임 전반 · 2026-12-30 · 빠른 요약\n\n12월 30일 3.0 업데이트 점검이 완료됐다는 공식 Steam 공지를 확인했다. 이번 버전 이후 출시되는 신규 영웅은 무기 3종 대신 하나의 스킬 세트와 속성을 사용하며 2.5 이전 기존 영웅은 기존 방식을 유지한다. 신규 영웅 어설트 모드 멜리오다스와 메인 스토리 Act 19, 성장 콘텐츠 몽환의 틈이 추가돼 전투 구조와 신규 콘텐츠를 함께 조정한다.\n\n### 출처\n\n- [Origin 공식 3.0 업데이트 상세](https://store.steampowered.com/news/app/3679080/view/1852363463770947) (2026-12-30)\n- [Origin 공식 점검 완료 안내](https://store.steampowered.com/news/app/3679080/view/1852363463770901) (2026-12-30)\n\n## 8. 스타투유: 3D 아이돌 육성 게임 신규 그룹과 국내 CBT 일정 공개\n\n게임 전반 · 2026-12-30 · 빠른 요약\n\n엘리멘타는 신규 아이돌 게임 스타투유에 그룹 PH:X를 공개하고 2027년 1월 12일 국내 첫 CBT를 시작한다고 밝혔다. 이용자가 그룹을 육성하며 앨범과 공연, 일상 및 이야기 콘텐츠를 경험하는 모바일 3D 게임이다. 30일 공개된 것은 신규 그룹과 플레이 소개 및 테스트 일정이며 정식 출시일은 아직 확인되지 않았다.\n\n### 출처\n\n- [엘리멘타 배포 보도자료](https://www.gamespress.com/StarToU-Unveils-New-Idol-Group-PHX-The-Stargazer-Test-Set-for-Mid-Janu) (2026-12-30)\n- [국내 테스트 일정 보도](https://www.gamemeca.com/view.php?gid=1786644) (2026-12-30)\n\n## 9. 포장식품 산업: 컨베이어 생산부터 판매 가격과 창고까지 관리하는 경영 게임\n\n게임 전반 · 2026-12-30 · 빠른 요약\n\n원료를 컨베이어와 가공 설비에 연결해 포장식품을 만드는 공장 경영 게임이 30일 판매를 시작했다. 생산량뿐 아니라 재고, 구매량과 상점 가격을 함께 관리해 공급망과 경영 판단이 연결되는 구조다. 한국 Steam에서 판매 상태와 한국어 지원을 확인했다.\n\n### 출처\n\n- [한국 Steam 포장식품 산업](https://store.steampowered.com/app/5705460/?l=koreana)\n\n## 10. OverPick Warehouse Chaos: 1~8인 협동 창고 운영 게임 정식 출시\n\n게임 전반 · 2026-12-30 · 빠른 요약\n\n상품을 골라 포장하고 분류한 후 트럭에 실어 보내는 1인칭 협동 창고 게임이 30일 출시됐다. 약 500종 상품을 비롯해 직원 고용, 자동화 로봇, 자체 배송 등으로 작업 규모를 확장할 수 있다고 소개한다. 한국 Steam에서 판매와 한국어 지원을 확인했으며 실제 8인 멀티플레이 품질은 검증하지 않았다.\n\n### 출처\n\n- [OverPick 한국 Steam 상점](https://store.steampowered.com/app/4046380/?l=koreana)\n\n## 11. While The Fallen Sleep: 낮에는 건설하고 밤에는 방어하는 생존 RTS 얼리 액세스\n\n게임 전반 · 2026-12-30 · 빠른 요약\n\n1인 개발자가 만든 다크 판타지 실시간 전략 게임이 30일 얼리 액세스로 출시됐다. 낮에는 정착지와 병력을 정비하고 밤에는 침입을 막으며 50일 밤을 버티는 구조로, 쓰러진 병력이 적으로 되돌아오는 규칙이 특징이다. 한국 Steam에서 판매 및 한국어 지원을 확인했으며 개발사는 일부 게임 콘텐츠 제작에 생성형 AI를 활용했다고 표시했다.\n\n### 출처\n\n- [While The Fallen Sleep 한국 Steam 상점](https://store.steampowered.com/app/5822630/?l=koreana)\n\n## 12. 뒤늦게 확인한 소식: Kimi K3.2 Flash API 문서 공개와 추론 단계별 비용 제어\n\nAI · 2026-12-28 · 빠른 요약\n\n12월 22일 앱 중심으로 발표했던 K3.2 Flash는 28일 API 제공 소식이 나왔으며 31일 조사에서는 공식 API 모델 목록과 호출 가이드, 가격 및 중국어 변경 기록을 확인했다. 입력·출력 100만 토큰당 각각 0.30달러와 1.20달러, 캐시 적중 입력은 0.006달러로 안내된다. 추론 수준은 다섯 단계이며 기본값 max로 긴 추론이 생길 수 있어 반복적인 데이터 추출 작업은 낮은 수준과 출력 형식을 명시하는 것이 좋다. API 유료 호출 및 모델 가중치 공개는 직접 확인하지 않았다.\n\n### 출처\n\n- [Kimi API 공식 모델 가이드](https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart)\n- [Kimi API 공식 변경 로그](https://platform.kimi.com/docs/changelog)\n- [Kimi API 공개 소식 28일 갱신](https://timesof.ai/2026/12/moonshot-launches-kimi-k3-2-flash) (2026-12-28)\n"
+}
