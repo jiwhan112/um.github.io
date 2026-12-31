@@ -1,0 +1,538 @@
+{
+  "date": "2027-01-01",
+  "title": "게임·AI 데일리 브리핑",
+  "intro": "1월 1일 금요일 오전 조사 기준. 동일 조건에서 전투 밸런스를 검증하는 방법, 파티클 위치 보존, 실시간 튜닝 도구 등 실제 개발에 연결되는 소식을 살폈다. 국내 전략 디펜스의 CBT 개선안과 PC 신작, POE2 핫픽스, Qwen 이미지 편집 신모델도 함께 정리했다.",
+  "items": [
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "Game-Anything: 똑같은 조건에서 전투 밸런스 변경 전후를 비교하는 하네스",
+      "published": "2026-12-31",
+      "tags": [
+        "게임 밸런스",
+        "시뮬레이션",
+        "재현성",
+        "엑셀",
+        "하네스"
+      ],
+      "short_summary": "Game-Anything는 12월 31일자로 게임 설계·콘텐츠 제작 기능을 10종 추가했다고 저장소에 발표했다. 개발팀이 제시한 총 39개 도구 중 특히 전투 수치 변경 전후의 동일 시드 비교와 엑셀 기반 수치 데이터의 버전 관리가 눈에 띈다. 이는 12월 28일 소개한 버그 재현용 입력 리플레이와는 다른 활용 사례다.",
+      "easy_explainer": "가령 방어력이 없고 공격력이 6 또는 7인 단순 전투를 생각해 보자. 체력 20의 적을 3턴 안에 쓰러뜨려야 한다면 공격력 6에서는 4턴, 7에서는 3턴이 필요하다. 평균 피해량이 조금 늘어나는 것보다 어떤 전투의 성공 조건이 바뀌는지 확인하는 것이 중요하다.",
+      "technical_context": "저장소의 밸런스 예제는 양쪽 캐릭터가 동시에 공격하고 공격력 변동과 방어력을 적용하는 단순 결투 모델이다. 변경 전후 각 대결에 동일한 난수 시드를 사용하고 개별 턴을 재생할 수 있다. 무승부는 절반 점수로 처리하므로 실제 분석 시 승·패·무승부를 나눠 보는 것이 좋다. XLSX 가져오기 코드는 수식, 오류값, 빈 셀, 날짜형 셀을 거부한다.",
+      "why_it_matters": "독립적인 산술 예시로 적 체력과 제한 턴이 각각 (18,3), (20,3), (21,3), (22,3), (25,4)인 다섯 상황에서 공격력 6을 7로 변경하면 필요 턴은 각각 3→3, 4→3, 4→3, 4→4, 5→4다. 세 상황은 목표를 새로 달성하고 하나는 기존 성공, 하나는 기존 실패를 유지한다. 평균에만 의존할 때 놓치기 쉬운 변화다.",
+      "developer_view": "개인 게임 하네스에도 수치 변경 전후의 조건·시드·버전·개별 결과를 함께 저장하는 작은 검증기를 둘 수 있다. 이 수치는 설명용 가상 사례이지 도구의 실행 결과가 아니다. 개발팀의 Unity/Godot/Node.js 수치 변경·복구 예시는 발표 자료이며, 별도 패키지 출시나 실제 게임 연동 검증은 하지 않았다.",
+      "summary": "Game-Anything는 12월 31일자로 게임 설계·콘텐츠 제작 기능을 10종 추가했다고 저장소에 발표했다. 개발팀이 제시한 총 39개 도구 중 특히 전투 수치 변경 전후의 동일 시드 비교와 엑셀 기반 수치 데이터의 버전 관리가 눈에 띈다. 이는 12월 28일 소개한 버그 재현용 입력 리플레이와는 다른 활용 사례다.",
+      "checked": "2027-01-01",
+      "source": "Game-Anything 12월 31일 공지 커밋",
+      "url": "https://github.com/HKUDS/Game-Anything/commit/bd119167f138c4926776eef0d618534754c02d64",
+      "sources": [
+        {
+          "label": "Game-Anything 12월 31일 공지 커밋",
+          "url": "https://github.com/HKUDS/Game-Anything/commit/bd119167f138c4926776eef0d618534754c02d64",
+          "accessed": "2027-01-01",
+          "published": "2026-12-31"
+        },
+        {
+          "label": "밸런스 도구 설계 문서",
+          "url": "https://github.com/HKUDS/Game-Anything/blob/bd119167f138c4926776eef0d618534754c02d64/harness/cli/lib/project/production/DESIGN.md",
+          "accessed": "2027-01-01",
+          "published": "2026-12-31"
+        },
+        {
+          "label": "XLSX 가져오기 소스",
+          "url": "https://github.com/HKUDS/Game-Anything/blob/bd119167f138c4926776eef0d618534754c02d64/harness/cli/lib/project/production/workbook.py",
+          "accessed": "2027-01-01"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "Godot 3D 파티클: 회전만 바꿨는데 자식 입자의 위치가 원점으로 이동하는 버그 수정 제안",
+      "published": "2026-12-31",
+      "tags": [
+        "Godot",
+        "파티클",
+        "행렬",
+        "Transform",
+        "렌더링"
+      ],
+      "short_summary": "Godot에서 3D 하위 방출기(Sub-emitter)의 Spawn Rotation 3D를 활성화하면 원래 입자 위치를 상속하지 않고 월드의 원점에서 새 입자가 생성된다는 버그가 보고됐다. 4.7 및 4.8 안정판에서 재현된 사례로, 12월 31일 이를 해결하는 PR #127049가 등록됐다.",
+      "easy_explainer": "불꽃이 (5, 2, 3) 좌표에서 터지면 그 자리에서 작은 불티가 생겨야 한다. 불티의 방향을 랜덤하게 회전시켜도 시작 위치까지 (0, 0, 0)으로 이동하면 안 된다. 원점에서만 테스트하면 두 결과가 같아 결함을 놓칠 수 있다.",
+      "technical_context": "3D 아핀 변환은 기저(Basis: 방향과 크기)와 이동(Translation: 위치)을 포함한다. 이 사례의 시작 처리에서 위치를 초기화한 뒤 복원하지 않은 것이 보고됐다. 수정 제안은 전체 4×4 행렬을 바꾸는 대신 좌상단 3×3 기저에만 회전을 적용해 위치 정보를 유지한다.",
+      "why_it_matters": "행렬 구조를 이해하고 있으면 이펙트 원점·부모 좌표·로컬 스케일 문제를 독립적으로 추적할 수 있다. 위치 보존과 회전 적용 횟수는 서로 다른 불변조건이므로 각각 검증해야 한다.",
+      "developer_view": "테스트 설계에서는 원점뿐 아니라 떨어진 위치, 부모가 회전된 경우, 여러 회전 값에서 초기 위치가 보존되는지 확인하는 것이 유용하다. 이 글은 수정 제안과 이슈를 확인한 것이며, 반영된 릴리스나 실제 엔진 테스트는 확인하지 않았다. 현재 PR은 검토 중이다.",
+      "summary": "Godot에서 3D 하위 방출기(Sub-emitter)의 Spawn Rotation 3D를 활성화하면 원래 입자 위치를 상속하지 않고 월드의 원점에서 새 입자가 생성된다는 버그가 보고됐다. 4.7 및 4.8 안정판에서 재현된 사례로, 12월 31일 이를 해결하는 PR #127049가 등록됐다.",
+      "checked": "2027-01-01",
+      "source": "Godot 수정 PR #127049",
+      "url": "https://github.com/godotengine/godot/pull/127049",
+      "sources": [
+        {
+          "label": "Godot 수정 PR #127049",
+          "url": "https://github.com/godotengine/godot/pull/127049",
+          "accessed": "2027-01-01",
+          "published": "2026-12-31"
+        },
+        {
+          "label": "원본 재현 이슈 #126758",
+          "url": "https://github.com/godotengine/godot/issues/126758",
+          "accessed": "2027-01-01",
+          "published": "2026-12-21"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "deep",
+      "title": "뒤늦게 확인한 소식: Unreal Engine에서 플레이 중 이동 수치를 조절하고 Data Asset에 저장하기",
+      "published": "2026-12-30",
+      "tags": [
+        "Unreal",
+        "게임 감각",
+        "에디터 툴",
+        "Data Asset",
+        "Blueprint"
+      ],
+      "short_summary": "DinoDana가 12월 29일 Epic Developer Community에 UE 5.8의 Editor Utility Widget으로 캐릭터 이동 속도 등의 수치를 플레이 중 조절하고 결과를 Primary Data Asset에 저장하는 학습 자료를 공개했다. 한국 시간으로는 30일에 해당하는 커뮤니티 게시물이다.",
+      "easy_explainer": "캐릭터 속도를 600에서 700으로 바꿔 본 뒤 매번 플레이를 종료하고 다시 실행하면 조작감의 차이를 비교하기 어렵다. 플레이 중 슬라이더를 바꿔 즉시 느껴 보고 마음에 드는 값을 명시적으로 저장하는 도구를 구성한다.",
+      "technical_context": "에디터 월드와 게임 실행 월드는 서로 다른 객체를 가진다. 예제에서는 캐릭터가 Begin Play 시 에셋의 초기값을 읽고, 에디터 도구가 실행 중인 캐릭터의 수치를 수정한 다음 저장 기능으로 변경값을 에셋에 반영한다. 튜토리얼은 도구가 비활성화되거나 값이 반영되지 않는 상황과 점프 높이의 속도·중력 관계도 다룬다.",
+      "why_it_matters": "반복 실험이 짧아지면 이동 속도, 감속, 점프 등의 조합을 더 많이 비교할 수 있다. 단순 런타임 변수 변경과 원본 설정 저장을 분리하면 임시 변경을 잃거나 의도치 않게 기본값을 수정하는 일을 줄일 수 있다.",
+      "developer_view": "Unity에서는 ScriptableObject, Godot에서는 Resource를 이용해 비슷한 설정 분리 패턴을 설계할 수 있다. 원본 저장과 리셋을 명시적 버튼으로 나누고 재실행 후에도 확정값이 유지되는지 확인하자. 이 글은 독립 커뮤니티 튜토리얼 소개이며 공식 엔진 신기능이나 다른 엔진 포팅 예제는 아니다.",
+      "summary": "DinoDana가 12월 29일 Epic Developer Community에 UE 5.8의 Editor Utility Widget으로 캐릭터 이동 속도 등의 수치를 플레이 중 조절하고 결과를 Primary Data Asset에 저장하는 학습 자료를 공개했다. 한국 시간으로는 30일에 해당하는 커뮤니티 게시물이다.",
+      "checked": "2027-01-01",
+      "source": "Epic 커뮤니티 튜토리얼 (12월 29일 표시)",
+      "url": "https://dev.epicgames.com/community/learning/tutorials/ZdnZw/tune-movement-live-with-an-editor-utility-widget-in-unreal-engine-5",
+      "sources": [
+        {
+          "label": "Epic 커뮤니티 튜토리얼 (12월 29일 표시)",
+          "url": "https://dev.epicgames.com/community/learning/tutorials/ZdnZw/tune-movement-live-with-an-editor-utility-widget-in-unreal-engine-5",
+          "accessed": "2027-01-01",
+          "published": "2026-12-29"
+        },
+        {
+          "label": "작성자 게시물",
+          "url": "https://forums.unrealengine.com/t/community-tutorial-tune-movement-live-with-an-editor-utility-widget-in-unreal-engine-5/2891057",
+          "accessed": "2027-01-01",
+          "published": "2026-12-29"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "brief",
+      "title": "뒤늦게 확인한 소식: Unity에서 RTS 유닛 대형을 브라우저로 설계하는 무료 도구",
+      "published": "2026-12-30",
+      "tags": [
+        "Unity",
+        "RTS",
+        "배치",
+        "좌표",
+        "툴"
+      ],
+      "short_summary": "RomaSoft 개발자가 Unity Discussions에서 대형 디자인 도구를 공개했다. 8가지 대형 프리셋에 유닛 수, 간격, 회전을 설정하고 전환을 미리 보며 좌표를 C# Vector3 배열 또는 JSON으로 내보낼 수 있다는 설명이다. 이는 대형의 목표 위치를 설계하는 도구로, 장애물 회피와 실제 경로 탐색까지 해결한다는 의미는 아니다. 발표는 12월 29일 UTC이며 직접 설치·실행 및 라이선스 세부 조건은 확인하지 않았다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "RomaSoft 개발자가 Unity Discussions에서 대형 디자인 도구를 공개했다. 8가지 대형 프리셋에 유닛 수, 간격, 회전을 설정하고 전환을 미리 보며 좌표를 C# Vector3 배열 또는 JSON으로 내보낼 수 있다는 설명이다. 이는 대형의 목표 위치를 설계하는 도구로, 장애물 회피와 실제 경로 탐색까지 해결한다는 의미는 아니다. 발표는 12월 29일 UTC이며 직접 설치·실행 및 라이선스 세부 조건은 확인하지 않았다.",
+      "checked": "2027-01-01",
+      "source": "개발자 발표",
+      "url": "https://discussions.unity.com/t/free-interactive-formation-designer-for-unity-rts-strategy-game-ai/1745113",
+      "sources": [
+        {
+          "label": "개발자 발표",
+          "url": "https://discussions.unity.com/t/free-interactive-formation-designer-for-unity-rts-strategy-game-ai/1745113",
+          "accessed": "2027-01-01",
+          "published": "2026-12-29"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "brief",
+      "title": "뒤늦게 확인한 소식: Unity의 이전 AssetBundle에서 MeshCollider가 충돌하지 않는 이슈",
+      "published": "2026-12-30",
+      "tags": [
+        "Unity",
+        "AssetBundle",
+        "MeshCollider",
+        "호환성"
+      ],
+      "short_summary": "12월 30일 Unity 이슈 토론에 6000.6 이전 버전으로 제작한 AssetBundle에서 읽기 불가능한 메시를 불러올 때 MeshCollider 충돌이 없어지는 문제(#29288)가 등록됐다. 해당 조건은 오래된 번들의 호환성과 메시의 CPU 읽기 가능 여부를 분리해 점검할 필요성을 보여준다. 자세한 영향 버전과 수정 버전은 공식 상세 페이지에서 확인되지 않아, 모든 6.6 프로젝트에서 발생하는 것으로 일반화할 수 없다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "12월 30일 Unity 이슈 토론에 6000.6 이전 버전으로 제작한 AssetBundle에서 읽기 불가능한 메시를 불러올 때 MeshCollider 충돌이 없어지는 문제(#29288)가 등록됐다. 해당 조건은 오래된 번들의 호환성과 메시의 CPU 읽기 가능 여부를 분리해 점검할 필요성을 보여준다. 자세한 영향 버전과 수정 버전은 공식 상세 페이지에서 확인되지 않아, 모든 6.6 프로젝트에서 발생하는 것으로 일반화할 수 없다.",
+      "checked": "2027-01-01",
+      "source": "Unity 공식 이슈 토론",
+      "url": "https://discussions.unity.com/t/meshcollider-has-no-collision-when-loading-an-assetbundle-built-before-6000-6-that-contains-a-non-readable-mesh-29288/1745131",
+      "sources": [
+        {
+          "label": "Unity 공식 이슈 토론",
+          "url": "https://discussions.unity.com/t/meshcollider-has-no-collision-when-loading-an-assetbundle-built-before-6000-6-that-contains-a-non-readable-mesh-29288/1745131",
+          "accessed": "2027-01-01",
+          "published": "2026-12-30"
+        },
+        {
+          "label": "Unity Issue Tracker",
+          "url": "https://issuetracker.unity.com/issues/29288",
+          "accessed": "2027-01-01"
+        }
+      ]
+    },
+    {
+      "domain": "game-dev",
+      "category": "game-dev",
+      "depth": "brief",
+      "title": "뒤늦게 확인한 소식: Godot Vulkan 깊이 텍스처 읽기와 투명 이펙트의 장치 손실 보고",
+      "published": "2026-12-30",
+      "tags": [
+        "Godot",
+        "Vulkan",
+        "셰이더",
+        "깊이 텍스처"
+      ],
+      "short_summary": "Godot 4.8 Forward+의 한 프로젝트에서 RTX 5060 Ti(드라이버 621.47)의 투명 이펙트가 깊이 텍스처를 읽을 때 장치 손실이 발생했다는 12월 30일 보고가 올라왔다. 해당 개발자는 기존 12회 중 5회 문제가 발생했고 직접 텍셀을 읽도록 14개 셰이더를 바꾼 뒤 14회가 정상 작동했다고 기록했다. 일반적인 texture 샘플링은 정규화 좌표를 이용하며 texelFetch는 정수 텍셀 좌표를 사용하므로 버퍼 해상도가 다를 때 좌표 변환을 구분해야 한다. 확인된 원인·공식 수정·RTX 5070 Ti 재현은 없으며 한 프로젝트의 관찰을 전체 GPU나 엔진의 문제로 판단하지 않는다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "Godot 4.8 Forward+의 한 프로젝트에서 RTX 5060 Ti(드라이버 621.47)의 투명 이펙트가 깊이 텍스처를 읽을 때 장치 손실이 발생했다는 12월 30일 보고가 올라왔다. 해당 개발자는 기존 12회 중 5회 문제가 발생했고 직접 텍셀을 읽도록 14개 셰이더를 바꾼 뒤 14회가 정상 작동했다고 기록했다. 일반적인 texture 샘플링은 정규화 좌표를 이용하며 texelFetch는 정수 텍셀 좌표를 사용하므로 버퍼 해상도가 다를 때 좌표 변환을 구분해야 한다. 확인된 원인·공식 수정·RTX 5070 Ti 재현은 없으며 한 프로젝트의 관찰을 전체 GPU나 엔진의 문제로 판단하지 않는다.",
+      "checked": "2027-01-01",
+      "source": "Godot 이슈 #127030",
+      "url": "https://github.com/godotengine/godot/issues/127030",
+      "sources": [
+        {
+          "label": "Godot 이슈 #127030",
+          "url": "https://github.com/godotengine/godot/issues/127030",
+          "accessed": "2027-01-01",
+          "published": "2026-12-30"
+        },
+        {
+          "label": "Godot 4.8 셰이더 함수 문서",
+          "url": "https://docs.godotengine.org/en/4.8/tutorials/shaders/shader_reference/shader_functions.html",
+          "accessed": "2027-01-01"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "deep",
+      "title": "게이트 오브 게이츠: CBT 이후 초반 진입 장벽과 전투 정보 표시 개선 계획",
+      "published": "2026-12-31",
+      "tags": [
+        "한국 게임",
+        "전략 디펜스",
+        "CBT",
+        "UX",
+        "UGC"
+      ],
+      "short_summary": "웹젠은 12월 31일 리트레일의 전략 디펜스 신작 게이트 오브 게이츠의 CBT 피드백 반영 계획을 발표했다. 12월 3~9일 한국·일본에서 진행한 테스트를 바탕으로 캐릭터 성장·전투 UI 및 엔드 콘텐츠의 개방 시점을 개선할 예정이다.",
+      "easy_explainer": "전투에서 무엇이 문제인지 알아볼 수 없는 난관과 전략적 선택이 필요한 난관은 다르다. 획득 가능한 성장 재화와 필요한 전투 정보를 초반부터 쉽게 파악하게 하고, 주요 콘텐츠를 너무 늦게 접하지 않도록 조정하는 방향이다.",
+      "technical_context": "발표에 따르면 일부 초반 스테이지 난이도와 재화 콘텐츠 참여 방식, 전술 정보를 보여 주는 UI 및 조작 편의성을 변경한다. 또한 스테이지 제작·공유 기능(UGC)을 중후반이 아닌 초중반에 경험할 수 있도록 해금 시점을 앞당긴다.",
+      "why_it_matters": "사용자가 제작하는 스테이지가 게임의 핵심 차별점이라면, 그 기능을 체험하기 전에 이탈하는 문제를 방지하는 설계가 중요하다. 단순히 전체 난이도를 낮추는 것보다 이해도와 콘텐츠 접근 시점을 개선하는 사례로 볼 수 있다.",
+      "developer_view": "캐릭터 일상복을 게임 플레이로 얻도록 변경하고 호감도·개별 이야기 및 스킬 연출도 보강할 계획이다. 현재 목표는 2027년 상반기 출시이며, 실제 구현 완료 및 구체적인 날짜가 발표된 것은 아니다.",
+      "summary": "웹젠은 12월 31일 리트레일의 전략 디펜스 신작 게이트 오브 게이츠의 CBT 피드백 반영 계획을 발표했다. 12월 3~9일 한국·일본에서 진행한 테스트를 바탕으로 캐릭터 성장·전투 UI 및 엔드 콘텐츠의 개방 시점을 개선할 예정이다.",
+      "checked": "2027-01-01",
+      "source": "웹젠 공식 보도자료",
+      "url": "https://company.webzen.com/ko/presscenter/press/pressview?page=1&seq=7017",
+      "sources": [
+        {
+          "label": "웹젠 공식 보도자료",
+          "url": "https://company.webzen.com/ko/presscenter/press/pressview?page=1&seq=7017",
+          "accessed": "2027-01-01",
+          "published": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "서울 물난리 시티: 침수된 3D 공간에서 물을 퍼내는 한국 인디 협동 게임",
+      "published": "2026-12-31",
+      "tags": [
+        "한국 인디",
+        "유체",
+        "시뮬레이션",
+        "협동"
+      ],
+      "short_summary": "소울서울의 서울 물난리 시티가 2027년 1월 12일 Steam 출시를 예고했다. 개발사는 물이 표면을 타고 흐르거나 낮은 공간에 고이는 실시간 유체 시뮬레이션을 활용해 다양한 배수 도구를 개조하는 게임으로 소개한다. 최대 8인 온라인 협동과 싱글플레이 NPC 동료 기능을 예정하고 있으며 한국어도 지원한다. 한국 Steam 상품 정보에서 출시 예정 상태를 확인했으나 유체 구현 알고리즘이나 성능은 확인하지 않았다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "소울서울의 서울 물난리 시티가 2027년 1월 12일 Steam 출시를 예고했다. 개발사는 물이 표면을 타고 흐르거나 낮은 공간에 고이는 실시간 유체 시뮬레이션을 활용해 다양한 배수 도구를 개조하는 게임으로 소개한다. 최대 8인 온라인 협동과 싱글플레이 NPC 동료 기능을 예정하고 있으며 한국어도 지원한다. 한국 Steam 상품 정보에서 출시 예정 상태를 확인했으나 유체 구현 알고리즘이나 성능은 확인하지 않았다.",
+      "checked": "2027-01-01",
+      "source": "Steam 한국 상품 페이지",
+      "url": "https://store.steampowered.com/app/5811160/?l=koreana",
+      "sources": [
+        {
+          "label": "Steam 한국 상품 페이지",
+          "url": "https://store.steampowered.com/app/5811160/?l=koreana",
+          "accessed": "2027-01-01"
+        },
+        {
+          "label": "게임메카 12월 31일 소개",
+          "url": "https://www.gamemeca.com/view.php?gid=1786697",
+          "accessed": "2027-01-01",
+          "published": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "Epic Car Factory 2: 자동차 설계부터 생산·판매까지 이어지는 경영 시뮬레이션",
+      "published": "2026-12-31",
+      "tags": [
+        "경영",
+        "자동차",
+        "경제",
+        "Steam",
+        "얼리 액세스"
+      ],
+      "short_summary": "12월 31일 Steam 얼리 액세스로 출시된 픽셀아트 경영 게임이다. 자동차의 부품을 고르고 공장 생산라인의 규모와 기계 상태, 지역별 가격과 광고·재고를 관리하며 시대에 따라 변화하는 자동차 시장에 대응한다. 개발사의 기능 설명은 향후 계획과 현재 구현 범위를 별도로 구분하고 있다. 한국 Steam API에서 출시 상태와 얼리 액세스를 확인했으며 한국어는 지원 목록에 없다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "12월 31일 Steam 얼리 액세스로 출시된 픽셀아트 경영 게임이다. 자동차의 부품을 고르고 공장 생산라인의 규모와 기계 상태, 지역별 가격과 광고·재고를 관리하며 시대에 따라 변화하는 자동차 시장에 대응한다. 개발사의 기능 설명은 향후 계획과 현재 구현 범위를 별도로 구분하고 있다. 한국 Steam API에서 출시 상태와 얼리 액세스를 확인했으며 한국어는 지원 목록에 없다.",
+      "checked": "2027-01-01",
+      "source": "Steam 공식 상품 페이지",
+      "url": "https://store.steampowered.com/app/4503200/?l=koreana",
+      "sources": [
+        {
+          "label": "Steam 공식 상품 페이지",
+          "url": "https://store.steampowered.com/app/4503200/?l=koreana",
+          "accessed": "2027-01-01",
+          "published": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "뒤늦게 확인한 소식: SunaBox, 파티클 물리 시뮬레이션을 되감고 재생하는 샌드박스",
+      "published": "2026-12-30",
+      "tags": [
+        "물리",
+        "파티클",
+        "결정론",
+        "Steam"
+      ],
+      "short_summary": "12월 30일 Steam에 출시된 SunaBox는 물·얼음·나무 등의 서로 다른 물질을 배치하고 움직임과 상호작용을 관찰하는 샌드박스다. 개발사는 결정론적 엔진으로 실험 세션을 저장·되감기·재생할 수 있고 일부 그림을 물질로 변환하거나 강체를 구성할 수 있다고 소개한다. 초기 상태와 입력을 기록해 동일한 실험을 재현하는 설계 관점에서 참고할 만하다. 출시 여부는 확인했지만 플랫폼 간 완전 동일 재생은 직접 검증하지 않았으며 한국어 지원 표기는 없다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "12월 30일 Steam에 출시된 SunaBox는 물·얼음·나무 등의 서로 다른 물질을 배치하고 움직임과 상호작용을 관찰하는 샌드박스다. 개발사는 결정론적 엔진으로 실험 세션을 저장·되감기·재생할 수 있고 일부 그림을 물질로 변환하거나 강체를 구성할 수 있다고 소개한다. 초기 상태와 입력을 기록해 동일한 실험을 재현하는 설계 관점에서 참고할 만하다. 출시 여부는 확인했지만 플랫폼 간 완전 동일 재생은 직접 검증하지 않았으며 한국어 지원 표기는 없다.",
+      "checked": "2027-01-01",
+      "source": "Steam 공식 상품 페이지",
+      "url": "https://store.steampowered.com/app/5047900/?l=koreana",
+      "sources": [
+        {
+          "label": "Steam 공식 상품 페이지",
+          "url": "https://store.steampowered.com/app/5047900/?l=koreana",
+          "accessed": "2027-01-01",
+          "published": "2026-12-30"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "뒤늦게 확인한 소식: Out of Earshot, 소리가 시야를 만드는 최대 8인 숨바꼭질",
+      "published": "2026-12-30",
+      "tags": [
+        "협동",
+        "공포",
+        "게임 디자인",
+        "사운드",
+        "Steam"
+      ],
+      "short_summary": "Out of Earshot이 Steam에 출시됐다. 어둠 속에서 발소리와 목소리가 주변 공간을 일시적으로 드러내므로 소리를 내면 길을 찾기 쉬워지는 대신 추격자에게 자신의 위치도 노출되는 것이 특징이다. 최대 8명 온라인·LAN 플레이와 라운드 전체 리플레이를 소개하고 있으며 한국 Steam에서 한국어 지원 및 출시 상태를 확인했다(상품 표시일 12월 30일).",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "Out of Earshot이 Steam에 출시됐다. 어둠 속에서 발소리와 목소리가 주변 공간을 일시적으로 드러내므로 소리를 내면 길을 찾기 쉬워지는 대신 추격자에게 자신의 위치도 노출되는 것이 특징이다. 최대 8명 온라인·LAN 플레이와 라운드 전체 리플레이를 소개하고 있으며 한국 Steam에서 한국어 지원 및 출시 상태를 확인했다(상품 표시일 12월 30일).",
+      "checked": "2027-01-01",
+      "source": "Steam 공식 상품 페이지",
+      "url": "https://store.steampowered.com/app/5714180/?l=koreana",
+      "sources": [
+        {
+          "label": "Steam 공식 상품 페이지",
+          "url": "https://store.steampowered.com/app/5714180/?l=koreana",
+          "accessed": "2027-01-01",
+          "published": "2026-12-30"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "뒤늦게 확인한 소식: POE2 1.0.1 핫픽스 8, 무기 세트 스킬 재활성화와 보관함 검색 수정",
+      "published": "2026-12-30",
+      "tags": [
+        "POE2",
+        "핫픽스",
+        "무기 세트",
+        "보관함"
+      ],
+      "short_summary": "12월 30일 12:43:17 KST에 적용된 핫픽스 8은 특정 스킬을 모든 무기 세트에서 비활성화한 뒤 스킬 창에 재활성화 옵션이 나타나지 않던 문제와 증강물 보관함 검색 조건 오류 등을 수정했다고 공지했다. 일부 컨트롤러 스킬 할당 오류와 두 보스전 피해량 조정도 포함되지만 구체적인 수치나 조정 방향은 명시하지 않았다. 해외 공지 댓글에는 여전히 유사한 증상을 겪는 사례가 있으므로 모든 무기 세트 버그가 해결됐다고 단정하지 않는다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "12월 30일 12:43:17 KST에 적용된 핫픽스 8은 특정 스킬을 모든 무기 세트에서 비활성화한 뒤 스킬 창에 재활성화 옵션이 나타나지 않던 문제와 증강물 보관함 검색 조건 오류 등을 수정했다고 공지했다. 일부 컨트롤러 스킬 할당 오류와 두 보스전 피해량 조정도 포함되지만 구체적인 수치나 조정 방향은 명시하지 않았다. 해외 공지 댓글에는 여전히 유사한 증상을 겪는 사례가 있으므로 모든 무기 세트 버그가 해결됐다고 단정하지 않는다.",
+      "checked": "2027-01-01",
+      "source": "카카오게임즈 핫픽스 8 단독 공지",
+      "url": "https://poe2.kakaogames.com/community/post/35089",
+      "sources": [
+        {
+          "label": "카카오게임즈 핫픽스 8 단독 공지",
+          "url": "https://poe2.kakaogames.com/community/post/35089",
+          "accessed": "2027-01-01",
+          "published": "2026-12-30"
+        },
+        {
+          "label": "카카오게임즈 적용 시각 확인",
+          "url": "https://poe2.kakaogames.com/community/post/24422",
+          "accessed": "2027-01-01",
+          "published": "2026-12-30"
+        },
+        {
+          "label": "GGG Hotfix 8",
+          "url": "https://pathofexile2.com/community/post/35082",
+          "accessed": "2027-01-01",
+          "published": "2026-12-30"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "PlayStation Plus 1월 월간 게임 해외 라인업 공개",
+      "published": "2026-12-30",
+      "tags": [
+        "PlayStation",
+        "PS5",
+        "PS Plus",
+        "월간 게임"
+      ],
+      "short_summary": "해외 PlayStation Blog는 12월 30일 1월 월간 게임으로 Ghost of Yōtei Legends, Kena: Bridge of Spirits, Party Animals, Tails of Iron 2: Whiskers of Winter를 발표했다. 해외 공지상 이용 기간은 1월 5일~2월 1일이며, 지역마다 구성은 다를 수 있다. 조사 시점 한국 블로그의 2027년 1월별 라인업은 확인되지 않았으므로 한국 계정에서 동일한 게임이 제공된다고 단정할 수 없다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "해외 PlayStation Blog는 12월 30일 1월 월간 게임으로 Ghost of Yōtei Legends, Kena: Bridge of Spirits, Party Animals, Tails of Iron 2: Whiskers of Winter를 발표했다. 해외 공지상 이용 기간은 1월 5일~2월 1일이며, 지역마다 구성은 다를 수 있다. 조사 시점 한국 블로그의 2027년 1월별 라인업은 확인되지 않았으므로 한국 계정에서 동일한 게임이 제공된다고 단정할 수 없다.",
+      "checked": "2027-01-01",
+      "source": "PlayStation 해외 공식 발표",
+      "url": "https://blog.playstation.com/2026/12/30/playstation-plus-monthly-games-for-january-ghost-of-yotei-legends-kena-bridge-of-spirits-party-animals-tails-of-iron-2-whiskers-of-winter/",
+      "sources": [
+        {
+          "label": "PlayStation 해외 공식 발표",
+          "url": "https://blog.playstation.com/2026/12/30/playstation-plus-monthly-games-for-january-ghost-of-yotei-legends-kena-bridge-of-spirits-party-animals-tails-of-iron-2-whiskers-of-winter/",
+          "accessed": "2027-01-01",
+          "published": "2026-12-30"
+        },
+        {
+          "label": "한국 PlayStation Blog",
+          "url": "https://blog.ko.playstation.com/",
+          "accessed": "2027-01-01"
+        }
+      ]
+    },
+    {
+      "domain": "game-industry",
+      "category": "game-industry",
+      "depth": "brief",
+      "title": "곧 종료되는 PC 체험판: Tropico 7 무료 데모 이용 기간 1월 6일까지",
+      "published": "2026-12-16",
+      "tags": [
+        "경영",
+        "도시 건설",
+        "Steam",
+        "데모"
+      ],
+      "short_summary": "지난 12월 16일 Kalypso가 발표한 무료 데모 이용 연장 기간이 1월 6일까지다. 해당 업데이트에는 4배속 및 안내 편의 개선이 포함됐고 이전 데모 버전의 저장 파일은 호환되지 않는다. Steam에 데모 다운로드가 표시돼 있으며, 관심 있다면 6일 전까지 체험하는 편이 안전하다(정확한 종료 시각은 미공개). 본편 한국어 UI·자막은 확인했지만 데모의 한국어 지원은 확인되지 않았다.",
+      "easy_explainer": "",
+      "technical_context": "",
+      "why_it_matters": "",
+      "developer_view": "",
+      "summary": "지난 12월 16일 Kalypso가 발표한 무료 데모 이용 연장 기간이 1월 6일까지다. 해당 업데이트에는 4배속 및 안내 편의 개선이 포함됐고 이전 데모 버전의 저장 파일은 호환되지 않는다. Steam에 데모 다운로드가 표시돼 있으며, 관심 있다면 6일 전까지 체험하는 편이 안전하다(정확한 종료 시각은 미공개). 본편 한국어 UI·자막은 확인했지만 데모의 한국어 지원은 확인되지 않았다.",
+      "checked": "2027-01-01",
+      "source": "Steam 공식 상품 및 데모",
+      "url": "https://store.steampowered.com/app/1853440/",
+      "sources": [
+        {
+          "label": "Steam 공식 상품 및 데모",
+          "url": "https://store.steampowered.com/app/1853440/",
+          "accessed": "2027-01-01"
+        },
+        {
+          "label": "Kalypso 데모 연장 공지",
+          "url": "https://steamcommunity.com/app/1853440/allnews",
+          "accessed": "2027-01-01",
+          "published": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "domain": "ai",
+      "category": "ai",
+      "depth": "deep",
+      "title": "Qwen-Image-3.5: 여러 참조 이미지·부분 수정·투명 PNG를 지원하는 이미지 생성 및 편집 모델",
+      "published": "2026-12-30",
+      "tags": [
+        "AI 이미지",
+        "캐릭터 일관성",
+        "투명 PNG",
+        "API",
+        "게임 리소스"
+      ],
+      "short_summary": "알리바바 Qwen 팀은 12월 30일 이미지 생성과 편집을 통합한 Qwen-Image-3.5를 발표했고 Model Studio의 모델·API 문서도 공개했다. 최대 10장의 참조 이미지를 활용한 편집, 반복 수정 및 알파 채널이 있는 PNG 출력 기능을 지원한다. 여러 번 수정할 때 일관성을 보존하는 개발팀의 예시는 주목할 만하지만 모든 캐릭터가 완벽하게 동일하게 유지된다는 보장은 아니다.",
+      "easy_explainer": "캐릭터 얼굴과 기본 의상을 확정한 뒤 포즈만 변경할 때 이미지 참조를 재사용하고, 특정 장신구의 색상만 수정하거나 아이콘의 배경을 투명하게 만드는 작업을 한 모델로 이어서 시도할 수 있다.",
+      "technical_context": "공식 사용 가이드는 이전 출력 이미지를 다음 요청의 참조 이미지로 전달하는 반복 편집을 설명한다. 부분 보존을 목표로 하는 consistent_edit와 투명 PNG를 위한 force_rgba 같은 옵션도 문서화되어 있으나, 투명 PNG 예제에서는 부분 보존 옵션을 끄는 방식으로 안내한다. 출력은 실제 알파 채널을 확인해야 한다.",
+      "why_it_matters": "싱가포르 International 배포 기준 입력 이미지 1장당 0.008달러, 출력 1K 1장당 0.012달러, 2K는 0.024달러로 안내된다. 입력 3장에 1K 출력 1장이면 0.036달러, 동일 조건에서 10번이면 0.36달러라는 단순 계산이 가능하다. 지역과 배포 범위별 요금이 다르며 추가 참조나 반복 작업에 따라 비용은 달라진다.",
+      "developer_view": "게임 제작 도구에 연결한다면 승인된 얼굴과 전신 참조를 고정한 뒤 표정·포즈 5종을 비교하고 얼굴·의상·실루엣·알파 채널을 각각 검사하는 방식이 적절하다. 모델 출력의 사용 조건, 실제 편집 품질, 로컬 실행용 공개 가중치 및 상업적 프로젝트 적합성은 확인되지 않았다. 이번 조사는 공식 문서 확인만 수행했으며 유료 호출은 하지 않았다.",
+      "summary": "알리바바 Qwen 팀은 12월 30일 이미지 생성과 편집을 통합한 Qwen-Image-3.5를 발표했고 Model Studio의 모델·API 문서도 공개했다. 최대 10장의 참조 이미지를 활용한 편집, 반복 수정 및 알파 채널이 있는 PNG 출력 기능을 지원한다. 여러 번 수정할 때 일관성을 보존하는 개발팀의 예시는 주목할 만하지만 모든 캐릭터가 완벽하게 동일하게 유지된다는 보장은 아니다.",
+      "checked": "2027-01-01",
+      "source": "Qwen 팀 발표",
+      "url": "https://qwen.ai/blog?id=qwen-image-3.5",
+      "sources": [
+        {
+          "label": "Qwen 팀 발표",
+          "url": "https://qwen.ai/blog?id=qwen-image-3.5",
+          "accessed": "2027-01-01",
+          "published": "2026-12-30"
+        },
+        {
+          "label": "Alibaba Cloud 모델과 요금 문서",
+          "url": "https://www.alibabacloud.com/help/en/model-studio/qwen-image-3-5",
+          "accessed": "2027-01-01",
+          "published": "2026-12-30"
+        },
+        {
+          "label": "사용 가이드 및 투명 이미지 예시",
+          "url": "https://www.alibabacloud.com/help/en/model-studio/qwen-image-edit-guide",
+          "accessed": "2027-01-01",
+          "published": "2026-12-30"
+        }
+      ]
+    }
+  ],
+  "original_markdown": "# 2027-01-01 게임·AI 데일리 브리핑\n\n1월 1일 금요일 오전 조사 기준. 동일 조건에서 전투 밸런스를 검증하는 방법, 파티클 위치 보존, 실시간 튜닝 도구 등 실제 개발에 연결되는 소식을 살폈다. 국내 전략 디펜스의 CBT 개선안과 PC 신작, POE2 핫픽스, Qwen 이미지 편집 신모델도 함께 정리했다.\n\n## 1. Game-Anything: 똑같은 조건에서 전투 밸런스 변경 전후를 비교하는 하네스\n\n게임 개발 · 2026-12-31 · 심층\n\n### 핵심 요약\n\nGame-Anything는 12월 31일자로 게임 설계·콘텐츠 제작 기능을 10종 추가했다고 저장소에 발표했다. 개발팀이 제시한 총 39개 도구 중 특히 전투 수치 변경 전후의 동일 시드 비교와 엑셀 기반 수치 데이터의 버전 관리가 눈에 띈다. 이는 12월 28일 소개한 버그 재현용 입력 리플레이와는 다른 활용 사례다.\n\n### 쉽게 이해하기\n\n가령 방어력이 없고 공격력이 6 또는 7인 단순 전투를 생각해 보자. 체력 20의 적을 3턴 안에 쓰러뜨려야 한다면 공격력 6에서는 4턴, 7에서는 3턴이 필요하다. 평균 피해량이 조금 늘어나는 것보다 어떤 전투의 성공 조건이 바뀌는지 확인하는 것이 중요하다.\n\n### 작동 원리와 배경\n\n저장소의 밸런스 예제는 양쪽 캐릭터가 동시에 공격하고 공격력 변동과 방어력을 적용하는 단순 결투 모델이다. 변경 전후 각 대결에 동일한 난수 시드를 사용하고 개별 턴을 재생할 수 있다. 무승부는 절반 점수로 처리하므로 실제 분석 시 승·패·무승부를 나눠 보는 것이 좋다. XLSX 가져오기 코드는 수식, 오류값, 빈 셀, 날짜형 셀을 거부한다.\n\n### 왜 중요한가\n\n독립적인 산술 예시로 적 체력과 제한 턴이 각각 (18,3), (20,3), (21,3), (22,3), (25,4)인 다섯 상황에서 공격력 6을 7로 변경하면 필요 턴은 각각 3→3, 4→3, 4→3, 4→4, 5→4다. 세 상황은 목표를 새로 달성하고 하나는 기존 성공, 하나는 기존 실패를 유지한다. 평균에만 의존할 때 놓치기 쉬운 변화다.\n\n### 개발자 관점\n\n개인 게임 하네스에도 수치 변경 전후의 조건·시드·버전·개별 결과를 함께 저장하는 작은 검증기를 둘 수 있다. 이 수치는 설명용 가상 사례이지 도구의 실행 결과가 아니다. 개발팀의 Unity/Godot/Node.js 수치 변경·복구 예시는 발표 자료이며, 별도 패키지 출시나 실제 게임 연동 검증은 하지 않았다.\n\n### 출처\n\n- [Game-Anything 12월 31일 공지 커밋](https://github.com/HKUDS/Game-Anything/commit/bd119167f138c4926776eef0d618534754c02d64) (2026-12-31)\n- [밸런스 도구 설계 문서](https://github.com/HKUDS/Game-Anything/blob/bd119167f138c4926776eef0d618534754c02d64/harness/cli/lib/project/production/DESIGN.md) (2026-12-31)\n- [XLSX 가져오기 소스](https://github.com/HKUDS/Game-Anything/blob/bd119167f138c4926776eef0d618534754c02d64/harness/cli/lib/project/production/workbook.py)\n\n## 2. Godot 3D 파티클: 회전만 바꿨는데 자식 입자의 위치가 원점으로 이동하는 버그 수정 제안\n\n게임 개발 · 2026-12-31 · 심층\n\n### 핵심 요약\n\nGodot에서 3D 하위 방출기(Sub-emitter)의 Spawn Rotation 3D를 활성화하면 원래 입자 위치를 상속하지 않고 월드의 원점에서 새 입자가 생성된다는 버그가 보고됐다. 4.7 및 4.8 안정판에서 재현된 사례로, 12월 31일 이를 해결하는 PR #127049가 등록됐다.\n\n### 쉽게 이해하기\n\n불꽃이 (5, 2, 3) 좌표에서 터지면 그 자리에서 작은 불티가 생겨야 한다. 불티의 방향을 랜덤하게 회전시켜도 시작 위치까지 (0, 0, 0)으로 이동하면 안 된다. 원점에서만 테스트하면 두 결과가 같아 결함을 놓칠 수 있다.\n\n### 작동 원리와 배경\n\n3D 아핀 변환은 기저(Basis: 방향과 크기)와 이동(Translation: 위치)을 포함한다. 이 사례의 시작 처리에서 위치를 초기화한 뒤 복원하지 않은 것이 보고됐다. 수정 제안은 전체 4×4 행렬을 바꾸는 대신 좌상단 3×3 기저에만 회전을 적용해 위치 정보를 유지한다.\n\n### 왜 중요한가\n\n행렬 구조를 이해하고 있으면 이펙트 원점·부모 좌표·로컬 스케일 문제를 독립적으로 추적할 수 있다. 위치 보존과 회전 적용 횟수는 서로 다른 불변조건이므로 각각 검증해야 한다.\n\n### 개발자 관점\n\n테스트 설계에서는 원점뿐 아니라 떨어진 위치, 부모가 회전된 경우, 여러 회전 값에서 초기 위치가 보존되는지 확인하는 것이 유용하다. 이 글은 수정 제안과 이슈를 확인한 것이며, 반영된 릴리스나 실제 엔진 테스트는 확인하지 않았다. 현재 PR은 검토 중이다.\n\n### 출처\n\n- [Godot 수정 PR #127049](https://github.com/godotengine/godot/pull/127049) (2026-12-31)\n- [원본 재현 이슈 #126758](https://github.com/godotengine/godot/issues/126758) (2026-12-21)\n\n## 3. 뒤늦게 확인한 소식: Unreal Engine에서 플레이 중 이동 수치를 조절하고 Data Asset에 저장하기\n\n게임 개발 · 2026-12-30 · 심층\n\n### 핵심 요약\n\nDinoDana가 12월 29일 Epic Developer Community에 UE 5.8의 Editor Utility Widget으로 캐릭터 이동 속도 등의 수치를 플레이 중 조절하고 결과를 Primary Data Asset에 저장하는 학습 자료를 공개했다. 한국 시간으로는 30일에 해당하는 커뮤니티 게시물이다.\n\n### 쉽게 이해하기\n\n캐릭터 속도를 600에서 700으로 바꿔 본 뒤 매번 플레이를 종료하고 다시 실행하면 조작감의 차이를 비교하기 어렵다. 플레이 중 슬라이더를 바꿔 즉시 느껴 보고 마음에 드는 값을 명시적으로 저장하는 도구를 구성한다.\n\n### 작동 원리와 배경\n\n에디터 월드와 게임 실행 월드는 서로 다른 객체를 가진다. 예제에서는 캐릭터가 Begin Play 시 에셋의 초기값을 읽고, 에디터 도구가 실행 중인 캐릭터의 수치를 수정한 다음 저장 기능으로 변경값을 에셋에 반영한다. 튜토리얼은 도구가 비활성화되거나 값이 반영되지 않는 상황과 점프 높이의 속도·중력 관계도 다룬다.\n\n### 왜 중요한가\n\n반복 실험이 짧아지면 이동 속도, 감속, 점프 등의 조합을 더 많이 비교할 수 있다. 단순 런타임 변수 변경과 원본 설정 저장을 분리하면 임시 변경을 잃거나 의도치 않게 기본값을 수정하는 일을 줄일 수 있다.\n\n### 개발자 관점\n\nUnity에서는 ScriptableObject, Godot에서는 Resource를 이용해 비슷한 설정 분리 패턴을 설계할 수 있다. 원본 저장과 리셋을 명시적 버튼으로 나누고 재실행 후에도 확정값이 유지되는지 확인하자. 이 글은 독립 커뮤니티 튜토리얼 소개이며 공식 엔진 신기능이나 다른 엔진 포팅 예제는 아니다.\n\n### 출처\n\n- [Epic 커뮤니티 튜토리얼 (12월 29일 표시)](https://dev.epicgames.com/community/learning/tutorials/ZdnZw/tune-movement-live-with-an-editor-utility-widget-in-unreal-engine-5) (2026-12-29)\n- [작성자 게시물](https://forums.unrealengine.com/t/community-tutorial-tune-movement-live-with-an-editor-utility-widget-in-unreal-engine-5/2891057) (2026-12-29)\n\n## 4. 뒤늦게 확인한 소식: Unity에서 RTS 유닛 대형을 브라우저로 설계하는 무료 도구\n\n게임 개발 · 2026-12-30 · 빠른 요약\n\nRomaSoft 개발자가 Unity Discussions에서 대형 디자인 도구를 공개했다. 8가지 대형 프리셋에 유닛 수, 간격, 회전을 설정하고 전환을 미리 보며 좌표를 C# Vector3 배열 또는 JSON으로 내보낼 수 있다는 설명이다. 이는 대형의 목표 위치를 설계하는 도구로, 장애물 회피와 실제 경로 탐색까지 해결한다는 의미는 아니다. 발표는 12월 29일 UTC이며 직접 설치·실행 및 라이선스 세부 조건은 확인하지 않았다.\n\n### 출처\n\n- [개발자 발표](https://discussions.unity.com/t/free-interactive-formation-designer-for-unity-rts-strategy-game-ai/1745113) (2026-12-29)\n\n## 5. 뒤늦게 확인한 소식: Unity의 이전 AssetBundle에서 MeshCollider가 충돌하지 않는 이슈\n\n게임 개발 · 2026-12-30 · 빠른 요약\n\n12월 30일 Unity 이슈 토론에 6000.6 이전 버전으로 제작한 AssetBundle에서 읽기 불가능한 메시를 불러올 때 MeshCollider 충돌이 없어지는 문제(#29288)가 등록됐다. 해당 조건은 오래된 번들의 호환성과 메시의 CPU 읽기 가능 여부를 분리해 점검할 필요성을 보여준다. 자세한 영향 버전과 수정 버전은 공식 상세 페이지에서 확인되지 않아, 모든 6.6 프로젝트에서 발생하는 것으로 일반화할 수 없다.\n\n### 출처\n\n- [Unity 공식 이슈 토론](https://discussions.unity.com/t/meshcollider-has-no-collision-when-loading-an-assetbundle-built-before-6000-6-that-contains-a-non-readable-mesh-29288/1745131) (2026-12-30)\n- [Unity Issue Tracker](https://issuetracker.unity.com/issues/29288)\n\n## 6. 뒤늦게 확인한 소식: Godot Vulkan 깊이 텍스처 읽기와 투명 이펙트의 장치 손실 보고\n\n게임 개발 · 2026-12-30 · 빠른 요약\n\nGodot 4.8 Forward+의 한 프로젝트에서 RTX 5060 Ti(드라이버 621.47)의 투명 이펙트가 깊이 텍스처를 읽을 때 장치 손실이 발생했다는 12월 30일 보고가 올라왔다. 해당 개발자는 기존 12회 중 5회 문제가 발생했고 직접 텍셀을 읽도록 14개 셰이더를 바꾼 뒤 14회가 정상 작동했다고 기록했다. 일반적인 texture 샘플링은 정규화 좌표를 이용하며 texelFetch는 정수 텍셀 좌표를 사용하므로 버퍼 해상도가 다를 때 좌표 변환을 구분해야 한다. 확인된 원인·공식 수정·RTX 5070 Ti 재현은 없으며 한 프로젝트의 관찰을 전체 GPU나 엔진의 문제로 판단하지 않는다.\n\n### 출처\n\n- [Godot 이슈 #127030](https://github.com/godotengine/godot/issues/127030) (2026-12-30)\n- [Godot 4.8 셰이더 함수 문서](https://docs.godotengine.org/en/4.8/tutorials/shaders/shader_reference/shader_functions.html)\n\n## 7. 게이트 오브 게이츠: CBT 이후 초반 진입 장벽과 전투 정보 표시 개선 계획\n\n게임 전반 · 2026-12-31 · 심층\n\n### 핵심 요약\n\n웹젠은 12월 31일 리트레일의 전략 디펜스 신작 게이트 오브 게이츠의 CBT 피드백 반영 계획을 발표했다. 12월 3~9일 한국·일본에서 진행한 테스트를 바탕으로 캐릭터 성장·전투 UI 및 엔드 콘텐츠의 개방 시점을 개선할 예정이다.\n\n### 쉽게 이해하기\n\n전투에서 무엇이 문제인지 알아볼 수 없는 난관과 전략적 선택이 필요한 난관은 다르다. 획득 가능한 성장 재화와 필요한 전투 정보를 초반부터 쉽게 파악하게 하고, 주요 콘텐츠를 너무 늦게 접하지 않도록 조정하는 방향이다.\n\n### 작동 원리와 배경\n\n발표에 따르면 일부 초반 스테이지 난이도와 재화 콘텐츠 참여 방식, 전술 정보를 보여 주는 UI 및 조작 편의성을 변경한다. 또한 스테이지 제작·공유 기능(UGC)을 중후반이 아닌 초중반에 경험할 수 있도록 해금 시점을 앞당긴다.\n\n### 왜 중요한가\n\n사용자가 제작하는 스테이지가 게임의 핵심 차별점이라면, 그 기능을 체험하기 전에 이탈하는 문제를 방지하는 설계가 중요하다. 단순히 전체 난이도를 낮추는 것보다 이해도와 콘텐츠 접근 시점을 개선하는 사례로 볼 수 있다.\n\n### 개발자 관점\n\n캐릭터 일상복을 게임 플레이로 얻도록 변경하고 호감도·개별 이야기 및 스킬 연출도 보강할 계획이다. 현재 목표는 2027년 상반기 출시이며, 실제 구현 완료 및 구체적인 날짜가 발표된 것은 아니다.\n\n### 출처\n\n- [웹젠 공식 보도자료](https://company.webzen.com/ko/presscenter/press/pressview?page=1&seq=7017) (2026-12-31)\n\n## 8. 서울 물난리 시티: 침수된 3D 공간에서 물을 퍼내는 한국 인디 협동 게임\n\n게임 전반 · 2026-12-31 · 빠른 요약\n\n소울서울의 서울 물난리 시티가 2027년 1월 12일 Steam 출시를 예고했다. 개발사는 물이 표면을 타고 흐르거나 낮은 공간에 고이는 실시간 유체 시뮬레이션을 활용해 다양한 배수 도구를 개조하는 게임으로 소개한다. 최대 8인 온라인 협동과 싱글플레이 NPC 동료 기능을 예정하고 있으며 한국어도 지원한다. 한국 Steam 상품 정보에서 출시 예정 상태를 확인했으나 유체 구현 알고리즘이나 성능은 확인하지 않았다.\n\n### 출처\n\n- [Steam 한국 상품 페이지](https://store.steampowered.com/app/5811160/?l=koreana)\n- [게임메카 12월 31일 소개](https://www.gamemeca.com/view.php?gid=1786697) (2026-12-31)\n\n## 9. Epic Car Factory 2: 자동차 설계부터 생산·판매까지 이어지는 경영 시뮬레이션\n\n게임 전반 · 2026-12-31 · 빠른 요약\n\n12월 31일 Steam 얼리 액세스로 출시된 픽셀아트 경영 게임이다. 자동차의 부품을 고르고 공장 생산라인의 규모와 기계 상태, 지역별 가격과 광고·재고를 관리하며 시대에 따라 변화하는 자동차 시장에 대응한다. 개발사의 기능 설명은 향후 계획과 현재 구현 범위를 별도로 구분하고 있다. 한국 Steam API에서 출시 상태와 얼리 액세스를 확인했으며 한국어는 지원 목록에 없다.\n\n### 출처\n\n- [Steam 공식 상품 페이지](https://store.steampowered.com/app/4503200/?l=koreana) (2026-12-31)\n\n## 10. 뒤늦게 확인한 소식: SunaBox, 파티클 물리 시뮬레이션을 되감고 재생하는 샌드박스\n\n게임 전반 · 2026-12-30 · 빠른 요약\n\n12월 30일 Steam에 출시된 SunaBox는 물·얼음·나무 등의 서로 다른 물질을 배치하고 움직임과 상호작용을 관찰하는 샌드박스다. 개발사는 결정론적 엔진으로 실험 세션을 저장·되감기·재생할 수 있고 일부 그림을 물질로 변환하거나 강체를 구성할 수 있다고 소개한다. 초기 상태와 입력을 기록해 동일한 실험을 재현하는 설계 관점에서 참고할 만하다. 출시 여부는 확인했지만 플랫폼 간 완전 동일 재생은 직접 검증하지 않았으며 한국어 지원 표기는 없다.\n\n### 출처\n\n- [Steam 공식 상품 페이지](https://store.steampowered.com/app/5047900/?l=koreana) (2026-12-30)\n\n## 11. 뒤늦게 확인한 소식: Out of Earshot, 소리가 시야를 만드는 최대 8인 숨바꼭질\n\n게임 전반 · 2026-12-30 · 빠른 요약\n\nOut of Earshot이 Steam에 출시됐다. 어둠 속에서 발소리와 목소리가 주변 공간을 일시적으로 드러내므로 소리를 내면 길을 찾기 쉬워지는 대신 추격자에게 자신의 위치도 노출되는 것이 특징이다. 최대 8명 온라인·LAN 플레이와 라운드 전체 리플레이를 소개하고 있으며 한국 Steam에서 한국어 지원 및 출시 상태를 확인했다(상품 표시일 12월 30일).\n\n### 출처\n\n- [Steam 공식 상품 페이지](https://store.steampowered.com/app/5714180/?l=koreana) (2026-12-30)\n\n## 12. 뒤늦게 확인한 소식: POE2 1.0.1 핫픽스 8, 무기 세트 스킬 재활성화와 보관함 검색 수정\n\n게임 전반 · 2026-12-30 · 빠른 요약\n\n12월 30일 12:43:17 KST에 적용된 핫픽스 8은 특정 스킬을 모든 무기 세트에서 비활성화한 뒤 스킬 창에 재활성화 옵션이 나타나지 않던 문제와 증강물 보관함 검색 조건 오류 등을 수정했다고 공지했다. 일부 컨트롤러 스킬 할당 오류와 두 보스전 피해량 조정도 포함되지만 구체적인 수치나 조정 방향은 명시하지 않았다. 해외 공지 댓글에는 여전히 유사한 증상을 겪는 사례가 있으므로 모든 무기 세트 버그가 해결됐다고 단정하지 않는다.\n\n### 출처\n\n- [카카오게임즈 핫픽스 8 단독 공지](https://poe2.kakaogames.com/community/post/35089) (2026-12-30)\n- [카카오게임즈 적용 시각 확인](https://poe2.kakaogames.com/community/post/24422) (2026-12-30)\n- [GGG Hotfix 8](https://pathofexile2.com/community/post/35082) (2026-12-30)\n\n## 13. PlayStation Plus 1월 월간 게임 해외 라인업 공개\n\n게임 전반 · 2026-12-30 · 빠른 요약\n\n해외 PlayStation Blog는 12월 30일 1월 월간 게임으로 Ghost of Yōtei Legends, Kena: Bridge of Spirits, Party Animals, Tails of Iron 2: Whiskers of Winter를 발표했다. 해외 공지상 이용 기간은 1월 5일~2월 1일이며, 지역마다 구성은 다를 수 있다. 조사 시점 한국 블로그의 2027년 1월별 라인업은 확인되지 않았으므로 한국 계정에서 동일한 게임이 제공된다고 단정할 수 없다.\n\n### 출처\n\n- [PlayStation 해외 공식 발표](https://blog.playstation.com/2026/12/30/playstation-plus-monthly-games-for-january-ghost-of-yotei-legends-kena-bridge-of-spirits-party-animals-tails-of-iron-2-whiskers-of-winter/) (2026-12-30)\n- [한국 PlayStation Blog](https://blog.ko.playstation.com/)\n\n## 14. 곧 종료되는 PC 체험판: Tropico 7 무료 데모 이용 기간 1월 6일까지\n\n게임 전반 · 2026-12-16 · 빠른 요약\n\n지난 12월 16일 Kalypso가 발표한 무료 데모 이용 연장 기간이 1월 6일까지다. 해당 업데이트에는 4배속 및 안내 편의 개선이 포함됐고 이전 데모 버전의 저장 파일은 호환되지 않는다. Steam에 데모 다운로드가 표시돼 있으며, 관심 있다면 6일 전까지 체험하는 편이 안전하다(정확한 종료 시각은 미공개). 본편 한국어 UI·자막은 확인했지만 데모의 한국어 지원은 확인되지 않았다.\n\n### 출처\n\n- [Steam 공식 상품 및 데모](https://store.steampowered.com/app/1853440/)\n- [Kalypso 데모 연장 공지](https://steamcommunity.com/app/1853440/allnews) (2026-12-16)\n\n## 15. Qwen-Image-3.5: 여러 참조 이미지·부분 수정·투명 PNG를 지원하는 이미지 생성 및 편집 모델\n\nAI · 2026-12-30 · 심층\n\n### 핵심 요약\n\n알리바바 Qwen 팀은 12월 30일 이미지 생성과 편집을 통합한 Qwen-Image-3.5를 발표했고 Model Studio의 모델·API 문서도 공개했다. 최대 10장의 참조 이미지를 활용한 편집, 반복 수정 및 알파 채널이 있는 PNG 출력 기능을 지원한다. 여러 번 수정할 때 일관성을 보존하는 개발팀의 예시는 주목할 만하지만 모든 캐릭터가 완벽하게 동일하게 유지된다는 보장은 아니다.\n\n### 쉽게 이해하기\n\n캐릭터 얼굴과 기본 의상을 확정한 뒤 포즈만 변경할 때 이미지 참조를 재사용하고, 특정 장신구의 색상만 수정하거나 아이콘의 배경을 투명하게 만드는 작업을 한 모델로 이어서 시도할 수 있다.\n\n### 작동 원리와 배경\n\n공식 사용 가이드는 이전 출력 이미지를 다음 요청의 참조 이미지로 전달하는 반복 편집을 설명한다. 부분 보존을 목표로 하는 consistent_edit와 투명 PNG를 위한 force_rgba 같은 옵션도 문서화되어 있으나, 투명 PNG 예제에서는 부분 보존 옵션을 끄는 방식으로 안내한다. 출력은 실제 알파 채널을 확인해야 한다.\n\n### 왜 중요한가\n\n싱가포르 International 배포 기준 입력 이미지 1장당 0.008달러, 출력 1K 1장당 0.012달러, 2K는 0.024달러로 안내된다. 입력 3장에 1K 출력 1장이면 0.036달러, 동일 조건에서 10번이면 0.36달러라는 단순 계산이 가능하다. 지역과 배포 범위별 요금이 다르며 추가 참조나 반복 작업에 따라 비용은 달라진다.\n\n### 개발자 관점\n\n게임 제작 도구에 연결한다면 승인된 얼굴과 전신 참조를 고정한 뒤 표정·포즈 5종을 비교하고 얼굴·의상·실루엣·알파 채널을 각각 검사하는 방식이 적절하다. 모델 출력의 사용 조건, 실제 편집 품질, 로컬 실행용 공개 가중치 및 상업적 프로젝트 적합성은 확인되지 않았다. 이번 조사는 공식 문서 확인만 수행했으며 유료 호출은 하지 않았다.\n\n### 출처\n\n- [Qwen 팀 발표](https://qwen.ai/blog?id=qwen-image-3.5) (2026-12-30)\n- [Alibaba Cloud 모델과 요금 문서](https://www.alibabacloud.com/help/en/model-studio/qwen-image-3-5) (2026-12-30)\n- [사용 가이드 및 투명 이미지 예시](https://www.alibabacloud.com/help/en/model-studio/qwen-image-edit-guide) (2026-12-30)\n"
+}
